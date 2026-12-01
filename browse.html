@@ -1139,6 +1139,16 @@ async function loadGirlCreatorPosts(p) {
       "https://dvvyqpdaoprzrarotuin.supabase.co",
       "sb_publishable_Gr1caEBRuLlT-ieg8Ssh1A_DOurj_24"
     );
+    const { data: authData, error: authError } = await feedDb.auth.getUser();
+    if (authError || !authData?.user) {
+      postsStatus.textContent = "Sign in to view creator posts and stories.";
+      const login = document.createElement("a");
+      login.href = "/login.html?next=" + encodeURIComponent(location.pathname + location.search);
+      login.textContent = "Sign in to view posts";
+      login.style.cssText = "display:inline-block;margin-top:8px;color:#ff91c2;font-weight:800";
+      postsList.replaceChildren(login);
+      return;
+    }
     const { data: companion, error: companionError } = await feedDb
       .from("companion_profiles").select("creator_user_id").eq("id", p.id).maybeSingle();
     if (companionError) throw companionError;
