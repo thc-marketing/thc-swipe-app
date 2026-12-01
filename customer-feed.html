@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
+<style>body.auth-checking main{visibility:hidden!important}</style>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>THC Creator Feed — Tokyo Hentai Club</title>
@@ -29,7 +30,7 @@ button:active{transform:scale(.98)}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
-<body><main class="wrap">
+<body class="auth-checking"><main class="wrap">
 <header><strong>TOKYO HENTAI CLUB · CUSTOMER</strong><div style="display:flex;gap:10px"><button id="notificationBell" type="button">♡ Alerts <span id="unreadCount"></span></button><a href="./">← Home</a></div></header><section id="notificationPanel" class="card" hidden><div style="display:flex;justify-content:space-between"><strong>Notifications</strong><button id="closeNotifications" type="button">Close</button></div><div id="notificationList" class="muted">Sign in to view notifications.</div></section>
 <h1>Creator Feed</h1><p class="muted">Updates and premium posts shared by approved THC creators.</p>
 <div class="tabs"><button class="active" data-tab="feed">✦ Feed</button><button data-tab="purchases">My Purchases</button></div>
@@ -38,10 +39,14 @@ button:active{transform:scale(.98)}
 <div id="checkoutBackdrop" class="checkout-backdrop" role="presentation"><section class="checkout-dialog" role="dialog" aria-modal="true" aria-labelledby="checkoutTitle"><h2 id="checkoutTitle">Your premium post</h2><p id="checkoutCaption" class="muted"></p><p id="checkoutAccount" class="muted">Checking your account…</p><div id="purchaseReview" class="card" hidden><strong>Purchase summary</strong><p id="reviewPost" class="muted"></p><p id="reviewCustomer" class="muted"></p><p id="reviewTotal" class="checkout-price"></p><p class="muted">Review only. No payment will be taken.</p><button id="confirmPurchase" class="primary" type="button" hidden style="width:100%">Confirm purchase</button><p id="purchaseConfirmation" class="muted" hidden role="status"></p></div><div id="checkoutPrice" class="checkout-price"></div><p class="muted">Checkout is being prepared. No payment will be taken and this post will not unlock yet.</p><div class="checkout-actions"><button id="closeCheckout" type="button">Close</button><button id="reviewPurchase" class="primary" type="button" disabled>Review purchase</button></div></section></div>
 </main>
 <script>
-(() => {
+(async () => {
  const SUPABASE_URL='https://dvvyqpdaoprzrarotuin.supabase.co';
  const SUPABASE_KEY='sb_publishable_Gr1caEBRuLlT-ieg8Ssh1A_DOurj_24';
  const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+ const {data:verified,error:authError}=await db.auth.getUser();
+ if(authError||!verified?.user){location.replace('/login.html?next='+encodeURIComponent(location.pathname+location.search));return;}
+ document.body.classList.remove('auth-checking');
+ db.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT'){document.body.classList.add('auth-checking');location.replace('/login.html');}});
  const $=id=>document.getElementById(id);let offset=0,file=null,loading=false,selectedPurchase=null;
  window.thcSupabase=window.thcSupabase||db;
  async function loadNotifications(){const box=$('notificationList');box.replaceChildren();const {data:a}=await db.auth.getUser();if(!a?.user){box.textContent='Sign in to receive alerts.';$('unreadCount').textContent='';return}const {data:rows,error}=await db.from('user_notifications').select('id,notification_type,message,created_at,read_at,creator_id').order('created_at',{ascending:false}).limit(30);if(error){box.textContent='Could not load alerts: '+error.message;return}const unread=(rows||[]).filter(n=>!n.read_at).length;$('unreadCount').textContent=unread?'('+unread+')':'';if(!rows?.length){box.textContent='No notifications yet.';return}for(const n of rows){const item=document.createElement('div');item.style.cssText='padding:10px 0;border-bottom:1px solid #ffffff18';const link=document.createElement('a');link.href=n.creator_id?'creator-profile.html?id='+encodeURIComponent(n.creator_id):'#';link.textContent=n.message;item.append(link);const date=document.createElement('small');date.className='meta';date.textContent=' · '+new Date(n.created_at).toLocaleString();item.append(date);if(!n.read_at){const mark=document.createElement('button');mark.textContent='Mark read';mark.onclick=async()=>{await db.from('user_notifications').update({read_at:new Date().toISOString()}).eq('id',n.id);loadNotifications()};item.append(mark)}box.append(item)}}
