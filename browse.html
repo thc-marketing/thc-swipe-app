@@ -1507,44 +1507,8 @@ async function openGirlProfile(p) {
     }
   } catch(detailError) { console.warn("Structured profile details could not load:",detailError); }
 
-  // Saved official-page extracts are used as a fallback when the profile API
-  // does not return full details. Their schedule is explicitly a dated snapshot.
-  let hasSavedDetails = false;
-  let savedProfileDetails = {};
-  try {
-    const savedResponse = await fetch("./profile-details.json", { cache: "no-store" });
-    if (savedResponse.ok) {
-      const savedProfiles = await savedResponse.json();
-      const saved = savedProfiles[String(p.id)];
-      if (saved && !profileBioLoaded) setGirlProfileBio(saved.bio);
-      if (saved && !hasStructuredDetails) {
-        hasSavedDetails = true;
-        savedProfileDetails = saved.details && typeof saved.details === "object" ? saved.details : {};
-        detailsPanel.replaceChildren();
-        const savedHeading = document.createElement("h3");
-        savedHeading.textContent = "Profile Details";
-        detailsPanel.append(savedHeading);
-
-        Object.entries(saved.details || {}).forEach(([label, value]) => {
-          const row = document.createElement("div");
-          const strong = document.createElement("strong");
-          strong.textContent = label + ": ";
-          row.append(strong, document.createTextNode(String(value)));
-          detailsPanel.append(row);
-        });
-
-        if (saved.bio) {
-          const bio = document.createElement("p");
-          bio.textContent = saved.bio;
-          bio.style.marginTop = "12px";
-          detailsPanel.append(bio);
-        }
-
-      }
-    }
-  } catch (savedError) {
-    console.warn("Saved profile details could not be loaded:", savedError);
-  }
+  const hasSavedDetails = false;
+  const savedProfileDetails = {};
 
   try {
     const response = await fetch(
