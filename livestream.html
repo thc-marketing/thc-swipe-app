@@ -1,6 +1,26 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>THC Live</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>html{visibility:hidden}html.thc-membership-ready{visibility:visible}</style>
+<script>
+window.__thcMembershipGate=(async()=>{
+ const URL='https://dvvyqpdaoprzrarotuin.supabase.co';
+ const KEY='sb_publishable_Gr1caEBRuLlT-ieg8Ssh1A_DOurj_24';
+ try{
+  const db=window.supabase.createClient(URL,KEY);
+  const {data:{user},error}=await db.auth.getUser();
+  if(error||!user){location.replace('/login.html?next='+encodeURIComponent(location.pathname+location.search));return false;}
+  const {data:allowed,error:membershipError}=await db.rpc('has_membership_access');
+  if(membershipError||allowed!==true){location.replace('/membership.html');return false;}
+  document.documentElement.classList.add('thc-membership-ready');
+  return true;
+ }catch(error){
+  console.error('Membership verification failed',error);
+  location.replace('/membership.html');
+  return false;
+ }
+})();
+</script>
 <script src="https://cdn.jsdelivr.net/npm/livekit-client@2.13.3/dist/livekit-client.umd.min.js"></script>
 <style>
 :root{color-scheme:dark;--bg:#0d0b10;--panel:#19151d;--line:#382b39;--text:#fff8fc;--muted:#b8aab7;--pink:#f24d98}
@@ -16,6 +36,7 @@
 </main>
 <script>
 (async()=>{
+if(!(await window.__thcMembershipGate))return;
 const URL='https://dvvyqpdaoprzrarotuin.supabase.co',KEY='sb_publishable_Gr1caEBRuLlT-ieg8Ssh1A_DOurj_24';
 const db=window.supabase.createClient(URL,KEY),$=id=>document.getElementById(id);
 let user=null,room=null,current=null,chatTimer=null;
