@@ -31,7 +31,7 @@ button:active{transform:scale(.98)}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body class="auth-checking"><main class="wrap">
-<header><strong>TOKYO HENTAI CLUB · CUSTOMER</strong><div style="display:flex;gap:10px"><button id="notificationBell" type="button">♡ Alerts <span id="unreadCount"></span></button><a href="./">← Home</a></div></header><section id="notificationPanel" class="card" hidden><div style="display:flex;justify-content:space-between"><strong>Notifications</strong><button id="closeNotifications" type="button">Close</button></div><div id="notificationList" class="muted">Sign in to view notifications.</div></section>
+<header><strong>TOKYO HENTAI CLUB · CUSTOMER</strong><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><a href="messages.html">✉ My Messages</a><button id="notificationBell" type="button">♡ Alerts <span id="unreadCount"></span></button><a href="./">← Home</a></div></header><section id="notificationPanel" class="card" hidden><div style="display:flex;justify-content:space-between"><strong>Notifications</strong><button id="closeNotifications" type="button">Close</button></div><div id="notificationList" class="muted">Sign in to view notifications.</div></section>
 <h1>Creator Feed</h1><p class="muted">Updates and premium posts shared by approved THC creators.</p>
 <div class="tabs"><button class="active" data-tab="feed">✦ Feed</button><button data-tab="purchases">My Purchases</button></div>
 <section id="feed" class="panel active"><div id="feedStatus" class="status">Connecting to feed…</div><div id="posts"></div><button id="more" style="display:none;width:100%">Load more</button></section>
