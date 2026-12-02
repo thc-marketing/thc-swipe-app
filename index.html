@@ -92,6 +92,25 @@ window.__thcMembershipGate=(async()=>{
   if(error||!user){location.replace('/login.html?next='+encodeURIComponent(location.pathname+location.search));return false;}
   const {data:allowed,error:membershipError}=await db.rpc('has_membership_access');
   if(membershipError||allowed!==true){location.replace('/membership.html');return false;}
+  // Re-check membership while the page stays open so expiry revokes access without requiring logout.
+  if(!window.__thcMembershipWatchdogStarted){
+   window.__thcMembershipWatchdogStarted=true;
+   const recheckMembership=async()=>{
+    try{
+     const {data:stillAllowed,error:checkError}=await db.rpc('has_membership_access');
+     if(checkError||stillAllowed!==true){
+      document.documentElement.classList.remove('thc-membership-ready');
+      location.replace('/membership.html');
+     }
+    }catch(_){
+     document.documentElement.classList.remove('thc-membership-ready');
+     location.replace('/membership.html');
+    }
+   };
+   window.setInterval(recheckMembership,30000);
+   document.addEventListener('visibilitychange',()=>{if(!document.hidden)recheckMembership();});
+   window.addEventListener('focus',recheckMembership);
+  }
   document.documentElement.classList.add('thc-membership-ready');
   return true;
  }catch(error){
