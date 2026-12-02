@@ -65,22 +65,34 @@ function faceBounds(points,w,h){
 function drawCameraFrame(){
  if(!cameraVideo||!effectCanvas||!effectContext||cameraVideo.readyState<2)return;
  const w=effectCanvas.width,h=effectCanvas.height,ctx=effectContext;
- if(!sourceCanvas){sourceCanvas=document.createElement('canvas');sourceCanvas.width=w;sourceCanvas.height=h;sourceContext=sourceCanvas.getContext('2d');}
+ if(!sourceCanvas){sourceCanvas=document.createElement('canvas');sourceCanvas.width=w;sourceCanvas.height=h;sourceContext=sourceCanvas.getContext('2d',{willReadFrequently:true});}
  sourceContext.drawImage(cameraVideo,0,0,w,h);ctx.clearRect(0,0,w,h);
  const fresh=!!(faceLandmarks&&Date.now()-lastFaceSeen<1200),strength=beautyEnabled?beautyStrength/100:0;
- ctx.save();ctx.filter=strength>0?'brightness('+(1+strength*.075)+') saturate('+(1+strength*.12)+') contrast('+(1-strength*.025)+')':'none';ctx.drawImage(sourceCanvas,0,0);ctx.restore();
+ // Soft photo-booth finish: gentle exposure, warm color and a restrained skin-softening pass.
+ ctx.save();ctx.filter=strength>0?'brightness('+(1+strength*.10)+') saturate('+(1+strength*.13)+') contrast('+(1-strength*.035)+')':'none';ctx.drawImage(sourceCanvas,0,0);ctx.restore();
  if(beautyEnabled&&strength>.02&&fresh){
-  const b=faceBounds(faceLandmarks,w,h);
-  ctx.save();ctx.beginPath();ctx.ellipse(b.x+b.w/2,b.y+b.h*.51,b.w*.43,b.h*.47,0,0,Math.PI*2);ctx.clip();ctx.globalAlpha=.10+.16*strength;ctx.filter='blur('+(2+strength*3)+'px)';ctx.drawImage(sourceCanvas,0,0);ctx.restore();
+  const b=faceBounds(faceLandmarks,w,h),px=Math.max(0,Math.floor(b.x)),py=Math.max(0,Math.floor(b.y)),pw=Math.max(1,Math.min(w-px,Math.floor(b.w))),ph=Math.max(1,Math.min(h-py,Math.floor(b.h)));
+  if(faceCanvas&&faceCanvas.width!==pw){faceCanvas.width=pw;faceCanvas.height=ph}
+  if(!faceCanvas){faceCanvas=document.createElement('canvas');faceCanvas.width=pw;faceCanvas.height=ph;faceContext=faceCanvas.getContext('2d',{willReadFrequently:true})}
+  const input=sourceContext.getImageData(px,py,pw,ph),output=faceContext.createImageData(pw,ph),src=input.data,dst=output.data;
+  // A subtle, photo-real V-line contour: gently narrow the lower cheeks toward the chin.
+  const slimming=.045+.075*strength;
+  for(let y=0;y<ph;y++){const t=y/ph,weight=Math.max(0,(t-.34)/.66);const scale=1-slimming*weight*weight;for(let x=0;x<pw;x++){const sx=Math.max(0,Math.min(pw-1,Math.round((x-pw/2)/scale+pw/2)));const si=(y*pw+sx)*4,di=(y*pw+x)*4;dst[di]=src[si];dst[di+1]=src[si+1];dst[di+2]=src[si+2];dst[di+3]=src[si+3]}}
+  faceContext.putImageData(output,0,0);
+  ctx.save();ctx.beginPath();ctx.ellipse(b.x+b.w/2,b.y+b.h*.51,b.w*.46,b.h*.49,0,0,Math.PI*2);ctx.clip();ctx.globalAlpha=.92;ctx.filter='brightness('+(1+.025*strength)+') blur('+(0.35+strength*.55)+'px)';ctx.drawImage(faceCanvas,px,py);ctx.restore();
+  // Slight eye enlargement, kept restrained and clipped to each eye socket.
+  const enlargeEye=(ids)=>{const pts=ids.map(i=>faceLandmarks[i]).filter(Boolean);if(pts.length!==ids.length)return;const ex=pts.reduce((a,p)=>a+p.x*w,0)/pts.length,ey=pts.reduce((a,p)=>a+p.y*h,0)/pts.length,rx=b.w*.075,ry=b.h*.032;ctx.save();ctx.beginPath();ctx.ellipse(ex,ey,rx*1.12,ry*1.18,0,0,Math.PI*2);ctx.clip();ctx.drawImage(sourceCanvas,ex-rx,ey-ry,rx*2,ry*2,ex-rx*1.12,ey-ry*1.18,rx*2.24,ry*2.36);ctx.restore()};
+  enlargeEye([33,133,159,145]);enlargeEye([362,263,386,374]);
   const point=i=>faceLandmarks[i]?{x:faceLandmarks[i].x*w,y:faceLandmarks[i].y*h}:null;
-  const blush=p=>{if(!p)return;ctx.save();ctx.globalAlpha=.035+.075*strength;ctx.fillStyle='#f28eaa';ctx.filter='blur(15px)';ctx.beginPath();ctx.ellipse(p.x,p.y,b.w*.065,b.h*.027,0,0,Math.PI*2);ctx.fill();ctx.restore()};
+  const blush=p=>{if(!p)return;ctx.save();ctx.globalAlpha=.06+.08*strength;ctx.fillStyle='#f18da8';ctx.filter='blur(16px)';ctx.beginPath();ctx.ellipse(p.x,p.y,b.w*.065,b.h*.03,0,0,Math.PI*2);ctx.fill();ctx.restore()};
   blush(point(50));blush(point(280));
   const l=point(61),r=point(291),t=point(13),bt=point(14);
-  if(l&&r&&t&&bt){ctx.save();ctx.globalAlpha=.04+.09*strength;ctx.fillStyle='#d66b89';ctx.filter='blur(3px)';ctx.beginPath();ctx.ellipse((l.x+r.x)/2,(t.y+bt.y)/2,Math.max(3,Math.abs(r.x-l.x)*.43),Math.max(2,Math.abs(bt.y-t.y)*.7),0,0,Math.PI*2);ctx.fill();ctx.restore()}
+  if(l&&r&&t&&bt){ctx.save();ctx.globalAlpha=.05+.08*strength;ctx.fillStyle='#d96b88';ctx.filter='blur(3px)';ctx.beginPath();ctx.ellipse((l.x+r.x)/2,(t.y+bt.y)/2,Math.max(3,Math.abs(r.x-l.x)*.44),Math.max(2,Math.abs(bt.y-t.y)*.75),0,0,Math.PI*2);ctx.fill();ctx.restore()}
  }
  if(faceBlurEnabled){
-  if(!fresh){ctx.save();ctx.filter='blur(32px)';ctx.drawImage(sourceCanvas,0,0);ctx.restore()}
-  else{const b=faceBounds(faceLandmarks,w,h);ctx.save();ctx.beginPath();ctx.ellipse(b.x+b.w/2,b.y+b.h*.50,b.w*.67,b.h*.70,0,0,Math.PI*2);ctx.clip();ctx.filter='blur(34px)';ctx.drawImage(sourceCanvas,0,0);ctx.restore()}
+  // Blur the full outgoing frame until a stable face is detected; then blur a generous face oval.
+  if(!fresh){ctx.save();ctx.filter='blur(34px)';ctx.drawImage(sourceCanvas,0,0);ctx.restore()}
+  else{const b=faceBounds(faceLandmarks,w,h);ctx.save();ctx.beginPath();ctx.ellipse(b.x+b.w/2,b.y+b.h*.50,b.w*.78,b.h*.78,0,0,Math.PI*2);ctx.clip();ctx.filter='blur(38px)';ctx.drawImage(sourceCanvas,0,0);ctx.restore()}
  }
 }
 async function startEffectProcessor(){
