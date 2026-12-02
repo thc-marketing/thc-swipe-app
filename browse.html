@@ -1315,9 +1315,13 @@ async function openGirlProfile(p) {
   followBtn.type = "button";
   followBtn.textContent = "＋ Follow";
   followBtn.style.cssText = "padding:9px 20px;border:0;border-radius:999px;background:#ed4c9b;color:white;font-weight:800";
+  const messageBtn = document.createElement("button");
+  messageBtn.type = "button";
+  messageBtn.textContent = "Message";
+  messageBtn.style.cssText = "padding:9px 20px;border:1px solid #ed4c9b;border-radius:999px;background:#211925;color:#ff91c2;font-weight:800";
   const followNote = document.createElement("small");
   followNote.style.color = "#b8aab7";
-  followWrap.append(followBtn, followNote);
+  followWrap.append(followBtn, messageBtn, followNote);
 
   (async()=>{
     try {
@@ -1325,7 +1329,35 @@ async function openGirlProfile(p) {
       const {data:comp,error:compErr}=await fdb.from("companion_profiles").select("creator_user_id,photos,photo_url,rank,area,age,height,measurements,body_type,english,smoke,tattoos").eq("id",p.id).maybeSingle();
       if(compErr)throw compErr;
       const creatorId=comp?.creator_user_id;
-      if(!creatorId){followBtn.disabled=true;followNote.textContent="Follow is not available for this profile yet.";setFollowerCount(0);return}
+      if(!creatorId){followBtn.disabled=true;messageBtn.disabled=true;followNote.textContent="Follow and messaging are not available for this profile yet.";setFollowerCount(0);return}
+      messageBtn.onclick=async()=>{
+        messageBtn.disabled=true;
+        const originalLabel=messageBtn.textContent;
+        messageBtn.textContent="Opening…";
+        try{
+          const {data:auth,error:authError}=await fdb.auth.getUser();
+          if(authError||!auth?.user){location.href="/login.html?next="+encodeURIComponent(location.pathname+location.search);return}
+          const {data:existing,error:lookupError}=await fdb.from("chat_conversations").select("id,status").eq("customer_id",auth.user.id).eq("creator_id",creatorId).maybeSingle();
+          if(lookupError)throw lookupError;
+          let conversation=existing;
+          if(!conversation){
+            const {data:created,error:createError}=await fdb.from("chat_conversations").insert({customer_id:auth.user.id,creator_id:creatorId,status:"pending"}).select("id,status").single();
+            if(createError){
+              if(createError.code==="23505"){
+                const retry=await fdb.from("chat_conversations").select("id,status").eq("customer_id",auth.user.id).eq("creator_id",creatorId).maybeSingle();
+                if(retry.error)throw retry.error;
+                conversation=retry.data;
+              }else throw createError;
+            }else conversation=created;
+          }
+          if(!conversation?.id)throw new Error("Could not open this conversation.");
+          location.href="messages.html?conversation="+encodeURIComponent(conversation.id);
+        }catch(error){
+          followNote.textContent=error.message||"Could not open messages. Please try again.";
+          messageBtn.disabled=false;
+          messageBtn.textContent=originalLabel;
+        }
+      };
       const {count:followers,error:followersError}=await fdb.from("creator_follows").select("creator_id",{count:"exact",head:true}).eq("creator_id",creatorId);if(followersError)throw followersError;setFollowerCount(followers||0);
       if(!user){followBtn.textContent="Log in to follow";followBtn.onclick=()=>location.href="login.html";return}
       const {data:existing,error:readErr}=await fdb.from("creator_follows").select("creator_id").eq("creator_id",creatorId).eq("follower_id",user.id).maybeSingle();
