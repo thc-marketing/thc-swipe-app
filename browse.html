@@ -278,11 +278,6 @@ window.__thcMembershipGate=(async()=>{
 
     <div id="girlProfileDetails" class="ig-details"></div>
 
-    <div class="ig-feed-tabs" id="girlProfileTabs">
-      <button type="button" class="active" data-profile-tab="feed"><span>▦</span> FEED</button>
-      <button type="button" data-profile-tab="photos"><span>▧</span> PHOTOS</button>
-    </div>
-    <div id="girlProfileGallery" class="gallery-strip ig-photo-grid" hidden></div>
     <section id="girlCreatorPosts" style="margin:18px 0;padding:0 12px"><h3 style="margin:12px 0">Latest Posts</h3><div id="girlCreatorPostsStatus" style="color:#aaa;font-size:13px">Loading posts…</div><div id="girlCreatorPostsList" style="display:grid;gap:14px"></div></section>
   </div>
 </div>
@@ -1360,7 +1355,6 @@ async function openGirlProfile(p) {
 
   const screen = $("girlProfileScreen");
   const mainPhoto = $("girlProfileMainPhoto");
-  const gallery = $("girlProfileGallery");
 
   $("girlProfileName").textContent =
     p.displayName + (p.age ? " · " + p.age : "");
@@ -1443,7 +1437,6 @@ async function openGirlProfile(p) {
 
   mainPhoto.src = p.photo || "";
   mainPhoto.alt = p.displayName || "Profile photo";
-  gallery.replaceChildren();
   let adminGalleryPhotos=[];
   try{
     const gdb=window.thcSupabase||window.supabase.createClient("https://dvvyqpdaoprzrarotuin.supabase.co","sb_publishable_Gr1caEBRuLlT-ieg8Ssh1A_DOurj_24");
@@ -1480,13 +1473,17 @@ async function openGirlProfile(p) {
     const count=document.createElement("small");count.style.cssText="position:absolute;bottom:18px;color:white";
     let photoIndex=0;const paintLightbox=()=>{image.src=allGalleryPhotos[photoIndex];count.textContent=(photoIndex+1)+" / "+allGalleryPhotos.length;prev.hidden=allGalleryPhotos.length<2;next.hidden=allGalleryPhotos.length<2};
     const closeLightbox=()=>{lightbox.style.display="none"};
+    let touchStartX=null;
+    lightbox.addEventListener("touchstart",event=>{touchStartX=event.changedTouches[0]?.clientX??null},{passive:true});
+    lightbox.addEventListener("touchend",event=>{if(touchStartX===null||allGalleryPhotos.length<2)return;const delta=event.changedTouches[0].clientX-touchStartX;touchStartX=null;if(Math.abs(delta)>45){photoIndex=(photoIndex+(delta<0?1:-1)+allGalleryPhotos.length)%allGalleryPhotos.length;paintLightbox()}},{passive:true});
+    const keyHandler=event=>{if(lightbox.style.display!=="flex")return;if(event.key==="Escape")closeLightbox();if(event.key==="ArrowLeft"){photoIndex=(photoIndex-1+allGalleryPhotos.length)%allGalleryPhotos.length;paintLightbox()}if(event.key==="ArrowRight"){photoIndex=(photoIndex+1)%allGalleryPhotos.length;paintLightbox()}};
+    document.addEventListener("keydown",keyHandler);
     close.onclick=closeLightbox;lightbox.addEventListener("click",event=>{if(event.target===lightbox)closeLightbox()});
     prev.onclick=()=>{photoIndex=(photoIndex-1+allGalleryPhotos.length)%allGalleryPhotos.length;paintLightbox()};
     next.onclick=()=>{photoIndex=(photoIndex+1)%allGalleryPhotos.length;paintLightbox()};
     lightbox.append(image,close,prev,next,count);document.body.append(lightbox);
     mainPhoto.style.cursor="zoom-in";mainPhoto.title="Tap to view photo gallery";
     mainPhoto.onclick=()=>{photoIndex=0;paintLightbox();lightbox.style.display="flex"};
-    allGalleryPhotos.forEach((url,index)=>{const thumb=document.createElement("button");thumb.type="button";thumb.style.cssText="padding:0;border:0;background:none;overflow:hidden;border-radius:8px;cursor:pointer";const pic=document.createElement("img");pic.src=url;pic.alt=p.displayName+" gallery photo "+(index+1);pic.loading="lazy";pic.style.cssText="display:block;width:100%;aspect-ratio:1;object-fit:cover";thumb.append(pic);thumb.onclick=()=>{photoIndex=index;paintLightbox();lightbox.style.display="flex"};gallery.append(thumb)});
   }else{mainPhoto.onclick=null;mainPhoto.style.cursor="default"}
 
   let detailsPanel = $("girlProfileDetails");
@@ -1506,7 +1503,6 @@ async function openGirlProfile(p) {
   detailsPanel.textContent = "Loading profile details…";
   screen.style.display = "block";
   document.body.classList.add("profile-view-only");
-  const profileTabs=document.querySelectorAll("#girlProfileTabs [data-profile-tab]");profileTabs.forEach(tab=>{tab.onclick=()=>{const photos=tab.dataset.profileTab==="photos";profileTabs.forEach(t=>t.classList.toggle("active",t===tab));gallery.hidden=!photos;const postSection=$("girlCreatorPosts");if(postSection)postSection.hidden=photos;}});
   loadGirlCreatorPosts(p);
 
   // Load the structured profile fields maintained in Creator Admin.
@@ -1731,23 +1727,7 @@ async function openGirlProfile(p) {
 
     if (!photos.length && p.photo) photos.push(p.photo);
 
-    photos.forEach((photo, i) => {
-      const thumb = document.createElement("img");
-      thumb.className = "gallery-thumb";
-      thumb.src = photo;
-      thumb.alt = p.displayName + " photo " + (i + 1);
-      thumb.loading = "lazy";
-
-      thumb.onclick = () => {
-        mainPhoto.src = photo;
-      };
-
-      gallery.append(thumb);
-    });
-
-    if (photos.length) mainPhoto.src = photos[0];
-
-
+    if (photos.length && !adminGalleryPhotos.length) mainPhoto.src = photos[0];
 
   } catch (error) {
     console.error("Could not load supplementary profile photos/details:", error);
