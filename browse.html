@@ -1363,8 +1363,10 @@ async function openGirlProfile(p) {
   if (!followWrap) {
     followWrap = document.createElement("div");
     followWrap.id = "girlFollowWrap";
-    followWrap.style.cssText = "display:flex;gap:10px;align-items:center;margin:10px 0 16px";
-    $("igUsername").after(followWrap);
+    followWrap.style.cssText = "display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0 16px";
+    const profileNameRow = document.querySelector("#girlProfileScreen .ig-name-row");
+    if (profileNameRow) profileNameRow.after(followWrap);
+    else $("igUsername").after(followWrap);
   }
   followWrap.replaceChildren();
   const followBtn = document.createElement("button");
