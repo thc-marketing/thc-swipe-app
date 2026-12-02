@@ -1449,8 +1449,22 @@ async function openGirlProfile(p) {
     const gdb=window.thcSupabase||window.supabase.createClient("https://dvvyqpdaoprzrarotuin.supabase.co","sb_publishable_Gr1caEBRuLlT-ieg8Ssh1A_DOurj_24");
     const {data:galleryRow,error:galleryError}=await gdb.from("companion_profiles").select("photos,photo_url").eq("id",p.id).maybeSingle();
     if(galleryError)throw galleryError;
-    adminGalleryPhotos=Array.isArray(galleryRow?.photos)?galleryRow.photos.filter(url=>typeof url==="string"&&/^https:\/\//i.test(url)):[];
-    if(galleryRow?.photo_url&&/^https:\/\//i.test(galleryRow.photo_url))adminGalleryPhotos=[galleryRow.photo_url,...adminGalleryPhotos];
+    // companion-gallery is a PRIVATE bucket. Convert stored object URLs/paths
+    // into short-lived signed URLs before displaying them to an authenticated member.
+    const rawGalleryPhotos=Array.isArray(galleryRow?.photos)?galleryRow.photos.filter(url=>typeof url==="string"&&url.trim()):[];
+    const rawPhotos=galleryRow?.photo_url&&/^https?:\/\//i.test(galleryRow.photo_url)?[galleryRow.photo_url,...rawGalleryPhotos]:rawGalleryPhotos;
+    adminGalleryPhotos=[];
+    for(const rawPhoto of rawPhotos){
+      const match=rawPhoto.match(/\/storage\/v1\/object\/(?:public|sign)\/companion-gallery\/(.+?)(?:\?|$)/i);
+      const objectPath=match?decodeURIComponent(match[1]):(!/^https?:\/\//i.test(rawPhoto)?rawPhoto:null);
+      if(objectPath){
+        const {data:signed,error:signError}=await gdb.storage.from("companion-gallery").createSignedUrl(objectPath,3600);
+        if(signError||!signed?.signedUrl){console.warn("Could not sign companion gallery photo",objectPath,signError);continue;}
+        adminGalleryPhotos.push(signed.signedUrl);
+      }else if(/^https?:\/\//i.test(rawPhoto)){
+        adminGalleryPhotos.push(rawPhoto);
+      }
+    }
     if(adminGalleryPhotos.length)mainPhoto.src=adminGalleryPhotos[0];
   }catch(galleryError){console.warn("Admin gallery could not load:",galleryError)}
   adminGalleryPhotos=[...new Set(adminGalleryPhotos)];
