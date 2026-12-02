@@ -57,7 +57,6 @@ function attachTrack(track,participant,local=false){if(!track||track.kind!=='vid
 async function showCreatorCamera(){const grid=$('videoGrid');const publication=room.localParticipant.getTrackPublication(LivekitClient.Track.Source.Camera);const track=publication?.videoTrack||publication?.track;if(track){attachTrack(track,room.localParticipant,true);return}const localVideo=[...room.localParticipant.trackPublications.values()].find(pub=>(pub.videoTrack||pub.track)?.kind==='video');const fallback=localVideo?.videoTrack||localVideo?.track;if(fallback)attachTrack(fallback,room.localParticipant,true);else{grid.textContent='Camera is enabled, but no video track was found. Check browser camera permissions and try reloading.'}}
 
 function faceBounds(points,w,h){
- const ids=[10,234,454,152,127,356,掺];
  const xs=points.map(p=>p.x*w),ys=points.map(p=>p.y*h);
  let x1=Math.min(...xs),x2=Math.max(...xs),y1=Math.min(...ys),y2=Math.max(...ys);
  const padX=(x2-x1)*.12,padY=(y2-y1)*.10;
