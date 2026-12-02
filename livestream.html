@@ -57,4 +57,5 @@ $('report').onclick=async()=>{if(!current)return;const reason=prompt('What is th
 
 try{const {data:{user:u},error}=await db.auth.getUser();if(error||!u){location.replace('./login.html');return}user=u;const {data:p}=await db.from('creator_profiles').select('is_creator,is_approved').eq('user_id',u.id).maybeSingle();creator=!!p?.is_creator&&!!p?.is_approved;say('Signed in. Choose a livestream to watch.');await loadSessions();await loadUpcoming();setInterval(loadSessions,10000);setInterval(loadUpcoming,30000)}catch(e){say(e.message)}
 })();
-</script></body></html>
+</script><script src="./media-protection.js?v=1" defer></script>
+</body></html>
