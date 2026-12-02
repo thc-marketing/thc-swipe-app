@@ -29,6 +29,26 @@ button:active{transform:scale(.98)}
 
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>html{visibility:hidden}html.thc-membership-ready{visibility:visible}</style>
+<script>
+window.__thcMembershipGate=(async()=>{
+ const URL='https://dvvyqpdaoprzrarotuin.supabase.co';
+ const KEY='sb_publishable_Gr1caEBRuLlT-ieg8Ssh1A_DOurj_24';
+ try{
+  const db=window.supabase.createClient(URL,KEY);
+  const {data:{user},error}=await db.auth.getUser();
+  if(error||!user){location.replace('/login.html?next='+encodeURIComponent(location.pathname+location.search));return false;}
+  const {data:allowed,error:membershipError}=await db.rpc('has_membership_access');
+  if(membershipError||allowed!==true){location.replace('/membership.html');return false;}
+  document.documentElement.classList.add('thc-membership-ready');
+  return true;
+ }catch(error){
+  console.error('Membership verification failed',error);
+  location.replace('/membership.html');
+  return false;
+ }
+})();
+</script>
 </head>
 <body class="auth-checking"><main class="wrap">
 <header><strong>TOKYO HENTAI CLUB · CUSTOMER</strong><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><a href="messages.html">✉ My Messages</a><button id="notificationBell" type="button">♡ Alerts <span id="unreadCount"></span></button><a href="./">← Home</a></div></header><section id="notificationPanel" class="card" hidden><div style="display:flex;justify-content:space-between"><strong>Notifications</strong><button id="closeNotifications" type="button">Close</button></div><div id="notificationList" class="muted">Sign in to view notifications.</div></section>
@@ -40,6 +60,7 @@ button:active{transform:scale(.98)}
 </main>
 <script>
 (async () => {
+ if(!(await window.__thcMembershipGate))return;
  const SUPABASE_URL='https://dvvyqpdaoprzrarotuin.supabase.co';
  const SUPABASE_KEY='sb_publishable_Gr1caEBRuLlT-ieg8Ssh1A_DOurj_24';
  const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
