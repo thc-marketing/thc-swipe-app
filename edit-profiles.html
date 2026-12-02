@@ -39,8 +39,23 @@
    const line=document.createElement('div');line.className='creator-row';
    const info=document.createElement('div');const name=document.createElement('strong');name.textContent=p.display_name||'Unnamed profile';
    const state=document.createElement('div');state.className='muted';state.textContent=(p.is_active?'Visible':'Hidden')+' · '+(p.is_published?'Published':'Unpublished');
-   info.append(name,state);const edit=document.createElement('button');edit.type='button';edit.className='primary';edit.textContent='Edit profile';edit.onclick=()=>openCompanionEditor(p);
-   line.append(info,edit);box.append(line);
+   info.append(name,state);
+   const actions=document.createElement('div');actions.style.cssText='display:flex;gap:8px;flex-wrap:wrap';
+   const edit=document.createElement('button');edit.type='button';edit.className='primary';edit.textContent='Edit profile';edit.onclick=()=>openCompanionEditor(p);
+   const del=document.createElement('button');del.type='button';del.textContent='Delete profile';del.style.cssText='border:1px solid #b94b62;color:#ff9bad;background:#21131b';del.onclick=async()=>{
+    if(!confirm('Permanently delete '+(p.display_name||'this profile')+' and remove it from the customer profile directory? This cannot be undone.'))return;
+    if(!confirm('Final confirmation: permanently delete the profile for '+(p.display_name||'this girl')+'?'))return;
+    del.disabled=true;del.textContent='Deleting…';
+    try{
+     const {data:{user},error:authError}=await db.auth.getUser();if(authError||!user)throw new Error('Administrator session expired. Please sign in again.');
+     const {data:admin,error:adminError}=await db.from('creator_admins').select('user_id').eq('user_id',user.id).maybeSingle();if(adminError||!admin)throw new Error('Administrator permission could not be verified.');
+     const {data:deleted,error}=await db.from('companion_profiles').delete().eq('id',p.id).select('id').maybeSingle();
+     if(error)throw error;if(!deleted)throw new Error('No profile was deleted. Check administrator permissions and try again.');
+     if($('companionEditId').value===String(p.id))$('companionProfileEditor').hidden=true;
+     await loadProfiles();$('pageStatus').textContent='Profile '+(p.display_name||'')+' was permanently deleted.';
+    }catch(e){$('pageStatus').textContent='Delete failed: '+(e.message||String(e));del.disabled=false;del.textContent='Delete profile'}
+   };
+   actions.append(edit,del);line.append(info,actions);box.append(line);
    if(requestedProfileId&&String(p.id)===requestedProfileId){openCompanionEditor(p);requestedProfileFound=true;}
   }
   if(requestedProfileId&&!requestedProfileFound){$('pageStatus').textContent='That profile could not be found. Please choose a profile from the list.';}
