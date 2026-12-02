@@ -59,7 +59,8 @@ h2{font-size:25px;margin:26px 0 14px}h2 span{color:#ff65ad}
  const db=window.supabase.createClient("https://dvvyqpdaoprzrarotuin.supabase.co","sb_publishable_Gr1caEBRuLlT-ieg8Ssh1A_DOurj_24");
  try{
   const {data:{user},error}=await db.auth.getUser();
-  if(error||!user){location.replace("./login.html");return;}
+  if(error)throw error;
+  if(!user){if(new URLSearchParams(location.search).get("confirmation")==="pending"){const note=document.createElement("p");note.className="fine";note.textContent="Your account has been created. Check your email to confirm your address, then log in to continue.";document.querySelector(".overlay").append(note);}return;}
   const {data:allowed,error:membershipError}=await db.rpc("has_membership_access");
   if(membershipError){document.querySelector(".fine").textContent="Membership could not be verified. Please sign in again.";return;}
   if(allowed===true){location.replace("./index.html");return;}
