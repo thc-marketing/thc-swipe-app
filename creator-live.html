@@ -15,13 +15,13 @@
 <section id="myLiveRequests" class="card hidden"><h2>My livestreams & requests</h2><div id="myLiveRequestsList" class="muted">Loading your livestream records…</div></section>
 <section id="status" class="muted card">Checking your account…</section>
 <section id="liveList"><h2>Live now</h2><div id="sessions"></div></section>
-<section id="room" class="card hidden"><div class="room-header"><div><span class="live-pill">● LIVE</span><h2 id="roomTitle">Live room</h2><p id="roomDescription" class="muted"></p></div><div class="live-controls"><button id="report" type="button">Report</button><button id="leave" type="button">Leave</button><button id="end" class="danger hidden" type="button">End stream</button></div></div><div class="live-stage"><div id="videoGrid"></div><div class="live-overlay"><div><div class="live-top"><span class="live-tag">● LIVE</span><span class="viewer-count">👁 <span id="viewerCount">0</span> watching</span></div><div class="live-heading" id="overlayTitle">Live now<small id="overlayDescription"></small></div></div><div class="live-bottom"><div id="giftAnimation" class="gift-animation" aria-live="polite"></div><div id="chat" class="live-chat" aria-live="polite"></div><form id="chatForm" class="live-chatrow"><input id="chatInput" class="field" maxlength="500" placeholder="Add a comment…" required><button class="primary">Send</button></form></div></div></div><div id="cameraEffects" class="card"><h3 style="margin:0 0 10px">Camera Effects</h3><div class="actions"><button id="beautyToggle" type="button" aria-pressed="false">✨ Beauty Filter: Off</button><button id="faceBlurToggle" type="button" aria-pressed="false">🔒 Face Blur: Off</button></div><label class="muted" for="beautyStrength" style="display:block;margin-top:12px">Beauty strength</label><input id="beautyStrength" class="field" type="range" min="0" max="100" value="35" style="padding:0;accent-color:#f24d98"><p id="effectStatus" class="muted" style="margin:6px 0 0">Choose effects before or during your livestream. Face Blur hides the whole frame if face tracking is lost.</p></div></section>
+<section id="room" class="card hidden"><div class="room-header"><div><span class="live-pill">● LIVE</span><h2 id="roomTitle">Live room</h2><p id="roomDescription" class="muted"></p></div><div class="live-controls"><button id="report" type="button">Report</button><button id="leave" type="button">Leave</button><button id="end" class="danger hidden" type="button">End stream</button></div></div><div class="live-stage"><div id="videoGrid"></div><div class="live-overlay"><div><div class="live-top"><span class="live-tag">● LIVE</span><span class="viewer-count">👁 <span id="viewerCount">0</span> watching</span></div><div class="live-heading" id="overlayTitle">Live now<small id="overlayDescription"></small></div></div><div class="live-bottom"><div id="giftAnimation" class="gift-animation" aria-live="polite"></div><div id="chat" class="live-chat" aria-live="polite"></div><form id="chatForm" class="live-chatrow"><input id="chatInput" class="field" maxlength="500" placeholder="Add a comment…" required><button class="primary">Send</button></form></div></div></div><div id="cameraEffects" class="card"><h3 style="margin:0 0 10px">Camera Effects</h3><div class="actions"><button id="beautyToggle" type="button" aria-pressed="false">✨ Beauty Filter: Off</button><button id="faceBlurToggle" type="button" aria-pressed="false">🔒 Face Mosaic: Off</button></div><label class="muted" for="beautyStrength" style="display:block;margin-top:12px">Beauty strength</label><input id="beautyStrength" class="field" type="range" min="0" max="100" value="35" style="padding:0;accent-color:#f24d98"><p id="effectStatus" class="muted" style="margin:6px 0 0">Choose effects before or during your livestream. Face Blur hides the whole frame if face tracking is lost.</p></div></section>
 </main>
 <script>
 (async()=>{
 const URL='https://dvvyqpdaoprzrarotuin.supabase.co',KEY='sb_publishable_Gr1caEBRuLlT-ieg8Ssh1A_DOurj_24';
 const db=window.supabase.createClient(URL,KEY),$=id=>document.getElementById(id);
-let user=null,room=null,current=null,chatTimer=null,creator=false,processedTrack=null,cameraStream=null,cameraVideo=null,processedStream=null,effectCanvas=null,effectContext=null,faceMesh=null,effectLoopRunning=false,beautyEnabled=false,faceBlurEnabled=false,beautyStrength=55,lastFaceSeen=0,faceLandmarks=null,sourceCanvas=null,sourceContext=null,faceCanvas=null,faceContext=null;
+let user=null,room=null,current=null,chatTimer=null,creator=false,processedTrack=null,cameraStream=null,cameraVideo=null,processedStream=null,effectCanvas=null,effectContext=null,faceMesh=null,effectLoopRunning=false,beautyEnabled=false,faceBlurEnabled=false,beautyStrength=55,lastFaceSeen=0,faceLandmarks=null,sourceCanvas=null,sourceContext=null,faceCanvas=null,faceContext=null,mosaicCanvas=null,mosaicContext=null;
 const say=t=>$('status').textContent=t;
 async function api(action,extra={}){const {data:{session}}=await db.auth.getSession();if(!session?.access_token)throw new Error('Please sign in again.');const res=await fetch(URL+'/functions/v1/thc-live-control',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+session.access_token,'apikey':KEY},body:JSON.stringify({action,...extra})});const out=await res.json();if(!res.ok)throw new Error(out.error||'Livestream request failed.');return out}
 async function loadMyLiveRequests(){
@@ -90,9 +90,26 @@ function drawCameraFrame(){
   if(l&&r&&t&&bt){ctx.save();ctx.globalAlpha=.05+.08*strength;ctx.fillStyle='#d96b88';ctx.filter='blur(3px)';ctx.beginPath();ctx.ellipse((l.x+r.x)/2,(t.y+bt.y)/2,Math.max(3,Math.abs(r.x-l.x)*.44),Math.max(2,Math.abs(bt.y-t.y)*.75),0,0,Math.PI*2);ctx.fill();ctx.restore()}
  }
  if(faceBlurEnabled){
-  // Blur the full outgoing frame until a stable face is detected; then blur a generous face oval.
-  if(!fresh){ctx.save();ctx.filter='blur(34px)';ctx.drawImage(sourceCanvas,0,0);ctx.restore()}
-  else{const b=faceBounds(faceLandmarks,w,h);ctx.save();ctx.beginPath();ctx.ellipse(b.x+b.w/2,b.y+b.h*.50,b.w*.78,b.h*.78,0,0,Math.PI*2);ctx.clip();ctx.filter='blur(38px)';ctx.drawImage(sourceCanvas,0,0);ctx.restore()}
+  if(!fresh){
+   // Privacy fail-safe: if tracking is unavailable, mosaic the whole frame rather than reveal a face.
+   if(!mosaicCanvas){mosaicCanvas=document.createElement('canvas');mosaicContext=mosaicCanvas.getContext('2d',{imageSmoothingEnabled:false})}
+   const mw=Math.max(1,Math.round(w/24)),mh=Math.max(1,Math.round(h/24));
+   mosaicCanvas.width=mw;mosaicCanvas.height=mh;mosaicContext.imageSmoothingEnabled=true;mosaicContext.drawImage(sourceCanvas,0,0,mw,mh);
+   ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(mosaicCanvas,0,0,w,h);ctx.restore();
+  }else{
+   // Pixelate only the detected face, with generous padding around the hairline, cheeks and chin.
+   const b=faceBounds(faceLandmarks,w,h),cx=b.x+b.w/2,cy=b.y+b.h*.50;
+   const rx=Math.min(w*.49,b.w*.78),ry=Math.min(h*.49,b.h*.82);
+   const x=Math.max(0,Math.floor(cx-rx)),y=Math.max(0,Math.floor(cy-ry));
+   const rw=Math.max(1,Math.min(w-x,Math.ceil(rx*2))),rh=Math.max(1,Math.min(h-y,Math.ceil(ry*2)));
+   if(!mosaicCanvas){mosaicCanvas=document.createElement('canvas');mosaicContext=mosaicCanvas.getContext('2d',{imageSmoothingEnabled:false})}
+   const block=Math.max(8,Math.round(Math.min(rw,rh)/18));
+   mosaicCanvas.width=Math.max(1,Math.ceil(rw/block));mosaicCanvas.height=Math.max(1,Math.ceil(rh/block));
+   mosaicContext.imageSmoothingEnabled=true;mosaicContext.clearRect(0,0,mosaicCanvas.width,mosaicCanvas.height);
+   mosaicContext.drawImage(sourceCanvas,x,y,rw,rh,0,0,mosaicCanvas.width,mosaicCanvas.height);
+   ctx.save();ctx.beginPath();ctx.ellipse(cx,cy,rx,ry,0,0,Math.PI*2);ctx.clip();
+   ctx.imageSmoothingEnabled=false;ctx.drawImage(mosaicCanvas,x,y,rw,rh);ctx.restore();
+  }
  }
 }
 async function startEffectProcessor(){
@@ -128,7 +145,7 @@ async function stopCamera(){
  if(cameraStream){cameraStream.getTracks().forEach(t=>t.stop());cameraStream=null}
  if(cameraVideo){cameraVideo.pause();cameraVideo.srcObject=null;cameraVideo=null}
  if(faceMesh){try{await faceMesh.close()}catch(e){}faceMesh=null}
- effectCanvas=null;effectContext=null;sourceCanvas=null;sourceContext=null;faceCanvas=null;faceContext=null;
+ effectCanvas=null;effectContext=null;sourceCanvas=null;sourceContext=null;faceCanvas=null;faceContext=null;mosaicCanvas=null;mosaicContext=null;
 }
 
 async function enter(data){current=data.session;room=new LivekitClient.Room({adaptiveStream:true,dynacast:true});room.on(LivekitClient.RoomEvent.TrackSubscribed,(track,p)=>attachTrack(track,p));room.on(LivekitClient.RoomEvent.TrackUnsubscribed,(track)=>track.detach().forEach(el=>el.remove()));room.on(LivekitClient.RoomEvent.LocalTrackPublished,track=>{if(track.kind==='video')attachTrack(track,room.localParticipant,true)});room.on(LivekitClient.RoomEvent.Disconnected,()=>{$('videoGrid').replaceChildren()});await room.connect(data.serverUrl,data.token);room.on(LivekitClient.RoomEvent.DataReceived,(payload,participant)=>showGift(payload,participant));room.on(LivekitClient.RoomEvent.ParticipantConnected,updateViewerCount);room.on(LivekitClient.RoomEvent.ParticipantDisconnected,updateViewerCount);updateViewerCount();$('roomTitle').textContent=current.title;$('roomDescription').textContent=current.description||'';$('overlayTitle').childNodes[0].textContent=current.title||'Live now';$('overlayDescription').textContent=current.description||'';$('room').classList.remove('hidden');$('liveList').classList.add('hidden');$('startCard').classList.add('hidden');const isCreator=data.role==='creator'||data.role==='host';$('end').classList.toggle('hidden',!isCreator);$('cameraEffects').classList.toggle('hidden',!isCreator);if(isCreator){try{await startCamera()}catch(cameraError){$('videoGrid').textContent='Could not start your camera: '+(cameraError?.message||String(cameraError));throw cameraError}}for(const p of room.remoteParticipants.values())for(const pub of p.trackPublications.values())if(pub.videoTrack||pub.track)attachTrack(pub.videoTrack||pub.track,p);await loadChat();if(chatTimer)clearInterval(chatTimer);chatTimer=setInterval(loadChat,3000);if(viewerCountTimer)clearInterval(viewerCountTimer);viewerCountTimer=setInterval(updateViewerCount,2000)}
@@ -141,7 +158,7 @@ function updateEffectButtons(){
  $('beautyStrength').disabled=!beautyEnabled;
 }
 $('beautyToggle').onclick=()=>{beautyEnabled=!beautyEnabled;updateEffectButtons();$('effectStatus').textContent=beautyEnabled?'Beauty filter is active on your outgoing livestream.':'Beauty filter is off.'};
-$('faceBlurToggle').onclick=()=>{faceBlurEnabled=!faceBlurEnabled;faceLandmarks=null;lastFaceSeen=0;updateEffectButtons();$('effectStatus').textContent=faceBlurEnabled?'Face Blur is on. The full frame stays blurred until tracking is available; then your face is blurred.':'Face Blur is off.'};
+$('faceBlurToggle').onclick=()=>{faceBlurEnabled=!faceBlurEnabled;faceLandmarks=null;lastFaceSeen=0;updateEffectButtons();$('effectStatus').textContent=faceBlurEnabled?'Face Mosaic is on. Only your detected face is pixelated; if tracking is lost, the full frame is pixelated for privacy.':'Face Blur is off.'};
 $('beautyStrength').oninput=e=>{beautyStrength=Number(e.target.value)||0};
 $('cameraEffects').classList.add('hidden');
 updateEffectButtons();
