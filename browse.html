@@ -1511,14 +1511,8 @@ async function openGirlProfile(p) {
   const savedProfileDetails = {};
 
   try {
-    const response = await fetch(
-      API_URL + '?cc=' +
-      encodeURIComponent(p.id)
-    );
-
-    if (!response.ok) throw new Error("Profile request failed");
-
-    const data = await response.json();
+    // All member profile details are loaded from Supabase after membership verification.
+    const data = p;
     if (!profileBioLoaded) {
       setGirlProfileBio(data.bio || data.description || data.details?.bio || data.details?.description);
     }
@@ -1612,9 +1606,10 @@ async function openGirlProfile(p) {
       detailsPanel.append(row);
     });
 
-    const services = Array.isArray(data.services)
-      ? data.services.filter(Boolean)
-      : [];
+    const rawServices = data.services ?? data.additional_services;
+    const services = Array.isArray(rawServices)
+      ? rawServices.filter(Boolean)
+      : rawServices ? [rawServices] : [];
 
     if (services.length) {
       const serviceHeading = document.createElement("h3");
