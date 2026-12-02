@@ -111,21 +111,6 @@ button:active{transform:scale(.98)}
   const posts=rows||[];
   if(list)list.replaceChildren();
   if(!posts.length&&list){const empty=document.createElement('div');empty.className='card';empty.textContent='You have not submitted any posts yet. Create your first post to get started.';list.append(empty)}
-  const purchaseBox=$('creatorPurchaseRequests');
-  if(purchaseBox){
-   purchaseBox.replaceChildren();
-   const postIds=posts.map(p=>p.id);
-   if(!postIds.length){purchaseBox.textContent='No posts or purchase requests yet.'}
-   else{
-    const {data:requests,error:requestError}=await db.from('creator_purchase_intents').select('id,user_id,post_id,price_yen,status,created_at').in('post_id',postIds).order('created_at',{ascending:false}).limit(100);
-    if(requestError){purchaseBox.textContent='Could not load purchase requests: '+requestError.message}
-    else if(!requests?.length){purchaseBox.textContent='No customer purchase requests yet.'}
-    else{
-     const ids=[...new Set(requests.map(x=>x.user_id))];const {data:people}=await db.from('customer_profiles').select('user_id,username').in('user_id',ids);const names=new Map((people||[]).map(x=>[x.user_id,'@'+x.username]));
-     for(const req of requests){const row=document.createElement('article');row.className='post-item';const detail=document.createElement('div');const who=document.createElement('strong');who.textContent=names.get(req.user_id)||'@customer';const info=document.createElement('small');info.textContent='¥'+Number(req.price_yen).toLocaleString('ja-JP')+' · '+req.status+' · '+new Date(req.created_at).toLocaleString();detail.append(who,info);row.append(detail);purchaseBox.append(row)}
-    }
-   }
-  }
   for(const post of posts){
    if(!list)break;
    const el=document.createElement('article');el.className='post-item';
