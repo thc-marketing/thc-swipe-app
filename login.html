@@ -90,4 +90,5 @@ $("authForm").onsubmit=async e=>{e.preventDefault();if(!$("authForm").reportVali
 // Keep the login page accessible even when a customer already has a saved session.
 db.auth.getUser().then(({error})=>{if(error)say("Could not verify your saved session: "+error.message,true)});
 })();
-</script></body></html>
+</script><script src="./media-protection.js?v=2" defer></script>
+</body></html>
