@@ -164,7 +164,6 @@ window.__thcMembershipGate=(async()=>{
   }
  });
  window.thcSupabase=window.thcSupabase||db;
- document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{if(b.dataset.tab==='purchases'){showPanel('purchases');return}document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x.id===b.dataset.tab));});
  async function showPanel(panelId){
   if(panelId==='purchases'){
    const {data:{user},error}=await db.auth.getUser();
@@ -172,11 +171,12 @@ window.__thcMembershipGate=(async()=>{
    currentCustomerUser=user;
   }
   document.querySelectorAll('.panel').forEach(panel=>panel.classList.toggle('active',panel.id===panelId));
-  document.querySelectorAll('[data-tab]').forEach(button=>button.classList.toggle('active',button.dataset.tab===panelId));
   const target=$(panelId);
+   if(panelId==='purchases')loadPurchaseHistory();
   if(target){target.scrollIntoView({behavior:'smooth',block:'start'});}
  }
  $('headerPurchasesButton')?.addEventListener('click',()=>showPanel('purchases'));
+  $('headerFeedLink')?.addEventListener('click',event=>{event.preventDefault();showPanel('feed')});
  async function loadGirlDirectory(){
   const status = $('girlStatus');
   const grid = $('girlDirectory');
@@ -473,14 +473,14 @@ window.__thcMembershipGate=(async()=>{
   finally{loading=false;}
  }
  async function loadPurchaseHistory(){const box=$('purchaseHistory'),status=$('purchaseHistoryStatus');box.replaceChildren();status.textContent='Checking membership…';try{const {data:{user},error}=await db.auth.getUser();if(error)throw error;if(!user){status.textContent='Please log in to check membership.';return}const {data:row,error:membershipError}=await db.from('client_memberships').select('status,current_period_end,provider').eq('user_id',user.id).maybeSingle();if(membershipError)throw membershipError;const {data:allowed,error:accessError}=await db.rpc('has_membership_access');if(accessError)throw accessError;status.textContent=allowed?'Your membership is active.':'No active membership on this account.';const p=document.createElement('p');p.className='muted';p.textContent='Plan: THC Monthly Membership · ¥1,000/month · '+(row?.status||'not activated')+(row?.current_period_end?' · Period ends '+new Date(row.current_period_end).toLocaleString():'');box.append(p);const link=document.createElement('a');link.href='./membership.html';link.textContent='Open membership details';box.append(link)}catch(err){status.textContent='Could not load membership status: '+(err?.message||String(err))}}
- $('refreshPurchases').onclick=loadPurchaseHistory;document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".panel").forEach(x=>x.classList.toggle("active",x.id===b.dataset.tab));if(b.dataset.tab==="purchases")loadPurchaseHistory()});
+ $('refreshPurchases').onclick=loadPurchaseHistory;
 $('settingsButton').onclick=async()=>{const back=$('settingsBackdrop'),actions=$('settingsActions');back.hidden=false;actions.replaceChildren();$('settingsMessage').textContent='';$('settingsAccount').textContent='Checking account…';try{const {data,error}=await db.auth.getUser();if(error)throw error;const user=data.user;if(user){$('settingsAccount').textContent=user.email||'Signed in';const {data:profile,error:pe}=await db.from('customer_profiles').select('username,display_name').eq('user_id',user.id).maybeSingle();if(pe)throw pe;const form=document.createElement('form');form.style.cssText='display:grid;gap:10px;margin:14px 0';const label=document.createElement('label');label.textContent='Your public username';const username=document.createElement('input');username.value=profile?.username||'';username.required=true;username.readOnly=!!profile?.username;username.disabled=!!profile?.username;username.minLength=3;username.maxLength=24;username.pattern='[A-Za-z0-9_]{3,24}';username.autocomplete='username';username.placeholder='your_username';username.style.cssText='width:100%;padding:12px;border-radius:9px;border:1px solid #554354;background:#171219;color:white';label.append(username);const save=document.createElement('button');save.className='settings-action primary';save.type='submit';save.textContent=profile?.username?'Username set':'Set username';save.disabled=!!profile?.username;const note=document.createElement('small');note.textContent=profile?.username?'Your username is permanent and cannot be changed.':'Choose carefully: your username can only be set once.';form.append(label,save,note);form.onsubmit=async e=>{e.preventDefault();const value=username.value.trim().replace(/^@/,'');if(!/^[A-Za-z0-9_]{3,24}$/.test(value)){note.textContent='Use 3–24 letters, numbers or underscores.';return}save.disabled=true;try{const {error}=await db.from('customer_profiles').upsert({user_id:user.id,username:value,updated_at:new Date().toISOString()},{onConflict:'user_id'});if(error)throw error;note.textContent='Username saved: @'+value;$('settingsMessage').textContent='Your public username has been updated.'}catch(err){note.textContent=err.code==='23505'?'That username is already taken.':(err.message||'Could not save username.')}finally{save.disabled=false}};actions.append(form);const logout=document.createElement('button');logout.className='settings-action danger';logout.textContent='Log out';logout.type='button';logout.onclick=async()=>{if(logout.disabled)return;logout.disabled=true;logout.textContent='Signing out…';$('settingsMessage').textContent='Ending this device session…';try{const {error}=await db.auth.signOut({scope:'local'});if(error)throw error;$('settingsMessage').textContent='You have been signed out.';location.replace('/login.html')}catch(err){$('settingsMessage').textContent='Could not complete logout. Please check your connection and try again. '+(err?.message||String(err));logout.disabled=false;logout.textContent='Log out'}};actions.append(logout)}else{$('settingsAccount').textContent='You are not signed in.';const login=document.createElement('a');login.className='settings-action primary';login.href='login.html';login.textContent='Log in / Create account';actions.append(login)}}catch(e){$('settingsAccount').textContent='Could not load account: '+e.message}};$('closeSettings').onclick=()=>{$('settingsBackdrop').hidden=true};$('settingsBackdrop').onclick=e=>{if(e.target===$('settingsBackdrop'))$('settingsBackdrop').hidden=true};
 $('more').onclick=()=>load(false);
  loadGirlDirectory();
  loadHomepageStories();
  load(true);
  if(location.hash==='#purchases'&&!initialAuth?.session){location.href='login.html';return}
- if(location.hash==='#purchases'){document.querySelector('[data-tab="purchases"]').click()}
+ if(location.hash==='#purchases')showPanel('purchases');
 })();
 </script><script src="./media-protection.js?v=2" defer></script>
 </body></html>
