@@ -68,5 +68,5 @@ function render(){const q=document.getElementById('search').value.trim().toLower
 ['search','area','rank'].forEach(id=>document.getElementById(id).addEventListener('input',render));
 window.__thcMembershipDb.from('companion_profiles').select('id,display_name,age,photo_url,rank,area,availability_label,profile_url,booking_url').eq('is_published',true).eq('is_active',true).order('id').then(({data,error})=>{if(error)throw error;if(!Array.isArray(data))throw Error('Invalid profile data');profiles=data.map(p=>({id:p.id,displayName:p.display_name,age:p.age,photo:p.photo_url,rank:p.rank,area:p.area,status:p.availability_label,profileUrl:p.profile_url,bookingUrl:p.booking_url}));render()}).catch(e=>{content.innerHTML='<div class="empty">Could not load profiles: '+e.message+'</div>'});
 })();
-</script><script src="./media-protection.js?v=1" defer></script>
+</script><script src="./media-protection.js?v=2" defer></script>
 </body></html>
