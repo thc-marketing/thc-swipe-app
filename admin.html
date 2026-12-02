@@ -61,4 +61,5 @@ $('refreshLiveApprovals')?.addEventListener('click',loadLiveApprovals);
 $('testLiveKitConnection')?.addEventListener('click',async()=>{const button=$('testLiveKitConnection');const output=$('liveKitTestStatus');button.disabled=true;button.textContent='Testing…';if(output)output.textContent='Connecting to LiveKit and checking the configured credentials…';try{const result=await liveAdminAction('test_livekit');if(!result?.ok)throw new Error(result?.error||'The test returned no success confirmation.');if(output)output.textContent='SUCCESS — LiveKit connection verified. Active rooms: '+result.activeRooms;}catch(e){if(output)output.textContent='FAILED — '+(e?.message||String(e));}finally{button.disabled=false;button.textContent='Test LiveKit connection'}});
 
 })();
-</script></body></html>
+</script><script src="./media-protection.js?v=2" defer></script>
+</body></html>
