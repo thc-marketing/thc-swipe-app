@@ -14,6 +14,26 @@ header{display:flex;align-items:center;justify-content:space-between;gap:14px;fl
 @media(max-width:620px){.wrap{width:min(100% - 24px,1180px);padding-top:16px}.toolbar{grid-template-columns:1fr 1fr}.toolbar input{grid-column:1/-1}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.photo{height:210px}.info{padding:10px}.name{font-size:15px}.actions{gap:6px}.actions a{font-size:11px;padding:9px 4px}}
 @media(max-width:360px){.photo{height:175px}.nav a{padding:8px 10px;font-size:11px}}
 </style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>html{visibility:hidden}html.thc-membership-ready{visibility:visible}</style>
+<script>
+window.__thcMembershipGate=(async()=>{
+ const URL='https://dvvyqpdaoprzrarotuin.supabase.co';
+ const KEY='sb_publishable_Gr1caEBRuLlT-ieg8Ssh1A_DOurj_24';
+ try{
+  const db=window.supabase.createClient(URL,KEY);
+  const {data:{user},error}=await db.auth.getUser();
+  if(error||!user){location.replace('/login.html?next='+encodeURIComponent(location.pathname+location.search));return false;}
+  const {data:allowed,error:membershipError}=await db.rpc('has_membership_access');
+  if(membershipError||allowed!==true){location.replace('/membership.html');return false;}
+  document.documentElement.classList.add('thc-membership-ready');
+  return true;
+ }catch(error){
+  console.error('Membership verification failed',error);
+  location.replace('/membership.html');
+  return false;
+ }
+})();
+</script>
 <style>body.auth-checking main{visibility:hidden!important}</style>
 </head>
 <body class="auth-checking"><script>
@@ -44,7 +64,7 @@ window.__thcAuthReady=(async function(){
 <p class="foot" id="foot">Availability is based on the imported profile snapshot and should be confirmed with staff.</p>
 </main>
 <script>
-(async function(){await window.__thcAuthReady;if(!window.__thcAccessGranted)return;
+(async function(){if(!(await window.__thcMembershipGate))return;await window.__thcAuthReady;if(!window.__thcAccessGranted)return;
 const content=document.getElementById('content');
 const API='https://dvvyqpdaoprzrarotuin.supabase.co/functions/v1/thc-schedule-sync';
 let profiles=[];
