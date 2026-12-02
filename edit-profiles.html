@@ -49,8 +49,13 @@
     try{
      const {data:{user},error:authError}=await db.auth.getUser();if(authError||!user)throw new Error('Administrator session expired. Please sign in again.');
      const {data:admin,error:adminError}=await db.from('creator_admins').select('user_id').eq('user_id',user.id).maybeSingle();if(adminError||!admin)throw new Error('Administrator permission could not be verified.');
+     if(p.creator_user_id){
+      const {data:accountResult,error:accountError}=await db.functions.invoke('creator-account-admin',{body:{action:'delete',companion_profile_id:p.id}});
+      if(accountError)throw new Error('Could not remove the linked Creator Hub account: '+accountError.message);
+      if(!accountResult?.success)throw new Error(accountResult?.error||'Could not remove the linked Creator Hub account. The profile was not deleted.');
+     }
      const {data:deleted,error}=await db.from('companion_profiles').delete().eq('id',p.id).select('id').maybeSingle();
-     if(error)throw error;if(!deleted)throw new Error('No profile was deleted. Check administrator permissions and try again.');
+     if(error)throw error;if(!deleted)throw new Error('Creator login was removed, but the profile was not deleted. Please retry profile deletion.');
      if($('companionEditId').value===String(p.id))$('companionProfileEditor').hidden=true;
      await loadProfiles();$('pageStatus').textContent='Profile '+(p.display_name||'')+' was permanently deleted.';
     }catch(e){$('pageStatus').textContent='Delete failed: '+(e.message||String(e));del.disabled=false;del.textContent='Delete profile'}
