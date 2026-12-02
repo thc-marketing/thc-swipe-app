@@ -6,6 +6,10 @@
   const mediaSelector='img,video,picture';
   const isMediaTarget=target=>target instanceof Element && !!target.closest(mediaSelector);
 
+  const printStyle=document.createElement('style');
+  printStyle.textContent='@media print{html,body{background:#000!important}body>*{display:none!important}#thc-privacy-shield{display:block!important}}';
+  (document.head||document.documentElement).appendChild(printStyle);
+
   // Discourage common browser save/copy actions on displayed media.
   document.addEventListener('contextmenu',event=>{
     if(isMediaTarget(event.target)){event.preventDefault();event.stopPropagation();}
