@@ -65,60 +65,32 @@ function faceBounds(points,w,h){
 function drawCameraFrame(){
  if(!cameraVideo||!effectCanvas||!effectContext||cameraVideo.readyState<2)return;
  const w=effectCanvas.width,h=effectCanvas.height,ctx=effectContext;
- if(!sourceCanvas){sourceCanvas=document.createElement('canvas');sourceCanvas.width=w;sourceCanvas.height=h;sourceContext=sourceCanvas.getContext('2d',{willReadFrequently:true});}
- sourceContext.clearRect(0,0,w,h);sourceContext.drawImage(cameraVideo,0,0,w,h);
- ctx.clearRect(0,0,w,h);
- const fresh=faceLandmarks&&Date.now()-lastFaceSeen<900;
- const strength=beautyEnabled?beautyStrength/100:0;
- // Japanese-camera-inspired skin softening, brightening and warm pink tone.
- ctx.save();ctx.filter=strength>0?'brightness('+(1+strength*.13)+') saturate('+(1+strength*.22)+') contrast('+(1-strength*.06)+') blur('+(strength*.7)+'px)':'none';
- ctx.drawImage(sourceCanvas,0,0);ctx.restore();
- if(fresh&&beautyEnabled&&strength>.02){
-  const b=faceBounds(faceLandmarks,w,h),patchW=Math.max(1,Math.round(b.w)),patchH=Math.max(1,Math.round(b.h));
-  if(!faceCanvas){faceCanvas=document.createElement('canvas');faceContext=faceCanvas.getContext('2d')}
-  faceCanvas.width=patchW;faceCanvas.height=patchH;faceContext.clearRect(0,0,patchW,patchH);
-  const pixels=sourceContext.getImageData(Math.floor(b.x),Math.floor(b.y),patchW,patchH),src=pixels.data,out=faceContext.createImageData(patchW,patchH),dst=out.data;
-  // Subtle slimming: narrow the lower cheeks/jaw progressively toward the chin for a V-line look.
-  for(let y=0;y<patchH;y++){const t=y/patchH,scale=1-(.13*strength*Math.pow(t,1.55));for(let x=0;x<patchW;x++){const sx=Math.max(0,Math.min(patchW-1,Math.round((x-patchW/2)/scale+patchW/2)));const si=(y*patchW+sx)*4,di=(y*patchW+x)*4;dst[di]=src[si];dst[di+1]=src[si+1];dst[di+2]=src[si+2];dst[di+3]=src[si+3];}}
-  faceContext.putImageData(out,0,0);
-  ctx.save();ctx.beginPath();ctx.ellipse(b.x+b.w/2,b.y+b.h*.51,b.w*.47,b.h*.49,0,0,Math.PI*2);ctx.clip();ctx.globalAlpha=.35+.55*strength;ctx.drawImage(faceCanvas,b.x,b.y,b.w,b.h);ctx.restore();
-  // Soft Japanese-style blush and a light rosy lip tint, positioned from facial landmarks.
-  const point=(i)=>faceLandmarks[i]?{x:faceLandmarks[i].x*w,y:faceLandmarks[i].y*h}:null;
-  const blush=(p)=>{if(!p)return;ctx.save();ctx.globalAlpha=.10+.18*strength;ctx.fillStyle='#f58cae';ctx.filter='blur(13px)';ctx.beginPath();ctx.ellipse(p.x,p.y,Math.max(8,b.w*.075),Math.max(5,b.h*.035),0,0,Math.PI*2);ctx.fill();ctx.restore()};
+ if(!sourceCanvas){sourceCanvas=document.createElement('canvas');sourceCanvas.width=w;sourceCanvas.height=h;sourceContext=sourceCanvas.getContext('2d');}
+ sourceContext.drawImage(cameraVideo,0,0,w,h);ctx.clearRect(0,0,w,h);
+ const fresh=!!(faceLandmarks&&Date.now()-lastFaceSeen<1200),strength=beautyEnabled?beautyStrength/100:0;
+ ctx.save();ctx.filter=strength>0?'brightness('+(1+strength*.075)+') saturate('+(1+strength*.12)+') contrast('+(1-strength*.025)+')':'none';ctx.drawImage(sourceCanvas,0,0);ctx.restore();
+ if(beautyEnabled&&strength>.02&&fresh){
+  const b=faceBounds(faceLandmarks,w,h);
+  ctx.save();ctx.beginPath();ctx.ellipse(b.x+b.w/2,b.y+b.h*.51,b.w*.43,b.h*.47,0,0,Math.PI*2);ctx.clip();ctx.globalAlpha=.10+.16*strength;ctx.filter='blur('+(2+strength*3)+'px)';ctx.drawImage(sourceCanvas,0,0);ctx.restore();
+  const point=i=>faceLandmarks[i]?{x:faceLandmarks[i].x*w,y:faceLandmarks[i].y*h}:null;
+  const blush=p=>{if(!p)return;ctx.save();ctx.globalAlpha=.035+.075*strength;ctx.fillStyle='#f28eaa';ctx.filter='blur(15px)';ctx.beginPath();ctx.ellipse(p.x,p.y,b.w*.065,b.h*.027,0,0,Math.PI*2);ctx.fill();ctx.restore()};
   blush(point(50));blush(point(280));
-  const lipL=point(61),lipR=point(291),lipTop=point(13),lipBottom=point(14);
-  if(lipL&&lipR&&lipTop&&lipBottom){ctx.save();ctx.globalAlpha=.13+.22*strength;ctx.fillStyle='#d85b82';ctx.filter='blur(2px)';ctx.beginPath();ctx.ellipse((lipL.x+lipR.x)/2,(lipTop.y+lipBottom.y)/2,Math.max(3,Math.abs(lipR.x-lipL.x)*.48),Math.max(2,Math.abs(lipBottom.y-lipTop.y)*.9),0,0,Math.PI*2);ctx.fill();ctx.restore()}
+  const l=point(61),r=point(291),t=point(13),bt=point(14);
+  if(l&&r&&t&&bt){ctx.save();ctx.globalAlpha=.04+.09*strength;ctx.fillStyle='#d66b89';ctx.filter='blur(3px)';ctx.beginPath();ctx.ellipse((l.x+r.x)/2,(t.y+bt.y)/2,Math.max(3,Math.abs(r.x-l.x)*.43),Math.max(2,Math.abs(bt.y-t.y)*.7),0,0,Math.PI*2);ctx.fill();ctx.restore()}
  }
  if(faceBlurEnabled){
-  ctx.save();
-  if(!fresh){ctx.filter='blur(30px)';ctx.drawImage(sourceCanvas,0,0)}
-  else{const b=faceBounds(faceLandmarks,w,h);ctx.beginPath();ctx.ellipse(b.x+b.w/2,b.y+b.h*.51,b.w*.58,b.h*.60,0,0,Math.PI*2);ctx.clip();ctx.filter='blur(27px)';ctx.drawImage(sourceCanvas,0,0)}
-  ctx.restore();
+  if(!fresh){ctx.save();ctx.filter='blur(32px)';ctx.drawImage(sourceCanvas,0,0);ctx.restore()}
+  else{const b=faceBounds(faceLandmarks,w,h);ctx.save();ctx.beginPath();ctx.ellipse(b.x+b.w/2,b.y+b.h*.50,b.w*.67,b.h*.70,0,0,Math.PI*2);ctx.clip();ctx.filter='blur(34px)';ctx.drawImage(sourceCanvas,0,0);ctx.restore()}
  }
 }
 async function startEffectProcessor(){
  effectCanvas=document.createElement('canvas');effectCanvas.width=cameraVideo.videoWidth||1280;effectCanvas.height=cameraVideo.videoHeight||720;effectContext=effectCanvas.getContext('2d',{alpha:false});
- if(typeof FaceMesh!=='undefined'){
-  faceMesh=new FaceMesh({locateFile:file=>'https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/'+file});
-  faceMesh.setOptions({maxNumFaces:1,refineFaceLandmarks:true,minDetectionConfidence:.45,minTrackingConfidence:.45});
-  faceMesh.onResults(results=>{faceLandmarks=results.multiFaceLandmarks?.[0]||null;if(faceLandmarks)lastFaceSeen=Date.now();});
- }else{
-  $('effectStatus').textContent='Face tracking is unavailable in this browser. Face Blur will safely blur the entire frame.';
- }
- const rawTrack=cameraStream.getVideoTracks()[0];
- processedStream=effectCanvas.captureStream(24);
- processedTrack=processedStream.getVideoTracks()[0];
- if(!processedTrack)throw new Error('Could not create the filtered camera stream in this browser.');
- effectLoopRunning=true;
- const processFrame=async()=>{
-  if(!effectLoopRunning||!cameraVideo||cameraVideo.readyState<2)return;
-  try{if(faceMesh)await faceMesh.send({image:cameraVideo});}catch(e){faceLandmarks=null;lastFaceSeen=0}
-  drawCameraFrame();
-  if(effectLoopRunning)requestAnimationFrame(processFrame);
- };
- // Start with a fully obscured frame if privacy blur is selected before detection has initialized.
- drawCameraFrame();
- requestAnimationFrame(processFrame);
+ if(typeof FaceMesh!=='undefined'){try{faceMesh=new FaceMesh({locateFile:file=>'https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/'+file});faceMesh.setOptions({maxNumFaces:1,refineFaceLandmarks:true,minDetectionConfidence:.5,minTrackingConfidence:.5});faceMesh.onResults(results=>{faceLandmarks=results.multiFaceLandmarks?.[0]||null;if(faceLandmarks)lastFaceSeen=Date.now()})}catch(e){faceMesh=null;console.warn('Face tracking initialization failed:',e)}}
+ if(!faceMesh)$('effectStatus').textContent='Face tracking could not load. Face Blur will blur the entire video for privacy.';
+ processedStream=effectCanvas.captureStream(24);processedTrack=processedStream.getVideoTracks()[0];if(!processedTrack)throw new Error('Could not create the filtered camera stream in this browser.');
+ effectLoopRunning=true;let busy=false;
+ const processFrame=async()=>{if(!effectLoopRunning)return;try{if(cameraVideo&&cameraVideo.readyState>=2){if(faceMesh&&!busy){busy=true;try{await faceMesh.send({image:cameraVideo})}catch(e){faceLandmarks=null;lastFaceSeen=0}finally{busy=false}}drawCameraFrame()}}finally{if(effectLoopRunning)requestAnimationFrame(processFrame)}};
+ drawCameraFrame();requestAnimationFrame(processFrame);
 }
 async function startCamera(){
  const grid=$("videoGrid");
@@ -157,7 +129,7 @@ function updateEffectButtons(){
  $('beautyStrength').disabled=!beautyEnabled;
 }
 $('beautyToggle').onclick=()=>{beautyEnabled=!beautyEnabled;updateEffectButtons();$('effectStatus').textContent=beautyEnabled?'Beauty filter is active on your outgoing livestream.':'Beauty filter is off.'};
-$('faceBlurToggle').onclick=()=>{faceBlurEnabled=!faceBlurEnabled;faceLandmarks=null;lastFaceSeen=0;updateEffectButtons();$('effectStatus').textContent=faceBlurEnabled?'Face Blur is on. Your whole frame stays blurred until face tracking detects you.':'Face Blur is off.'};
+$('faceBlurToggle').onclick=()=>{faceBlurEnabled=!faceBlurEnabled;faceLandmarks=null;lastFaceSeen=0;updateEffectButtons();$('effectStatus').textContent=faceBlurEnabled?'Face Blur is on. The full frame stays blurred until tracking is available; then your face is blurred.':'Face Blur is off.'};
 $('beautyStrength').oninput=e=>{beautyStrength=Number(e.target.value)||0};
 $('cameraEffects').classList.add('hidden');
 updateEffectButtons();
