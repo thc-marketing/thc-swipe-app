@@ -46,3 +46,12 @@ button,a,[role="button"]{-webkit-tap-highlight-color:transparent}
   .tabs button,.nav button{font-size:12px}
   .brand{letter-spacing:.04em}
 }
+
+/* Mobile long-press protection for media (best-effort; browsers/OS may still expose saving). */
+img,video,picture, picture img{
+  -webkit-touch-callout:none!important;
+  -webkit-user-select:none!important;
+  user-select:none!important;
+  -webkit-user-drag:none!important;
+  -webkit-tap-highlight-color:transparent;
+}
