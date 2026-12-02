@@ -1280,7 +1280,16 @@ async function loadGirlCreatorPosts(p) {
 }
 
 
-function containsContactInfo(value){const s=String(value||'');const digits=s.replace(/\\D/g,'');return /[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}/i.test(s)||/(^|[^0-9])\\+?[0-9][0-9 .()\\/-]{6,}[0-9]([^0-9]|$)/.test(s)||(digits.length>=10&&/[0-9][0-9 .()\\/-]{8,}[0-9]/.test(s))||/(https?:\\/\\/|www\\.|t\\.me\\/|telegram\\.me\\/|line\\.me\\/|wa\\.me\\/|whatsapp\\.com\\/|discord\\.gg\\/|instagram\\.com\\/|facebook\\.com\\/|wechat\\.com\\/)/i.test(s)||/(line|telegram|whatsapp|微信|wechat|kakao ?talk|signal|discord|skype|instagram|facebook messenger).{0,35}(id|username|user name|handle|contact|add me|message me|find me|reach me|account|@)/i.test(s)||/(^|\\s)@[a-z0-9_.]{3,}/i.test(s);}
+function containsContactInfo(value) {
+  const s = String(value || "");
+  const digits = s.replace(/\D/g, "");
+  return /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i.test(s)
+    || /(^|[^0-9])\+?[0-9][0-9 .()\/-]{6,}[0-9]([^0-9]|$)/.test(s)
+    || (digits.length >= 10 && /[0-9][0-9 .()\/-]{8,}[0-9]/.test(s))
+    || /(https?:\/\/|www\.|t\.me\/|telegram\.me\/|line\.me\/|wa\.me\/|whatsapp\.com\/|discord\.gg\/|instagram\.com\/|facebook\.com\/|wechat\.com\/)/i.test(s)
+    || /(line|telegram|whatsapp|微信|wechat|kakao ?talk|signal|discord|skype|instagram|facebook messenger).{0,35}(id|username|user name|handle|contact|add me|message me|find me|reach me|account|@)/i.test(s)
+    || /(^|\s)@[a-z0-9_.]{3,}/i.test(s);
+}
 function openGirlChatPopup(db, conversation, creatorId, profileName) {
   document.getElementById("girlChatPopup")?.remove();
   const overlay=document.createElement("div");overlay.id="girlChatPopup";overlay.style.cssText="position:fixed;inset:0;z-index:100200;background:#050308dd;display:flex;align-items:center;justify-content:center;padding:14px";
