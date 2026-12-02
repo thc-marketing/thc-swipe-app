@@ -14,7 +14,7 @@ window.__thcMembershipGate=(async()=>{
   const {data:{user},error}=await db.auth.getUser();
   if(error||!user){location.replace('/login.html?next='+encodeURIComponent(location.pathname+location.search));return false;}
   const {data:allowed,error:membershipError}=await db.rpc('has_membership_access');
-  if(membershipError||allowed!==true){location.replace('/membership.html');return false;}
+  if(membershipError||allowed!==true){location.replace('/preview.html');return false;}
   // Re-check membership while the page stays open so expiry revokes access without requiring logout.
   if(!window.__thcMembershipWatchdogStarted){
    window.__thcMembershipWatchdogStarted=true;
@@ -23,11 +23,11 @@ window.__thcMembershipGate=(async()=>{
      const {data:stillAllowed,error:checkError}=await db.rpc('has_membership_access');
      if(checkError||stillAllowed!==true){
       document.documentElement.classList.remove('thc-membership-ready');
-      location.replace('/membership.html');
+      location.replace('/preview.html');
      }
     }catch(_){
      document.documentElement.classList.remove('thc-membership-ready');
-     location.replace('/membership.html');
+     location.replace('/preview.html');
     }
    };
    window.setInterval(recheckMembership,30000);
@@ -38,7 +38,7 @@ window.__thcMembershipGate=(async()=>{
   return true;
  }catch(error){
   console.error('Membership verification failed',error);
-  location.replace('/membership.html');
+  location.replace('/preview.html');
   return false;
  }
 })();
