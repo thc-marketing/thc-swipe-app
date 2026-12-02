@@ -1,0 +1,48 @@
+/* THC shared mobile layout: preserves desktop styling and gives phones a true usable layout. */
+html{width:100%;max-width:100%;-webkit-text-size-adjust:100%;text-size-adjust:100%;scrollbar-gutter:stable}
+body{width:100%;max-width:100%;overflow-x:hidden}
+img,video,canvas,svg{max-width:100%}
+input,select,textarea,button{font:inherit}
+button,a,[role="button"]{-webkit-tap-highlight-color:transparent}
+@media(max-width:700px){
+  html,body{min-width:0;width:100%;overflow-x:hidden}
+  body{font-size:15px;line-height:1.5}
+  .wrap,.shell,.page,.home-feed,.container,.app-main,.main-content{width:calc(100% - 24px)!important;max-width:100%!important;margin-left:auto!important;margin-right:auto!important}
+  .app{width:100%;min-height:100svh;padding:12px 12px calc(20px + env(safe-area-inset-bottom))!important}
+  header,.site-header,.top,.dashboard-head,.section-heading,.section-head,.panel-heading,.quick-card,.creator-row,.welcome,.room-header{gap:10px;flex-wrap:wrap}
+  header{align-items:center}
+  .brand{min-width:0;max-width:100%;overflow-wrap:anywhere}
+  .tabs,.nav,.site-header nav{display:flex;max-width:100%;gap:7px;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+  .tabs{position:sticky;top:0;z-index:20}
+  .tabs button,.nav button{flex:0 0 auto;min-width:max-content;white-space:nowrap}
+  button,.button,a.button,input[type=submit]{min-height:44px;max-width:100%;padding:11px 14px;line-height:1.25;white-space:normal;overflow-wrap:anywhere;text-align:center}
+  button{color:#fff}
+  button.primary,.primary,button.submit,.submit,input[type=submit]{color:#190d16}
+  input,select,textarea,.field{max-width:100%;min-width:0;font-size:16px!important}
+  .actions,.toolbar,.controls,.bottom,.chatrow,.composer,.comment-form,.checkout-actions,.engagement-actions{display:flex;flex-wrap:wrap;gap:8px;max-width:100%}
+  .actions>* ,.toolbar>* ,.chatrow>* ,.composer>* ,.comment-form>*{min-width:0;max-width:100%}
+  .toolbar{grid-template-columns:minmax(0,1fr)!important}
+  .layout{display:flex!important;flex-direction:column!important;min-width:0;gap:12px}
+  .layout>*{width:100%;min-width:0}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px}
+  .card,.panel,.hello-card,.checkout-dialog{min-width:0;max-width:100%;padding:16px!important}
+  h1{font-size:clamp(25px,7vw,36px);line-height:1.12;overflow-wrap:anywhere}
+  h2{font-size:clamp(20px,5.5vw,27px);line-height:1.2}
+  p,small,label,.muted{overflow-wrap:anywhere}
+  table{display:block;width:100%;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .chat,.live-chat,#messages{min-width:0;max-width:100%}
+  .chatrow input,.live-chatrow input,.composer input,.composer textarea{flex:1 1 160px;width:100%;min-width:0}
+  .chatrow button,.live-chatrow button,.composer button{flex:0 0 auto}
+  .modal,.dialog,.checkout-dialog,.settings-dialog{width:min(100%,calc(100vw - 24px));max-height:calc(100svh - 24px);overflow:auto}
+  .welcome{align-items:flex-start;flex-direction:column}
+  .creator-row{align-items:flex-start}
+  .creator-row>*{min-width:0}
+}
+@media(max-width:390px){
+  .grid{grid-template-columns:1fr!important}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .card,.panel{padding:13px!important}
+  .tabs button,.nav button{font-size:12px}
+  .brand{letter-spacing:.04em}
+}
