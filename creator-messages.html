@@ -52,4 +52,5 @@ $('composer').addEventListener('submit',async e=>{e.preventDefault();if(!current
 async function run(){const {data,error}=await db.auth.getUser();if(error||!data?.user){location.replace('/login.html?next='+encodeURIComponent(location.pathname+location.search));return}me=data.user;await loadConversations();const wanted=new URLSearchParams(location.search).get('conversation');if(wanted&&conversations.some(c=>c.id===wanted))await openConversation(wanted);else if(conversations.length)await openConversation(conversations[0].id)}
 run().catch(e=>{$('pageStatus').textContent='Could not load messages: '+(e.message||String(e));$('threadList').textContent='Please refresh and try again.'});
 })();
-</script></body></html>
+</script><script src="./media-protection.js?v=2" defer></script>
+</body></html>
