@@ -20,7 +20,7 @@ create table if not exists public.client_memberships (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   constraint client_membership_active_period_check
-    check (status <> 'active' or (current_period_end is not null and current_period_end > current_period_start))
+    check (status <> 'active' or (current_period_start is not null and current_period_end is not null and current_period_end > current_period_start))
 );
 create index if not exists client_memberships_user_status_end_idx
   on public.client_memberships(user_id,status,current_period_end);
