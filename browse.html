@@ -205,7 +205,9 @@ window.__thcMembershipGate=(async()=>{
  const URL='https://dvvyqpdaoprzrarotuin.supabase.co';
  const KEY='sb_publishable_Gr1caEBRuLlT-ieg8Ssh1A_DOurj_24';
  try{
-  const db=window.supabase.createClient(URL,KEY);
+  // Share the authenticated Supabase client with the profile loader below.
+  window.thcSupabase=window.thcSupabase||window.supabase.createClient(URL,KEY);
+  const db=window.thcSupabase;
   const {data:{user},error}=await db.auth.getUser();
   if(error||!user){location.replace('/login.html?next='+encodeURIComponent(location.pathname+location.search));return false;}
   const {data:allowed,error:membershipError}=await db.rpc('has_membership_access');
