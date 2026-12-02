@@ -500,23 +500,27 @@ const $ = id => document.getElementById(id);
 async function loadProfiles() {
   try {
     $("status").textContent = "LOADING PROFILES";
-    const response = await fetch("./profiles.json", { cache: "no-store" });
-    if (!response.ok) throw new Error("Imported profile list unavailable (" + response.status + ")");
-    const data = await response.json();
-    if (!Array.isArray(data) || !data.length) throw new Error("No imported profiles found");
-
-    profiles = data.filter(g => g && typeof g === "object").map(g => ({
+    const {data,error}=await window.thcSupabase
+      .from("companion_profiles")
+      .select("id,display_name,age,photo_url,rank,area,bio,availability_label,profile_url,booking_url,details,additional_services,personal_options,photos,height,measurements,body_type,english,smoke,tattoos")
+      .eq("is_published",true).eq("is_active",true).order("id");
+    if(error)throw error;
+    if(!Array.isArray(data)||!data.length)throw new Error("No published profiles found");
+    profiles=data.map(g=>({
       ...g,
-      name: g.displayName + (g.age ? " (" + g.age + ")" : ""),
-      displayName: g.displayName,
-      age: String(g.age || ""),
-      rank: normalizeRank(g.rank) || rankForProfile(g, g.displayName),
-      area: g.area || "Tokyo",
-      bio: g.bio || "View her official profile for details and available options.",
-      status: g.status || "Check availability",
-      statusType: /available now|now/i.test(g.status || "") ? "now" : "later",
-      tag: /available now|now/i.test(g.status || "") ? "✦ AVAILABLE NOW" : "✦ CHECK AVAILABILITY"
-    })).filter(g => g.id != null && g.displayName);
+      name:g.display_name+(g.age?" ("+g.age+")":""),
+      displayName:g.display_name,
+      age:String(g.age||""),
+      photo:g.photo_url||"",
+      rank:normalizeRank(g.rank)||rankForProfile(g,g.display_name),
+      area:g.area||"Tokyo",
+      bio:g.bio||"View her official profile for details and available options.",
+      status:g.availability_label||"Check availability",
+      profileUrl:g.profile_url||"",
+      bookingUrl:g.booking_url||"",
+      statusType:/available now|now/i.test(g.availability_label||"")?"now":"later",
+      tag:/available now|now/i.test(g.availability_label||"")?"✦ AVAILABLE NOW":"✦ CHECK AVAILABILITY"
+    }));
 
     $("count").textContent = "01 / " + String(profiles.length).padStart(2, "0");
     const importedPill = document.querySelector(".pill");
