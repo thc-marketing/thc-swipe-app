@@ -21,7 +21,6 @@
 (()=> {
  const db=window.supabase.createClient('https://dvvyqpdaoprzrarotuin.supabase.co','sb_publishable_Gr1caEBRuLlT-ieg8Ssh1A_DOurj_24');
  const $=id=>document.getElementById(id);
- let editingGalleryPhotos=[];
  async function init(){
   const {data:{user},error}=await db.auth.getUser();
   if(error||!user){$('pageStatus').textContent='Please sign in with your THC administrator account.';return}
