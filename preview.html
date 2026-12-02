@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>THC Preview · Tokyo Hentai Club</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{color-scheme:dark;--bg:#09070b;--panel:#17111a;--pink:#f34d9c;--gold:#e8c17b;--muted:#bbaab9;--white:#fff8fc}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 75% 0%,#5a1c4355,transparent 38%),var(--bg);color:var(--white);font:15px/1.5 Inter,system-ui,sans-serif}
+header{height:88px;padding:0 clamp(18px,4vw,54px);display:flex;align-items:center;gap:16px;border-bottom:1px solid #f34d9c35;background:#09070beF}
+.logo{font:italic 900 36px Georgia,serif;color:var(--gold);text-shadow:0 0 18px #e8c17b55}.brand strong,.brand small{display:block}.brand strong{letter-spacing:.18em;font-size:13px}.brand small{letter-spacing:.22em;color:#ff8fc0;font-size:10px;margin-top:3px}
+.header-icons{margin-left:auto;display:flex;gap:24px;color:#f58abc;font-size:23px}
+main{max-width:1200px;margin:auto;padding:22px clamp(16px,3vw,36px) 50px}
+.banner{border:1px solid #dcae59;border-radius:50px;padding:14px 22px;background:linear-gradient(90deg,#dcae591c,#f34d9c12);display:flex;align-items:center;justify-content:center;gap:12px;text-align:center;color:#f7d99a}
+h2{font-size:25px;margin:26px 0 14px}h2 span{color:#ff65ad}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.tile{height:245px;border:1px solid #ffffff16;border-radius:15px;overflow:hidden;position:relative;background:linear-gradient(145deg,#573246,#211a2a 60%,#101018)}
+.tile:nth-child(2){background:linear-gradient(145deg,#322b48,#8d4a65,#17121c)}.tile:nth-child(3){background:linear-gradient(145deg,#53352e,#241a2a,#121018)}.tile:nth-child(4){background:linear-gradient(145deg,#3d2b4a,#6b354e,#141018)}
+.tile:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 35%,#f8b0d855,transparent 42%);filter:blur(18px)}
+.silhouette{position:absolute;left:50%;top:28%;width:94px;height:130px;transform:translateX(-50%);border-radius:48% 48% 24% 24%;background:linear-gradient(150deg,#dba4ae88,#372538);filter:blur(13px);opacity:.8}
+.tile-foot{position:absolute;left:14px;right:14px;bottom:13px;display:flex;justify-content:space-between;align-items:end;color:#fff}
+.tile-foot small{display:block;color:#e8c17b;font-size:11px}
+.lock{position:absolute;inset:0;display:grid;place-items:center;background:#09070b55;font-size:28px;text-shadow:0 0 20px #e8c17b}
+.overlay{position:relative;z-index:2;max-width:650px;margin:-380px auto 0;min-height:360px;padding:28px;border:2px solid #ed55a5;border-radius:24px;background:linear-gradient(145deg,#1c1420f5,#0d0a11f5);box-shadow:0 20px 90px #000d,0 0 35px #ed55a533;text-align:center}
+.lock-icon{font-size:56px;color:var(--gold);filter:drop-shadow(0 0 14px #e8c17b99)}
+.overlay h1{font-size:34px;line-height:1.1;margin:8px 0 12px}.overlay p{color:#d4c3d2;max-width:500px;margin:0 auto 20px}
+.benefits{display:grid;grid-template-columns:1fr 1fr;gap:10px 18px;max-width:500px;margin:18px auto 22px;text-align:left}.benefits span:before{content:"✓";color:var(--gold);font-weight:900;margin-right:10px}
+.cta{display:block;width:min(100%,380px);margin:20px auto 12px;padding:17px;border:0;border-radius:14px;background:linear-gradient(100deg,#ff78bb,#e8328b);color:#170b13;font-size:16px;font-weight:950;text-decoration:none}
+.login{color:#ff91c2}.fine{font-size:11px;color:#927f91}
+.preview-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:22px}.sample{height:130px;border-radius:12px;background:linear-gradient(135deg,#4d3447,#171522);border:1px solid #ffffff1b;display:grid;place-items:center;color:#e8c17b;font-size:25px}.sample:nth-child(2){background:linear-gradient(135deg,#152b46,#d18a4d)}.sample:nth-child(3),.sample:nth-child(4){filter:blur(1px);opacity:.6}
+@media(max-width:760px){header{height:74px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.tile{height:180px}.overlay{margin:-300px 4px 0;padding:24px 18px}.overlay h1{font-size:28px}.benefits{grid-template-columns:1fr 1fr}.preview-strip{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:420px){.brand strong{font-size:11px}.brand small{font-size:8px}.header-icons{gap:12px}.banner{font-size:12px}.benefits{grid-template-columns:1fr}.tile{height:150px}}
+</style>
+</head>
+<body>
+<header><div class="logo">THC</div><div class="brand"><strong>TOKYO HENTAI CLUB</strong><small>YOUR TOKYO AFTER-DARK CLUB</small></div><div class="header-icons" aria-hidden="true">⌕　♧　◉</div></header>
+<main>
+<div class="banner"><strong>♛ PREVIEW MODE</strong><span>·</span><span>Sign up and subscribe to unlock the full app</span></div>
+<h2><span>▍</span> Featured Creators</h2>
+<section class="grid" aria-label="Sample locked creator cards">
+ <article class="tile"><div class="silhouette"></div><div class="lock">🔒</div><div class="tile-foot"><strong>Creator preview</strong><small>MEMBERS ONLY</small></div></article>
+ <article class="tile"><div class="silhouette"></div><div class="lock">🔒</div><div class="tile-foot"><strong>Creator preview</strong><small>MEMBERS ONLY</small></div></article>
+ <article class="tile"><div class="silhouette"></div><div class="lock">🔒</div><div class="tile-foot"><strong>Creator preview</strong><small>MEMBERS ONLY</small></div></article>
+ <article class="tile"><div class="silhouette"></div><div class="lock">🔒</div><div class="tile-foot"><strong>Creator preview</strong><small>MEMBERS ONLY</small></div></article>
+</section>
+<section class="overlay">
+ <div class="lock-icon">♙</div><h1>Unlock the Full Experience</h1>
+ <p>This is a limited preview of THC. Profiles, private photos, videos and member features stay locked until your membership is active.</p>
+ <div class="benefits"><span>Browse all creator profiles</span><span>View exclusive photos &amp; videos</span><span>Access member livestreams</span><span>Chat with creators</span></div>
+ <a class="cta" href="./membership.html">♛　Subscribe · ¥1,000 / month</a>
+ <div class="fine">Already a member? <a class="login" href="./login.html">Log in</a></div>
+</section>
+<h2 style="margin-top:28px"><span>▍</span> App Preview</h2>
+<div class="preview-strip"><div class="sample">TOKYO</div><div class="sample">✦</div><div class="sample">▶　🔒</div><div class="sample">🔒</div></div>
+<p class="fine">Preview examples only. No private creator profiles, gallery images, member posts or livestream content are loaded on this page.</p>
+</main>
+<script>
+(async()=>{
+ const db=window.supabase.createClient("https://dvvyqpdaoprzrarotuin.supabase.co","sb_publishable_Gr1caEBRuLlT-ieg8Ssh1A_DOurj_24");
+ try{
+  const {data:{user},error}=await db.auth.getUser();
+  if(error||!user){location.replace("./login.html");return;}
+  const {data:allowed,error:membershipError}=await db.rpc("has_membership_access");
+  if(membershipError){document.querySelector(".fine").textContent="Membership could not be verified. Please sign in again.";return;}
+  if(allowed===true){location.replace("./index.html");return;}
+ }catch(_){document.querySelector(".fine").textContent="Membership could not be verified. Please try logging in again.";}
+})();
+</script>
+</body></html>
