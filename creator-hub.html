@@ -106,7 +106,7 @@ button:active{transform:scale(.98)}
   if($('accountEmail'))$('accountEmail').textContent=user.email||'';
   const list=$('myPosts');
   if(list)list.innerHTML='<p class="muted">Loading your posts…</p>';
-  const {data:rows,error}=await db.from('creator_posts').select('id,caption,status,created_at,media_type,is_paid,price_yen').eq('creator_id',user.id).order('created_at',{ascending:false}).limit(50);
+  const {data:rows,error}=await db.from('creator_posts').select('id,caption,status,created_at,media_type').eq('creator_id',user.id).order('created_at',{ascending:false}).limit(50);
   if(error){if(list)list.textContent='Could not load your posts: '+error.message;console.error('My Posts query failed',error);return}
   const posts=rows||[];
   if(list)list.replaceChildren();
