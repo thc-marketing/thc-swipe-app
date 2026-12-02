@@ -36,8 +36,9 @@ function containsContactInfo(value) {
   return /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i.test(s)
     || /(^|[^0-9])\+?[0-9][0-9 .()\/-]{6,}[0-9]([^0-9]|$)/.test(s)
     || (digits.length >= 10 && /[0-9][0-9 .()\/-]{8,}[0-9]/.test(s))
-    || /(https?:\/\/|www\.|t\.me\/|telegram\.me\/|line\.me\/|wa\.me\/|whatsapp\.com\/|discord\.gg\/|instagram\.com\/|facebook\.com\/|wechat\.com\/)/i.test(s)
-    || /(line|telegram|whatsapp|微信|wechat|kakao ?talk|signal|discord|skype|instagram|facebook messenger).{0,35}(id|username|user name|handle|contact|add me|message me|find me|reach me|account|@)/i.test(s)
+    || /(https?:\/\/|www\.|t\.me\/|telegram\.me\/|line\.me\/|wa\.me\/|whatsapp\.com\/|discord\.gg\/|instagram\.com\/|facebook\.com\/|wechat\.com\/|snapchat\.com\/|tiktok\.com\/|x\.com\/|twitter\.com\/|threads\.net\/|viber\.com\/)/i.test(s)
+    || /\b(line|telegram|whatsapp|wechat|微信|kakao\s*talk|signal|discord|skype|messenger|viber|instagram|facebook|snapchat|tiktok|twitter|x\/twitter|threads|reddit)\b/i.test(s)
+    || /\b(qr\s*code|invite\s*link|contact\s*details|phone\s*number|email\s*address|user\s*name|username|handle|add\s+me|dm\s+me|message\s+me|contact\s+me|find\s+me|reach\s+me)\b/i.test(s)
     || /(^|\s)@[a-z0-9_.]{3,}/i.test(s);
 }
 function renderThreads(){const box=$('threadList');box.replaceChildren();if(!conversations.length){box.innerHTML='<div class="empty">No messages yet.</div>';return}for(const c of conversations){const b=document.createElement('button');b.type='button';b.className='thread'+(current?.id===c.id?' active':'');const span=document.createElement('span');const strong=document.createElement('strong');const profile=c.customerProfile;strong.textContent=profile?.username?('@'+profile.username):(profile?.display_name||'Client');const small=document.createElement('small');small.textContent=c.status==='pending'?'New request':c.status==='accepted'?'Accepted':c.status==='declined'?'Declined':'Blocked';span.append(strong,small);b.append(span);b.onclick=()=>openConversation(c.id);box.append(b)}}
