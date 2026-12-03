@@ -81,7 +81,23 @@ body{background:radial-gradient(ellipse at 78% 0%,#70234e55,transparent 34%),rad
 body.auth-checking main{visibility:hidden!important}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<style>html{visibility:hidden}html.thc-membership-ready{visibility:visible}</style>
+<style>html{visibility:hidden}html.thc-membership-ready{visibility:visible}/* Client notification center */
+.client-notif-wrap{position:relative;display:inline-flex}
+.client-notif-bell{position:relative;display:inline-flex;align-items:center;gap:7px;cursor:pointer}
+.client-notif-count{display:inline-grid;place-items:center;min-width:19px;height:19px;padding:0 5px;border-radius:99px;background:#f24d98;color:#190d16;font-size:10px;font-weight:900}
+.client-notif-panel{position:absolute;right:0;top:calc(100% + 12px);z-index:80;width:min(390px,calc(100vw - 28px));max-height:min(70vh,560px);overflow:auto;padding:14px;border:1px solid #68415c;border-radius:16px;background:#17121b;box-shadow:0 18px 55px #000b}
+.client-notif-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:10px;border-bottom:1px solid #ffffff18}
+.client-notif-head strong{font-size:15px;letter-spacing:.04em}
+.client-notif-actions{display:flex;gap:8px;align-items:center}
+.client-notif-actions button,.client-notif-item button{border:1px solid #ffffff25;border-radius:9px;background:#ffffff0a;color:#f8eaf2;padding:6px 9px;font-size:11px;cursor:pointer}
+.client-notif-item{display:flex;gap:10px;padding:12px 4px;border-bottom:1px solid #ffffff12}
+.client-notif-dot{width:8px;height:8px;flex:0 0 8px;border-radius:50%;background:#f24d98;margin-top:7px}
+.client-notif-item.is-read .client-notif-dot{background:#655866}
+.client-notif-item a{color:#fff0f7;text-decoration:none;font-size:13px;font-weight:650}
+.client-notif-item small{display:block;color:#a99aa9;font-size:10px;margin-top:5px}
+.client-notif-empty{padding:22px 8px;text-align:center;color:#b8aab7;font-size:13px}
+@media(max-width:560px){.client-notif-panel{position:fixed;top:76px;right:12px;width:calc(100vw - 24px);max-height:75vh}}
+</style>
 <script>
 window.__thcMembershipGate=(async()=>{
  const URL='https://dvvyqpdaoprzrarotuin.supabase.co';
@@ -123,7 +139,7 @@ window.__thcMembershipGate=(async()=>{
 <link rel="stylesheet" href="./mobile.css?v=1">
 </head>
 <body class="auth-checking"><main class="wrap home-feed">
-<header class="site-header"><a class="brand" href="./"><img src="thc-logo.png" alt="THC"><span><strong>TOKYO HENTAI CLUB</strong><small>YOUR TOKYO AFTER-DARK CLUB</small></span></a><nav><a class="navlink" href="./profiles.html">All Profiles</a><a class="navlink" href="./available.html">Available Today</a><a class="navlink" href="./livestream.html">🔴 LIVE</a><a class="navlink" id="headerFeedLink" href="#feed">✦ Feed</a><button class="navlink" id="headerPurchasesButton" type="button">▣ Membership</button><button class="navlink" id="settingsButton" type="button">⚙ Settings</button></nav></header>
+<header class="site-header"><a class="brand" href="./"><img src="thc-logo.png" alt="THC"><span><strong>TOKYO HENTAI CLUB</strong><small>YOUR TOKYO AFTER-DARK CLUB</small></span></a><nav><a class="navlink" href="./profiles.html">All Profiles</a><a class="navlink" href="./available.html">Available Today</a><a class="navlink" href="./livestream.html">🔴 LIVE</a><a class="navlink" id="headerFeedLink" href="#feed">✦ Feed</a><button class="navlink" id="headerPurchasesButton" type="button">▣ Membership</button><button class="navlink" id="settingsButton" type="button">⚙ Settings</button><div class="client-notif-wrap"><button id="clientNotifBell" class="navlink client-notif-bell" type="button" aria-label="Notifications">♧ Notifications <span id="clientNotifCount" class="client-notif-count" hidden></span></button><section id="clientNotifPanel" class="client-notif-panel" hidden aria-label="Client notifications"><div class="client-notif-head"><strong>NOTIFICATIONS</strong><div class="client-notif-actions"><button id="clientNotifMarkAll" type="button">Mark all read</button><button id="clientNotifClose" type="button">Close</button></div></div><div id="clientNotifList"><div class="client-notif-empty">Loading notifications…</div></div></section></div></nav></header>
 
 <section id="homepageStories" aria-label="Creator stories" style="margin:14px 0 18px;padding:12px 10px;background:#171219;border:1px solid #382b39;border-radius:14px">
 <div style="font-weight:800;color:#f18abb;margin-bottom:10px">STORIES</div><div id="homepageStoryStrip" style="display:flex;gap:16px;overflow-x:auto;padding:2px 0 8px"></div></section>
@@ -164,6 +180,46 @@ window.__thcMembershipGate=(async()=>{
   }
  });
  window.thcSupabase=window.thcSupabase||db;
+ 
+// Client notification center: all rows are scoped by Supabase RLS to the signed-in recipient.
+const notifBell=$('clientNotifBell'),notifPanel=$('clientNotifPanel'),notifList=$('clientNotifList'),notifCount=$('clientNotifCount');
+let notifBusy=false;
+function notificationDestination(n){
+ if(n.notification_type==='creator_message'||n.notification_type==='chat_accepted')return './messages.html';
+ if(n.notification_type==='creator_live')return './livestream.html';
+ if(n.notification_type==='new_post'&&n.creator_id)return './creator-profile.html?id='+encodeURIComponent(n.creator_id);
+ return n.creator_id?'./creator-profile.html?id='+encodeURIComponent(n.creator_id):'./';
+}
+async function loadClientNotifications(){
+ if(notifBusy)return;notifBusy=true;
+ try{
+  const {data:rows,error}=await db.from('user_notifications').select('id,notification_type,message,created_at,read_at,creator_id,post_id').order('created_at',{ascending:false}).limit(40);
+  if(error)throw error;
+  const list=rows||[],unread=list.filter(n=>!n.read_at).length;
+  notifCount.textContent=unread?String(unread):'';notifCount.hidden=!unread;
+  notifList.replaceChildren();
+  if(!list.length){const empty=document.createElement('div');empty.className='client-notif-empty';empty.textContent='You’re all caught up. New creator updates will appear here.';notifList.append(empty);return}
+  for(const n of list){
+   const item=document.createElement('div');item.className='client-notif-item'+(n.read_at?' is-read':'');
+   const dot=document.createElement('span');dot.className='client-notif-dot';item.append(dot);
+   const body=document.createElement('div');body.style.flex='1';
+   const link=document.createElement('a');link.href=notificationDestination(n);link.textContent=n.message||'You have a new notification';
+   link.addEventListener('click',async ev=>{if(!n.read_at){ev.preventDefault();await db.from('user_notifications').update({read_at:new Date().toISOString()}).eq('id',n.id);location.href=link.href;}});
+   body.append(link);
+   const time=document.createElement('small');time.textContent=new Date(n.created_at).toLocaleString();body.append(time);
+   if(!n.read_at){const mark=document.createElement('button');mark.type='button';mark.textContent='Mark read';mark.addEventListener('click',async()=>{const {error}=await db.from('user_notifications').update({read_at:new Date().toISOString()}).eq('id',n.id);if(error){console.warn(error);return}loadClientNotifications()});body.append(mark)}
+   item.append(body);notifList.append(item);
+  }
+ }catch(error){notifList.textContent='Could not load notifications. Please try again.';console.warn('Notification load failed:',error)}
+ finally{notifBusy=false}
+}
+notifBell?.addEventListener('click',()=>{notifPanel.hidden=!notifPanel.hidden;if(!notifPanel.hidden)loadClientNotifications()});
+$('clientNotifClose')?.addEventListener('click',()=>{notifPanel.hidden=true});
+$('clientNotifMarkAll')?.addEventListener('click',async()=>{const {error}=await db.from('user_notifications').update({read_at:new Date().toISOString()}).is('read_at',null);if(error){console.warn(error);return}loadClientNotifications()});
+loadClientNotifications();
+window.setInterval(()=>{if(!document.hidden)loadClientNotifications()},45000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadClientNotifications()});
+
  async function showPanel(panelId){
   if(panelId==='purchases'){
    const {data:{user},error}=await db.auth.getUser();
