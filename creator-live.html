@@ -11,7 +11,7 @@
 <body><main class="wrap">
 <header class="page-header"><a class="brand" href="./creator-hub.html">TOKYO HENTAI CLUB</a><a class="home-button" href="./creator-hub.html">← Back to Home</a></header>
 <h1>THC <span style="color:var(--pink)">LIVE</span></h1><p class="muted">Live chats, Q&As and behind-the-scenes sessions with approved creators.</p>
-<section id="startCard" class="card hidden"><h2>Go Live</h2><label>Stream title<input id="liveTitle" class="field" maxlength="80" placeholder="What are you chatting about?"></label><label>Description (optional)<textarea id="liveDescription" class="field" maxlength="240" rows="2" placeholder="Tell viewers what to expect"></textarea></label><section id="preLivePreview" class="card hidden"><h3>Camera preview</h3><p class="muted">Only you can see this preview. Adjust your effects before requesting approval.</p><div class="prelive-stage"><video id="preLiveVideo" autoplay muted playsinline></video></div><div id="cameraEffects" class="card"><h3 style="margin:0 0 10px">Camera Effects</h3><div class="actions"><button id="beautyToggle" type="button" aria-pressed="false">✨ Beauty Filter: Off</button><button id="faceBlurToggle" type="button" aria-pressed="false">🔒 Face Mosaic: Off</button></div><label class="muted" for="beautyStrength" style="display:block;margin-top:12px">Beauty strength</label><input id="beautyStrength" class="field" type="range" min="0" max="100" value="35" style="padding:0;accent-color:#f24d98"><p id="effectStatus" class="muted" style="margin:6px 0 0">Choose effects before or during your livestream. Face Blur hides the whole frame if face tracking is lost.</p></div><div class="actions"><button id="requestLive" class="primary" type="button">Request approval & go live</button><button id="closePreview" type="button">Close preview</button></div></section><div class="actions"><button id="startLive" class="primary">Preview camera & effects</button><button id="scheduleLive" type="button">Schedule Live</button></div><div id="scheduleFields" class="hidden"><label>Scheduled date & time<input id="liveScheduledFor" class="field" type="datetime-local"></label><p class="muted">Times use your device's local timezone. Your schedule will appear to viewers after admin approval.</p><button id="submitSchedule" type="button" class="primary">Submit schedule for approval</button></div></section>
+<section id="startCard" class="card hidden"><h2>Go Live</h2><label>Stream title<input id="liveTitle" class="field" maxlength="80" placeholder="What are you chatting about?"></label><label>Description (optional)<textarea id="liveDescription" class="field" maxlength="240" rows="2" placeholder="Tell viewers what to expect"></textarea></label><section id="preLivePreview" class="card hidden"><h3>Camera preview</h3><p class="muted">Only you can see this preview. Adjust your effects before requesting approval.</p><div class="prelive-stage"><video id="preLiveVideo" autoplay muted playsinline></video></div><div id="cameraEffects" class="card"><h3 style="margin:0 0 10px">Camera Effects</h3><div class="actions"><button id="beautyToggle" type="button" aria-pressed="false">✨ Beauty Filter: Off</button><button id="faceBlurToggle" type="button" aria-pressed="false">🔒 Face Mosaic: Off</button></div><label class="muted" for="beautyStrength" style="display:block;margin-top:12px">Beauty strength</label><input id="beautyStrength" class="field" type="range" min="0" max="100" value="35" style="padding:0;accent-color:#f24d98"><p id="effectStatus" class="muted" style="margin:6px 0 0">Choose effects before or during your livestream. Face Blur hides the whole frame if face tracking is lost.</p></div><p id="requestLiveStatus" class="muted" role="status" aria-live="polite" style="margin:8px 0;font-size:12px">Your preview is private. Enter a title, then request approval when ready.</p><div class="actions"><button id="requestLive" class="primary" type="button">Request approval & go live</button><button id="closePreview" type="button">Close preview</button></div></section><div class="actions"><button id="startLive" class="primary">Preview camera & effects</button><button id="scheduleLive" type="button">Schedule Live</button></div><div id="scheduleFields" class="hidden"><label>Scheduled date & time<input id="liveScheduledFor" class="field" type="datetime-local"></label><p class="muted">Times use your device's local timezone. Your schedule will appear to viewers after admin approval.</p><button id="submitSchedule" type="button" class="primary">Submit schedule for approval</button></div></section>
 <section id="myLiveRequests" class="card hidden"><h2>My livestreams & requests</h2><div id="myLiveRequestsList" class="muted">Loading your livestream records…</div></section>
 <section id="status" class="muted card">Checking your account…</section>
 <section id="liveList"><h2>Live now</h2><div id="sessions"></div></section>
@@ -184,7 +184,46 @@ $('end').onclick=async()=>{if(!current)return;try{await api('end',{sessionId:cur
 $('report').onclick=async()=>{if(!current)return;const reason=prompt('What is the issue with this livestream?');if(!reason)return;const {error}=await db.from('live_room_reports').insert({live_session_id:current.id,reporter_id:user.id,reason:reason.slice(0,500)});say(error?error.message:'Report submitted. Thank you.')};
 $('startLive').onclick=async()=>{const b=$('startLive');b.disabled=true;try{if(!processedTrack){say('Opening your private camera preview…');await startCamera(false)}$('preLivePreview').classList.remove('hidden');$('cameraEffects').classList.remove('hidden');$('startLive').textContent='Camera preview ready';say('Your camera preview is private. Adjust your effects, then request approval when ready.')}catch(e){say('Could not open camera preview: '+e.message);await stopCamera()}finally{b.disabled=false}};
 $('closePreview').onclick=async()=>{await stopCamera();$('preLivePreview').classList.add('hidden');$('startLive').textContent='Preview camera & effects';say('Camera preview closed. Your camera is off.')};
-$('requestLive').onclick=async()=>{const b=$('requestLive');b.disabled=true;try{say('Sending livestream request…');const data=await api('start',{title:$('liveTitle').value,description:$('liveDescription').value});const requestId=data.session.id;say('Request sent. Your camera preview stays private while you wait for approval.');await loadMyLiveRequests();const wait=setInterval(async()=>{const {data:check}=await db.from('live_sessions').select('status,approved_at,scheduled_for').eq('id',requestId).maybeSingle();if(check?.status==='live'){clearInterval(wait);try{const live=await api('join',{sessionId:requestId,creatorMode:true});await enter(live);say('Approved! Your adjusted camera is now live.')}catch(e){say(e.message)}}else if(check?.status==='ended'){clearInterval(wait);say('Your livestream request was not approved.');b.disabled=false}},4000)}catch(e){say(e.message);b.disabled=false}};
+let approvalPoll=null,approvalRequestId=null;
+$('requestLive').addEventListener('click',async event=>{
+ event.preventDefault();
+ const b=$('requestLive'),title=$('liveTitle').value.trim(),description=$('liveDescription').value.trim(),status=$('requestLiveStatus');
+ if(title.length<3){status.textContent='Please enter a livestream title of at least 3 characters above.';say('Please enter a livestream title of at least 3 characters.');$('liveTitle').focus();return}
+ if(!processedTrack||!cameraStream?.getVideoTracks?.().some(t=>t.readyState==='live')){status.textContent='Your camera preview is not active. Close and reopen the preview first.';say('Camera preview is not active. Please reopen it.');return}
+ if(approvalRequestId){status.textContent='Your approval request has already been sent. Waiting for admin approval…';return}
+ b.disabled=true;status.textContent='Sending your request to the admin…';say('Sending livestream request…');
+ try{
+  const data=await api('start',{title,description});
+  const requestId=data?.session?.id;
+  if(!requestId)throw new Error('The server did not return a request ID. Please try again.');
+  approvalRequestId=requestId;
+  status.textContent='Request sent! Your camera is still private. Waiting for admin approval…';
+  say('Request sent. Your camera preview remains private while you wait.');
+  await loadMyLiveRequests();
+  if(approvalPoll)clearInterval(approvalPoll);
+  const checkApproval=async()=>{
+   try{
+    const mine=await api('list_mine');
+    const request=(mine.requests||[]).find(item=>item.id===requestId);
+    if(!request)return;
+    if(request.status==='live'){
+     clearInterval(approvalPoll);approvalPoll=null;
+     status.textContent='Approved! Connecting your camera and microphone…';
+     try{const live=await api('join',{sessionId:requestId,creatorMode:true});await enter(live);say('Approved! Your adjusted camera and microphone are now live.')}
+     catch(e){status.textContent='Approved, but the stream could not connect: '+e.message;say(e.message);b.disabled=false;approvalRequestId=null}
+    }else if(request.status==='ended'){
+     clearInterval(approvalPoll);approvalPoll=null;approvalRequestId=null;b.disabled=false;
+     status.textContent='This request was declined or ended. You can submit a new request.';
+     say('The livestream request was not approved.');
+    }
+   }catch(e){status.textContent='Waiting for approval. Status refresh will retry automatically.';say('Waiting for admin approval…')}
+  };
+  approvalPoll=setInterval(checkApproval,3000);
+  await checkApproval();
+ }catch(e){
+  approvalRequestId=null;b.disabled=false;status.textContent='Could not send request: '+e.message;say('Could not send livestream request: '+e.message);
+ }
+});
 $('scheduleLive').onclick=()=>{$('scheduleFields').classList.toggle('hidden');if(!$('scheduleFields').classList.contains('hidden')){const earliest=new Date(Date.now()+60000);earliest.setMinutes(earliest.getMinutes()-earliest.getTimezoneOffset());$('liveScheduledFor').min=earliest.toISOString().slice(0,16)}};
 $('submitSchedule').onclick=async()=>{const b=$('submitSchedule');const value=$('liveScheduledFor').value;if(!value){say('Choose a date and time for your livestream.');return}b.disabled=true;try{say('Submitting your livestream schedule…');await api('start',{title:$('liveTitle').value,description:$('liveDescription').value,scheduledFor:new Date(value).toISOString()});$('scheduleFields').classList.add('hidden');$('liveScheduledFor').value='';say('Schedule submitted. It will appear to viewers after admin approval.');await loadMyLiveRequests()}catch(e){say(e.message)}finally{b.disabled=false}};
 try{const {data:{user:u},error}=await db.auth.getUser();if(error||!u){location.replace('./creator-login.html');return}user=u;const {data:p}=await db.from('creator_profiles').select('is_creator,is_approved').eq('user_id',u.id).maybeSingle();creator=!!p?.is_creator&&!!p?.is_approved;if(creator)$('startCard').classList.remove('hidden');else{location.replace('./creator-login.html');return;}say(creator?'Creator access approved. You can go live or watch a stream.':'Signed in. Choose a livestream to watch.');await loadSessions();await loadMyLiveRequests();setInterval(loadSessions,10000);setInterval(loadMyLiveRequests,15000)}catch(e){say(e.message)}
