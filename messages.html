@@ -14,7 +14,8 @@ h1{font-size:24px;margin:20px 0 4px}.list{display:grid;gap:8px;margin-top:12px}.
 #chatTitle{margin:0 0 4px}.status{padding:10px 12px;background:#0e0b12;border-radius:10px;color:#f6c6dd;font-size:13px;margin:12px 0}
 #messages{height:min(55vh,520px);overflow:auto;display:flex;flex-direction:column;gap:10px;padding:12px 2px}
 .bubble{max-width:82%;padding:10px 13px;border-radius:14px;background:#302333;overflow-wrap:anywhere;white-space:pre-wrap}.mine{align-self:flex-end;background:#7d2854}.theirs{align-self:flex-start}
-.time{font-size:10px;color:#cbbac8;margin-top:4px}.composer{display:flex;gap:8px;align-items:flex-end;border-top:1px solid #ffffff20;padding-top:12px}
+.time{font-size:10px;color:#cbbac8;margin-top:4px}
+.translation-toggle{cursor:pointer}.translation-toggle:disabled{opacity:.65;cursor:wait}.composer{display:flex;gap:8px;align-items:flex-end;border-top:1px solid #ffffff20;padding-top:12px}
 textarea{flex:1;min-height:48px;max-height:140px;resize:vertical;background:#100d13;color:white;border:1px solid #ffffff30;border-radius:10px;padding:12px;font:inherit}
 button{border:0;border-radius:10px;padding:12px 15px;background:var(--pink);color:#190d16;font-weight:850;cursor:pointer}button:disabled,textarea:disabled{opacity:.5;cursor:not-allowed}
 .empty{color:var(--muted);padding:24px 8px;text-align:center}.hint{font-size:12px;color:var(--muted);margin-top:8px}
@@ -76,7 +77,7 @@ window.__thcMembershipGate=(async()=>{
 </section>
 </div></main>
 <script>
-(async()=>{if(!(await window.__thcMembershipGate))return;const URL='https://dvvyqpdaoprzrarotuin.supabase.co',KEY='sb_publishable_Gr1caEBRuLlT-ieg8Ssh1A_DOurj_24',db=window.supabase.createClient(URL,KEY),$=id=>document.getElementById(id);let me=null,conversations=[],current=null,creatorMap={};
+(async()=>{if(!(await window.__thcMembershipGate))return;const URL='https://dvvyqpdaoprzrarotuin.supabase.co',KEY='sb_publishable_Gr1caEBRuLlT-ieg8Ssh1A_DOurj_24',db=window.supabase.createClient(URL,KEY),$=id=>document.getElementById(id);let me=null,conversations=[],current=null,creatorMap={};const translationCache=new Map();
 const esc=s=>String(s??'');function statusText(s){return s==='pending'?'Request pending — waiting for the creator to accept.':s==='accepted'?'Request accepted — you can now chat.':s==='declined'?'This request was declined. You cannot send another request.':'This conversation is blocked.'}
 function containsContactInfo(value) {
   const s = String(value || "");
@@ -90,7 +91,54 @@ function containsContactInfo(value) {
     || /(^|\s)@[a-z0-9_.]{3,}/i.test(s);
 }
 function renderThreads(){const box=$('threadList');box.replaceChildren();if(!conversations.length){box.innerHTML='<div class="empty">No conversations yet.<br>Open a creator profile and tap Message.</div>';return}for(const c of conversations){const p=creatorMap[c.creator_id]||{};const b=document.createElement('button');b.type='button';b.className='thread'+(current?.id===c.id?' active':'');const img=document.createElement('img');img.className='avatar';img.alt='';if(p.avatar_url)img.src=p.avatar_url;const label=document.createElement('span');const strong=document.createElement('strong');strong.textContent=p.display_name||'Creator';const small=document.createElement('small');small.textContent=c.status==='accepted'?'Accepted':c.status==='pending'?'Request pending':c.status==='declined'?'Declined':'Blocked';label.append(strong,small);b.append(img,label);b.onclick=()=>openConversation(c.id);box.append(b)}}
-function renderMessages(rows){const box=$('messages');box.replaceChildren();if(!rows.length){const e=document.createElement('div');e.className='empty';e.textContent=current.status==='pending'?'Send your first message below to complete the request.':'No messages yet.';box.append(e);return}for(const m of rows){const wrap=document.createElement('div');wrap.className='bubble '+(m.sender_id===me.id?'mine':'theirs');const body=document.createElement('div');body.textContent=m.body;const time=document.createElement('div');time.className='time';time.textContent=new Date(m.created_at).toLocaleString();wrap.append(body,time);box.append(wrap)}box.scrollTop=box.scrollHeight}
+function renderMessages(rows){
+ const box=$('messages');box.replaceChildren();
+ if(!rows.length){const e=document.createElement('div');e.className='empty';e.textContent=current.status==='pending'?'Send your first message below to complete the request.':'No messages yet.';box.append(e);return}
+ for(const m of rows){
+  const wrap=document.createElement('div');wrap.className='bubble '+(m.sender_id===me.id?'mine':'theirs');
+  const body=document.createElement('div');body.textContent=m.body;wrap.append(body);
+  if(m.sender_id!==me.id){
+   const toggle=document.createElement('button');toggle.type='button';toggle.className='translation-toggle';toggle.style.cssText='display:block;margin-top:8px;padding:5px 9px;font-size:11px;background:#493447;color:#fff;border:1px solid #72516a;border-radius:8px';
+   const time=document.createElement('div');time.className='time';time.textContent=new Date(m.created_at).toLocaleString();
+   const cached=translationCache.get(m.id);
+   if(cached?.translatedText){
+    body.textContent=cached.translatedText;toggle.textContent='Show original';
+    toggle.onclick=()=>{const showingOriginal=body.textContent===cached.originalText;body.textContent=showingOriginal?cached.translatedText:cached.originalText;toggle.textContent=showingOriginal?'Show translation':'Show original'};
+    wrap.append(toggle);
+   }else{
+    toggle.textContent='Translating…';toggle.disabled=true;wrap.append(toggle);
+    translateIncomingMessage(m.id,m.body,'EN').then(result=>{
+     if(!wrap.isConnected)return;
+     if(result?.translatedText){
+      translationCache.set(m.id,result);body.textContent=result.translatedText;toggle.disabled=false;toggle.textContent='Show original';
+      toggle.onclick=()=>{const showingOriginal=body.textContent===result.originalText;body.textContent=showingOriginal?result.translatedText:result.originalText;toggle.textContent=showingOriginal?'Show translation':'Show original'};
+     }else{toggle.textContent='Translation unavailable';toggle.disabled=false;toggle.onclick=()=>translateIncomingMessage(m.id,m.body,'EN').then(retry=>{if(!retry?.translatedText)return;translationCache.set(m.id,retry);body.textContent=retry.translatedText;toggle.textContent='Show original';toggle.onclick=()=>{const showingOriginal=body.textContent===retry.originalText;body.textContent=showingOriginal?retry.translatedText:retry.originalText;toggle.textContent=showingOriginal?'Show translation':'Show original'}})}
+    });
+   }
+   wrap.append(time);
+  }else{
+   const time=document.createElement('div');time.className='time';time.textContent=new Date(m.created_at).toLocaleString();wrap.append(time);
+  }
+  box.append(wrap);
+ }
+ box.scrollTop=box.scrollHeight
+}
+async function translateIncomingMessage(id,text,targetLang){
+ if(translationCache.has(id))return translationCache.get(id);
+ const pending=(async()=>{
+  try{
+   const {data,error}=await db.functions.invoke('translate-chat-message',{body:{text,targetLang}});
+   if(error)throw error;
+   if(!data?.translatedText)throw new Error(data?.error||'Translation unavailable');
+   return data;
+  }catch(error){console.warn('Chat translation unavailable:',error?.message||error);return null}
+ })();
+ translationCache.set(id,pending);
+ const result=await pending;
+ if(result)translationCache.set(id,result);else translationCache.delete(id);
+ return result;
+}
+
 async function loadConversations(){const {data,error}=await db.from('chat_conversations').select('id,customer_id,creator_id,status,updated_at').eq('customer_id',me.id).order('updated_at',{ascending:false});if(error)throw error;conversations=data||[];if(conversations.length){const ids=[...new Set(conversations.map(c=>c.creator_id))];const {data:profiles,error:pe}=await db.from('creator_profiles').select('user_id,display_name,avatar_url').in('user_id',ids);if(pe)throw pe;creatorMap=Object.fromEntries((profiles||[]).map(p=>[p.user_id,p]))}renderThreads()}
 async function openConversation(id){current=conversations.find(c=>c.id===id);if(!current)return;renderThreads();const p=creatorMap[current.creator_id]||{};$('chatTitle').textContent=p.display_name||'Creator';$('chatSubtitle').textContent='Private conversation';$('requestStatus').hidden=false;$('requestStatus').textContent=statusText(current.status);const {data:rows,error}=await db.from('chat_messages').select('id,sender_id,body,created_at').eq('conversation_id',id).order('created_at',{ascending:true});if(error)throw error;renderMessages(rows||[]);const canSend=current.status==='accepted'||(current.status==='pending'&&!(rows||[]).length);$('composer').hidden=!canSend;$('messageBody').disabled=!canSend;$('sendButton').disabled=!canSend;$('messageBody').placeholder=current.status==='pending'?'Your one-time initial message…':'Write your message…';if(current.status==='pending'&&(rows||[]).length){$('composer').hidden=true}}
 $('composer').addEventListener('submit',async e=>{e.preventDefault();if(!current)return;const body=$('messageBody').value.trim();if(!body)return;if(containsContactInfo(body)){$('pageStatus').textContent='For safety, sharing phone numbers, email addresses, messaging-app IDs, usernames, or external contact links is not allowed.';return;}const b=$('sendButton');b.disabled=true;try{const {error}=await db.from('chat_messages').insert({conversation_id:current.id,sender_id:me.id,body});if(error)throw error;$('messageBody').value='';await openConversation(current.id);$('pageStatus').textContent=current.status==='pending'?'Your message request has been sent.':'Message sent.';await loadConversations()}catch(err){$('pageStatus').textContent=err.message||'Could not send message.'}finally{b.disabled=false}});
