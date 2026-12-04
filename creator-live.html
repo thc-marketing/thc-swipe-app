@@ -125,7 +125,7 @@ async function startCamera(publishNow=true){
  const grid=$("videoGrid");
  try{
   if(!navigator.mediaDevices?.getUserMedia)throw new Error("Camera access is unavailable. Open this page over HTTPS in a supported browser.");
-  cameraStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user",width:{ideal:1280},height:{ideal:720}},audio:false});
+  cameraStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user",width:{ideal:1280},height:{ideal:720}},audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
   const videoTrack=cameraStream.getVideoTracks()[0];
   if(!videoTrack||videoTrack.readyState!=="live")throw new Error("The camera opened but did not provide a live video track.");
   cameraVideo=document.createElement("video");cameraVideo.autoplay=true;cameraVideo.muted=true;cameraVideo.playsInline=true;cameraVideo.srcObject=cameraStream;await cameraVideo.play();
@@ -141,7 +141,15 @@ async function publishCreatorCamera(){
  if(!room||!processedTrack)throw new Error("Camera preview is not ready. Please start the preview again.");
  const pubs=[...room.localParticipant.trackPublications.values()];
  if(!pubs.some(p=>(p.videoTrack||p.track)===processedTrack))await room.localParticipant.publishTrack(processedTrack,{source:LivekitClient.Track.Source.Camera});
- try{await room.localParticipant.setMicrophoneEnabled(true)}catch(micError){console.warn("Microphone could not be enabled:",micError);say("Camera is on, but microphone access is unavailable. Allow microphone access if you want audio.");}
+ const micTracks=cameraStream?.getAudioTracks?.()||[];
+ if(!micTracks.length)throw new Error("No microphone track was captured. Close the preview, allow microphone access in your browser, then try again.");
+ for(const micTrack of micTracks){
+  if(micTrack.readyState!=="live")throw new Error("Your microphone track is not active. Check your browser microphone permission and try again.");
+  const audioPubs=[...room.localParticipant.trackPublications.values()].filter(p=>p.kind==="audio");
+  if(!audioPubs.some(p=>(p.audioTrack||p.track)?.mediaStreamTrack===micTrack||(p.audioTrack||p.track)===micTrack)){
+   await room.localParticipant.publishTrack(micTrack,{source:LivekitClient.Track.Source.Microphone,name:"creator-microphone"});
+  }
+ }
 }
 async function stopCamera(){
  effectLoopRunning=false;faceLandmarks=null;lastFaceSeen=0;
