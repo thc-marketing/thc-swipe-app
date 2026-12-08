@@ -34,7 +34,7 @@ try{
  status('Admin access verified. Data is up to date.');
 }catch(e){status('Could not load admin tools: '+(e.message||e))}
 async function loadProfiles(){
- const {data,error}=await db.from('creator_profiles').select('user_id,display_name,creator_username,bio,avatar_url,is_creator,is_approved,created_at').eq('is_creator',true).order('created_at',{ascending:false});
+ const {data,error}=await db.from('creator_profiles').select('user_id,display_name,creator_username,bio,avatar_url,is_creator,is_approved,created_at').order('created_at',{ascending:false});
  if(error)throw error;profiles=data||[];renderProfiles();
 }
 async function loadPosts(){
@@ -47,7 +47,7 @@ async function loadConversations(){
 }
 function renderProfiles(){
  const q=$('creatorSearch').value.toLowerCase(),root=$('creatorList');root.replaceChildren();
- const rows=profiles.filter(p=>(p.display_name+' '+p.creator_username).toLowerCase().includes(q));
+ const rows=profiles.filter(p=>p.is_creator===true&&(p.display_name+' '+p.creator_username).toLowerCase().includes(q));
  if(!rows.length){root.append(el('p','muted','No creator profiles found.'));return}
  rows.forEach(p=>{const row=el('div','item'),img=el('img','avatar');img.src=p.avatar_url||'';img.alt='';const body=el('div','grow');body.append(el('strong','',p.display_name||p.creator_username||'Unnamed creator'),el('div','meta','@'+(p.creator_username||'—')+' · '+(p.is_approved?'Approved':'Not approved')),el('p','muted detail',p.bio||'No bio added'));const act=el('div','actions');actions(act,'View profile details',()=>{const d=el('div','card');d.append(el('h3','',p.display_name||p.creator_username||'Creator'),el('p','detail', 'Username: '+(p.creator_username||'—')+'\nUser ID: '+p.user_id+'\nApproval: '+(p.is_approved?'Approved':'Not approved')+'\nBio: '+(p.bio||'—')));if(p.avatar_url){const im=el('img','avatar');im.style.width='110px';im.style.height='110px';im.src=p.avatar_url;d.prepend(im)}const close=el('button','','Close');close.onclick=()=>d.remove();d.append(close);body.append(d)},'');actions(act,'View posts',()=>{$('postSearch').value=p.display_name||p.creator_username||'';switchTab('posts');renderPosts()});body.append(act);row.append(img,body);root.append(row)});
 }
