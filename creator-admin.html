@@ -62,6 +62,7 @@ button:active{transform:scale(.98)}
 <button type="button" data-panel="livestreamApprovalSection">Livestream Approval</button>
 <button type="button" data-panel="creatorAccountsSection">Creator Accounts</button>
 <button type="button" data-panel="scheduleSyncSection">Schedule Sync</button>
+<button type="button" data-panel="transactionHistorySection">Transaction History</button>
 <a class="nav-link" href="./admin-content.html">Creator Management</a>
 </nav>
 <section id="pendingPanel" class="panel hidden">
@@ -93,6 +94,23 @@ button:active{transform:scale(.98)}
 <div class="panel-heading"><div><h2>Schedule Sync</h2><p class="muted section-note">Import the latest official daily schedule for the Available Today page.</p></div><span class="pill-status">Admin Only</span></div>
 <iframe title="Schedule Sync" src="./schedule-sync.html" style="display:block;width:100%;height:1050px;border:1px solid #ffffff20;border-radius:14px;background:#0d0b10" loading="lazy"></iframe>
 <p class="muted">If the importer asks you to sign in, use the same administrator account as Creator Admin.</p>
+</section>
+
+<section class="panel hidden" id="transactionHistorySection">
+ <div class="panel-heading"><div><h2>Transaction History</h2><p class="muted section-note">Review recorded PPV purchases, livestream gifts, coin wallet activity and creator payout requests.</p></div><span class="pill-status">Financial Records</span></div>
+ <div class="toolbar" style="display:flex;gap:10px;flex-wrap:wrap;margin:14px 0">
+  <input id="transactionSearch" class="field" type="search" placeholder="Search creator, user, type or reference…" style="flex:1;min-width:190px">
+  <select id="transactionFilter" class="field" style="width:auto;min-width:150px"><option value="all">All transactions</option><option value="ppv">PPV purchases</option><option value="gift">Livestream gifts</option><option value="coin">Coin wallet</option><option value="payout">Creator payouts</option></select>
+  <button type="button" id="transactionRefresh">↻ Refresh</button><button type="button" id="transactionExport">Export CSV</button>
+ </div>
+ <div id="transactionSummary" class="muted" style="margin:8px 0">Loading transaction records…</div>
+ <div style="overflow-x:auto;border:1px solid #ffffff20;border-radius:12px">
+  <table style="width:100%;min-width:760px;border-collapse:collapse;text-align:left">
+   <thead><tr><th style="padding:12px">Date</th><th style="padding:12px">Type</th><th style="padding:12px">Customer / Creator</th><th style="padding:12px">Amount</th><th style="padding:12px">Status</th><th style="padding:12px">Reference</th></tr></thead>
+   <tbody id="transactionRows"><tr><td colspan="6" style="padding:16px">Loading…</td></tr></tbody>
+  </table>
+ </div>
+ <p class="muted" style="font-size:12px;margin-top:12px">Amounts are shown in their original units. Coin activity is shown as coins, not yen. Membership records do not currently store payment amounts, so they are not counted as financial transactions here.</p>
 </section>
 <section class="panel hidden" id="publishedSection">
 <div class="panel-heading"><div><h2>Published Posts</h2><p class="muted section-note">Hide a post to remove it from the public feed, or delete it permanently.</p></div><span class="pill-status">Live Content</span></div>
@@ -149,8 +167,59 @@ button:active{transform:scale(.98)}
   }catch{return null}
  }
 
+
+ let transactionRowsCache=[];
+ const moneyYen=value=>'¥'+Number(value||0).toLocaleString('ja-JP');
+ function renderTransactionRows(){
+  const search=($('transactionSearch').value||'').trim().toLowerCase(),filter=$('transactionFilter').value;
+  const filtered=transactionRowsCache.filter(row=>(filter==='all'||row.kind===filter)&&(!search||[row.type,row.party,row.status,row.reference,row.amount].join(' ').toLowerCase().includes(search)));
+  const tbody=$('transactionRows');tbody.replaceChildren();
+  $('transactionSummary').textContent=filtered.length+' transaction record(s) · '+transactionRowsCache.length+' total loaded';
+  if(!filtered.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=6;td.style.padding='16px';td.textContent='No matching transaction records.';tr.append(td);tbody.append(tr);return}
+  for(const row of filtered){
+   const tr=document.createElement('tr');tr.style.borderTop='1px solid #ffffff18';
+   const values=[new Date(row.date).toLocaleString(),row.type,row.party,row.amount,row.status,row.reference];
+   for(let i=0;i<values.length;i++){const td=document.createElement('td');td.style.padding='12px';td.style.fontSize='13px';td.textContent=String(values[i]??'—');tr.append(td)}
+   tbody.append(tr);
+  }
+ }
+ async function loadTransactionHistory(){
+  const summary=$('transactionSummary');summary.textContent='Loading transaction records…';
+  $('transactionRows').innerHTML='<tr><td colspan="6" style="padding:16px">Loading…</td></tr>';
+  try{
+   const results=await Promise.all([
+    db.from('creator_purchase_intents').select('id,user_id,post_id,price_yen,status,created_at').order('created_at',{ascending:false}).limit(500),
+    db.from('live_gift_transactions').select('id,sender_id,creator_id,gift_id,quantity,coins_spent,creator_earning_yen,status,created_at').order('created_at',{ascending:false}).limit(500),
+    db.from('coin_wallet_transactions').select('id,user_id,amount,transaction_type,reference_id,description,created_at').order('created_at',{ascending:false}).limit(500),
+    db.from('creator_payout_requests').select('id,creator_id,amount_yen,payout_method,status,admin_note,requested_at,processed_at').order('requested_at',{ascending:false}).limit(500),
+    db.from('creator_profiles').select('user_id,display_name,creator_username')
+   ]);
+   const labels=new Map((results[4].data||[]).map(p=>[String(p.user_id).toLowerCase(),p.display_name||p.creator_username||'Creator']));
+   const getName=id=>labels.get(String(id||'').toLowerCase())||('User '+String(id||'').slice(0,8));
+   const rows=[];
+   if(!results[0].error)for(const x of results[0].data||[])rows.push({kind:'ppv',date:x.created_at,type:'PPV purchase',party:getName(x.user_id),amount:moneyYen(x.price_yen),status:x.status||'unknown',reference:x.id});
+   else throw new Error('PPV records: '+results[0].error.message);
+   if(!results[1].error)for(const x of results[1].data||[])rows.push({kind:'gift',date:x.created_at,type:'Livestream gift · '+(x.gift_id||'Gift')+' × '+(x.quantity||1),party:getName(x.sender_id)+' → '+getName(x.creator_id),amount:(Number(x.coins_spent||0).toLocaleString()+' coins · '+moneyYen(x.creator_earning_yen)),status:x.status||'unknown',reference:x.id});
+   else throw new Error('Gift records: '+results[1].error.message);
+   if(!results[2].error)for(const x of results[2].data||[])rows.push({kind:'coin',date:x.created_at,type:'Coin wallet · '+(x.transaction_type||'activity'),party:getName(x.user_id),amount:(Number(x.amount||0).toLocaleString()+' coins'),status:'recorded',reference:x.reference_id||x.id});
+   else throw new Error('Coin wallet: '+results[2].error.message);
+   if(!results[3].error)for(const x of results[3].data||[])rows.push({kind:'payout',date:x.requested_at,type:'Creator payout · '+(x.payout_method||'method not set'),party:getName(x.creator_id),amount:moneyYen(x.amount_yen),status:x.status||'unknown',reference:x.id});
+   else throw new Error('Creator payouts: '+results[3].error.message);
+   rows.sort((a,b)=>new Date(b.date)-new Date(a.date));transactionRowsCache=rows;renderTransactionRows();
+  }catch(error){summary.textContent='Could not load transaction history: '+error.message;$('transactionRows').innerHTML='<tr><td colspan="6" style="padding:16px">Unable to load records. Check admin permissions and try again.</td></tr>'}
+ }
+ $('transactionSearch').addEventListener('input',renderTransactionRows);
+ $('transactionFilter').addEventListener('change',renderTransactionRows);
+ $('transactionRefresh').addEventListener('click',loadTransactionHistory);
+ $('transactionExport').addEventListener('click',()=>{
+  const search=($('transactionSearch').value||'').trim().toLowerCase(),filter=$('transactionFilter').value;
+  const data=transactionRowsCache.filter(row=>(filter==='all'||row.kind===filter)&&(!search||[row.type,row.party,row.status,row.reference,row.amount].join(' ').toLowerCase().includes(search)));
+  const csv=[['Date','Type','Customer / Creator','Amount','Status','Reference'],...data.map(r=>[new Date(r.date).toISOString(),r.type,r.party,r.amount,r.status,r.reference])].map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');
+  const blob=new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='thc-transaction-history.csv';a.click();URL.revokeObjectURL(url);
+ });
+
  function setAdminPanel(id){
-  ['pendingPanel','publishedSection','creatorAccountsSection','storyReviewSection','livestreamApprovalSection','scheduleSyncSection','officialAnnouncementsSection'].forEach(panel=>$(panel).classList.toggle('hidden',panel!==id));
+  ['pendingPanel','publishedSection','creatorAccountsSection','storyReviewSection','livestreamApprovalSection','scheduleSyncSection','officialAnnouncementsSection','transactionHistorySection'].forEach(panel=>$(panel).classList.toggle('hidden',panel!==id));
   document.querySelectorAll('#adminNav button').forEach(btn=>btn.classList.toggle('active',btn.dataset.panel===id));
  }
  document.querySelectorAll('#adminNav button').forEach(btn=>btn.addEventListener('click',()=>setAdminPanel(btn.dataset.panel)));
@@ -379,8 +448,8 @@ button:active{transform:scale(.98)}
    $('loginCard').classList.add('hidden');$('platformOverview').classList.remove('hidden');$('adminNav').classList.remove('hidden');
    $('refresh').classList.remove('hidden');$('logout').classList.remove('hidden');
    $('publishedSection').classList.remove('hidden');$('creatorAccountsSection').classList.remove('hidden');
-   $('pendingPanel').classList.remove('hidden');const requestedPanel=new URLSearchParams(window.location.search).get('panel');const allowedPanels=['pendingPanel','officialAnnouncementsSection','publishedSection','storyReviewSection','livestreamApprovalSection','creatorAccountsSection','scheduleSyncSection'];setAdminPanel(allowedPanels.includes(requestedPanel)?requestedPanel:'pendingPanel');
-   await loadPlatformOverview();await loadQueue();await loadPublished();await loadStoryQueue();await loadLivestreamApprovalQueue();await loadCreatorAccounts();await loadOfficialAnnouncementAdmin();
+   $('pendingPanel').classList.remove('hidden');const requestedPanel=new URLSearchParams(window.location.search).get('panel');const allowedPanels=['pendingPanel','officialAnnouncementsSection','publishedSection','storyReviewSection','livestreamApprovalSection','creatorAccountsSection','scheduleSyncSection','transactionHistorySection'];setAdminPanel(allowedPanels.includes(requestedPanel)?requestedPanel:'pendingPanel');
+   await loadPlatformOverview();await loadTransactionHistory();await loadQueue();await loadPublished();await loadStoryQueue();await loadLivestreamApprovalQueue();await loadCreatorAccounts();await loadOfficialAnnouncementAdmin();
   }catch(err){showAdminLogin('Administrator verification failed: '+(err?.message||String(err)))}
   finally{adminBusy=false}
  }
