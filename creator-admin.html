@@ -338,7 +338,7 @@ button:active{transform:scale(.98)}
    $('loginCard').classList.add('hidden');$('adminNav').classList.remove('hidden');
    $('refresh').classList.remove('hidden');$('logout').classList.remove('hidden');
    $('publishedSection').classList.remove('hidden');$('creatorAccountsSection').classList.remove('hidden');
-   $('pendingPanel').classList.remove('hidden');setAdminPanel('pendingPanel');
+   $('pendingPanel').classList.remove('hidden');const requestedPanel=new URLSearchParams(window.location.search).get('panel');const allowedPanels=['pendingPanel','officialAnnouncementsSection','publishedSection','storyReviewSection','livestreamApprovalSection','creatorAccountsSection','scheduleSyncSection'];setAdminPanel(allowedPanels.includes(requestedPanel)?requestedPanel:'pendingPanel');
    await loadQueue();await loadPublished();await loadStoryQueue();await loadLivestreamApprovalQueue();await loadCreatorAccounts();await loadOfficialAnnouncementAdmin();
   }catch(err){showAdminLogin('Administrator verification failed: '+(err?.message||String(err)))}
   finally{adminBusy=false}
@@ -365,4 +365,5 @@ button:active{transform:scale(.98)}
  });
 })();
 </script><script src="./media-protection.js?v=2" defer></script>
+<script src="./admin-notifications.js?v=1" defer></script>
 </body></html>
