@@ -53,7 +53,7 @@
       rows.replaceChildren();
       let hasError=false;
       for(const item of items){
-        const n=values[item.key],a=document.createElement('a');a.className='thc-notice-row';a.href='./creator-admin.html?panel='+encodeURIComponent(item.panel);
+        const n=values[item.key],a=document.createElement('a');a.className='thc-notice-row';a.href='./creator-admin.html?panel='+encodeURIComponent(item.panel);a.target='_top';
         const label=document.createElement('span');label.textContent=item.label;
         const sub=document.createElement('small');sub.textContent=n? n+' waiting for your review':'No pending requests';
         label.append(sub);const pill=document.createElement('span');pill.className='thc-notice-pill';pill.textContent=n;a.append(label,pill);rows.append(a);
