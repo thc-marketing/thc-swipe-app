@@ -3,17 +3,59 @@
 <title>Creator Management · THC Admin</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><link rel="stylesheet" href="./mobile.css?v=1">
 <style>
-:root{color-scheme:dark;--bg:#0d0b10;--panel:#19151d;--line:#493447;--text:#fff8fc;--muted:#b8aab7;--pink:#f24d98;--gold:#e8c17b}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% 0%,#55244755,transparent 38%),var(--bg);color:var(--text);font:15px/1.5 system-ui,sans-serif}.wrap{width:min(100% - 28px,1120px);margin:26px auto 60px}.brand,a{color:#ff91c2}.brand{text-decoration:none;font-weight:900;letter-spacing:.12em;color:var(--gold)}h1{font-size:clamp(28px,5vw,40px);margin:22px 0 4px}.muted,small{color:var(--muted)}.card{background:linear-gradient(145deg,#211925,#151119);border:1px solid #ffffff20;border-radius:15px;padding:16px;margin:12px 0}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}.tabs button,button{border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:#211925;color:var(--text);font-weight:750;cursor:pointer}.tabs button.active,.primary{background:linear-gradient(110deg,#f66bab,#e83f8d);color:#190d16;border:0}.danger{border-color:#a83c55;color:#ffb6c4}.panel{display:none}.panel.active{display:block}.item{display:flex;gap:14px;align-items:flex-start;padding:14px 0;border-bottom:1px solid #ffffff16}.item:last-child{border:0}.avatar{width:58px;height:58px;border-radius:50%;object-fit:cover;background:#382b39;flex:none}.grow{flex:1;min-width:0}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.meta{font-size:12px;color:var(--muted)}.postmedia{display:block;max-width:min(180px,32vw);max-height:210px;object-fit:contain;border-radius:10px;background:#09070a}.bubble{background:#302333;padding:10px 12px;border-radius:12px;white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0;max-width:85%}.bubble.mine{margin-left:auto;background:#7d2854}.chatbox{max-height:55vh;overflow:auto;padding:8px;background:#0e0b12;border-radius:12px}.hidden{display:none!important}.search{width:100%;padding:12px;background:#0e0b12;color:white;border:1px solid var(--line);border-radius:10px;margin:10px 0}.status{white-space:pre-wrap;margin:12px 0;color:#f6c6dd;font-size:13px}.detail{white-space:pre-wrap;overflow-wrap:anywhere}
-@media(max-width:650px){.item{flex-wrap:wrap}.item .actions{width:100%}.bubble{max-width:95%}}
+:root{color-scheme:dark;--bg:#0d0b10;--panel:#19151d;--surface:#100d14;--line:#382b39;--text:#fff8fc;--muted:#b8aab7;--pink:#f24d98;--gold:#e8c17b;--danger:#ff9bad}
+*{box-sizing:border-box}
+html{background:var(--bg);scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(ellipse at 82% 0%,#55244740,transparent 36%),var(--bg);color:var(--text);font:15px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{width:min(100% - 32px,1120px);margin:24px auto 64px}
+a{color:#ff91c2}.brand{display:inline-flex;align-items:center;gap:8px;text-decoration:none;font-size:12px;font-weight:850;letter-spacing:.14em;color:var(--gold)}
+.topline{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;border-bottom:1px solid #ffffff16;padding-bottom:16px}
+.top-actions{display:flex;gap:8px;flex-wrap:wrap}
+h1{font-size:clamp(28px,5vw,40px);letter-spacing:-.05em;line-height:1.1;margin:24px 0 7px}
+h2{font-size:20px;letter-spacing:-.035em;margin:0}
+h3{font-size:16px;margin:0 0 8px}
+.muted,small{color:var(--muted)}.intro{max-width:650px;margin:0;color:var(--muted)}
+button{border:1px solid #ffffff25;border-radius:11px;padding:10px 14px;background:linear-gradient(145deg,#211925,#151119);color:var(--text);font-weight:700;cursor:pointer;transition:border-color .18s,transform .18s}
+button:hover{border-color:#f24d9880}button:active{transform:scale(.98)}button:disabled{opacity:.55;cursor:wait}
+.primary{background:linear-gradient(110deg,#f66bab,#e83f8d);color:#190d16;border:0}.danger{border-color:#8f3a55;color:var(--danger);background:#2a1520}
+.status{white-space:pre-wrap;margin:18px 0;padding:11px 14px;border:1px solid #ffffff16;border-radius:11px;background:#17121b;color:#f6c6dd;font-size:13px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:20px 0}
+.stat{padding:14px 16px;border:1px solid #ffffff18;border-radius:14px;background:linear-gradient(145deg,#211925,#151119)}
+.stat strong{display:block;font-size:25px;line-height:1.2;letter-spacing:-.04em}.stat span{display:block;color:var(--muted);font-size:12px;margin-top:4px}
+.tabs{display:flex;gap:7px;flex-wrap:wrap;margin:22px 0 14px;padding:7px;background:#100d14;border:1px solid #ffffff18;border-radius:14px;position:sticky;top:8px;z-index:5;backdrop-filter:blur(12px)}
+.tabs button{flex:1;min-width:140px;background:transparent;border-color:transparent;color:var(--muted);padding:12px 14px}
+.tabs button.active{background:linear-gradient(110deg,#f66bab,#e83f8d);color:#190d16;border:0}
+.panel{display:none}.panel.active{display:block}
+.panel-card{padding:20px;background:linear-gradient(145deg,#211925,#151119);border:1px solid #ffffff20;border-radius:17px;min-height:220px}
+.panel-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.panel-head p{margin:5px 0 0;font-size:13px;color:var(--muted)}
+.count{display:inline-flex;align-items:center;justify-content:center;min-width:30px;padding:4px 10px;border:1px solid #ffffff20;border-radius:99px;color:#f6c6dd;font-size:12px}
+.search{width:100%;padding:12px 14px;background:#100d14;color:white;border:1px solid var(--line);border-radius:11px;margin:8px 0 14px;font:inherit}
+.search:focus{outline:1px solid var(--pink);border-color:var(--pink)}
+.item{display:flex;gap:14px;align-items:flex-start;padding:16px 0;border-bottom:1px solid #ffffff12}.item:last-child{border:0}
+.avatar{width:58px;height:58px;border-radius:14px;object-fit:cover;background:#382b39;flex:none}
+.grow{flex:1;min-width:0}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.meta{font-size:12px;color:var(--muted);margin-top:4px}
+.postmedia{display:block;width:min(190px,32vw);max-height:220px;object-fit:contain;border-radius:12px;background:#09070a;flex:none}
+.bubble{background:#302333;padding:11px 13px;border-radius:13px;white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0;max-width:85%;border:1px solid #ffffff12}
+.bubble.mine{margin-left:auto;background:#702449;border-color:#f24d9844}
+.chatbox{max-height:58vh;overflow:auto;padding:14px;background:#0e0b12;border:1px solid #ffffff14;border-radius:14px}
+.chat-layout{display:grid;grid-template-columns:minmax(220px,.8fr) minmax(0,1.5fr);gap:14px;margin-top:14px}
+.thread-list{border:1px solid #ffffff14;border-radius:13px;padding:6px;max-height:60vh;overflow:auto}
+.thread-list .item{padding:12px 8px}.thread-list .item:first-child{border-top:0}
+.chat-detail{min-width:0}.chat-detail-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.hidden{display:none!important}.empty{padding:28px 16px;text-align:center;color:var(--muted);border:1px dashed #ffffff22;border-radius:13px;margin-top:12px}
+.detail{white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:700px){.stats{gap:8px}.stat{padding:12px}.stat strong{font-size:21px}.chat-layout{grid-template-columns:1fr}.thread-list{max-height:260px}.chatbox{max-height:48vh}}
+@media(max-width:520px){.wrap{width:min(100% - 22px,1120px);margin-top:16px}.item{flex-wrap:wrap}.item .actions{width:100%}.item .actions button{flex:1}.postmedia{width:100%;max-width:100%;max-height:280px}.bubble{max-width:96%}.tabs{top:4px}.tabs button{min-width:calc(33.333% - 8px);padding:10px 8px;font-size:13px}.panel-card{padding:15px}.stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style></head><body><main class="wrap">
-<a class="brand" href="./admin.html">TOKYO HENTAI CLUB · ADMIN</a><h1>Creator Management</h1><p class="muted">Admin-only access to creator profiles, posts and private conversations.</p>
+<div class="topline"><a class="brand" href="./admin.html">← THC ADMIN DASHBOARD</a><div class="top-actions"><button id="refreshData" type="button">↻ Refresh data</button></div></div><h1>Creator Management</h1><p class="intro">Manage creator profiles, review published content, and moderate private conversations from one organized workspace.</p>
+<div class="stats"><div class="stat"><strong id="creatorCount">—</strong><span>Creator profiles</span></div><div class="stat"><strong id="postCount">—</strong><span>Creator posts</span></div><div class="stat"><strong id="chatCount">—</strong><span>Conversations</span></div></div>
 <div id="status" class="status">Checking administrator access…</div>
 <section id="app" class="hidden">
 <nav class="tabs"><button class="active" data-tab="creators">Creator Profiles</button><button data-tab="posts">All Posts</button><button data-tab="chats">Creator Chats</button></nav>
-<section id="creators" class="panel active card"><h2>Creator Profiles</h2><input id="creatorSearch" class="search" placeholder="Search creator name or username"><div id="creatorList"></div></section>
-<section id="posts" class="panel card"><h2>All Creator Posts</h2><input id="postSearch" class="search" placeholder="Search captions or creator"><div id="postList"></div></section>
-<section id="chats" class="panel card"><h2>Private Conversations</h2><p class="muted">Only authorized THC admins can view these conversations.</p><div id="chatThreads"></div><div id="chatView" class="hidden"><h3 id="chatHeading"></h3><div id="chatMessages" class="chatbox"></div></div></section>
+<section id="creators" class="panel active panel-card"><div class="panel-head"><div><h2>Creator Profiles</h2><p>Find a creator, review their account details, or jump to their posts.</p></div><span class="count" id="creatorResultCount">0 creators</span></div><input id="creatorSearch" class="search" placeholder="Search by creator name or username"><div id="creatorList"></div></section>
+<section id="posts" class="panel panel-card"><div class="panel-head"><div><h2>All Creator Posts</h2><p>Search creator posts and remove content that should no longer appear.</p></div><span class="count" id="postResultCount">0 posts</span></div><input id="postSearch" class="search" placeholder="Search by caption or creator name"><div id="postList"></div></section>
+<section id="chats" class="panel panel-card"><div class="panel-head"><div><h2>Private Conversations</h2><p>Open a conversation to review messages. Individual messages can be deleted.</p></div><span class="count" id="chatResultCount">0 chats</span></div><div class="chat-layout"><div id="chatThreads" class="thread-list"></div><div id="chatView" class="chat-detail"><div class="empty">Select a conversation to view its messages.</div></div></div></section>
 </section></main>
 <script>
 (async()=>{
@@ -35,43 +77,44 @@ try{
 }catch(e){status('Could not load admin tools: '+(e.message||e))}
 async function loadProfiles(){
  const {data,error}=await db.from('creator_profiles').select('user_id,display_name,creator_username,bio,avatar_url,is_creator,is_approved,created_at').order('created_at',{ascending:false});
- if(error)throw error;profiles=data||[];renderProfiles();
+ if(error)throw error;profiles=data||[];$('creatorCount').textContent=profiles.filter(p=>p.is_creator===true).length;renderProfiles();
 }
 async function loadPosts(){
  const {data,error}=await db.from('creator_posts').select('id,creator_id,caption,media_url,media_type,status,is_paid,price_yen,published_at,created_at').order('created_at',{ascending:false}).limit(300);
- if(error)throw error;posts=data||[];renderPosts();
+ if(error)throw error;posts=data||[];$('postCount').textContent=posts.length;renderPosts();
 }
 async function loadConversations(){
  const {data,error}=await db.from('chat_conversations').select('id,customer_id,creator_id,status,created_at,updated_at').order('updated_at',{ascending:false}).limit(200);
- if(error)throw error;conversations=data||[];renderConversations();
+ if(error)throw error;conversations=data||[];$('chatCount').textContent=conversations.length;renderConversations();
 }
 function renderProfiles(){
  const q=$('creatorSearch').value.toLowerCase(),root=$('creatorList');root.replaceChildren();
  const rows=profiles.filter(p=>p.is_creator===true&&(p.display_name+' '+p.creator_username).toLowerCase().includes(q));
- if(!rows.length){root.append(el('p','muted','No creator profiles found.'));return}
+ $('creatorResultCount').textContent=rows.length+' creators';if(!rows.length){root.append(el('div','empty','No creator profiles match your search.'));return}
  rows.forEach(p=>{const row=el('div','item'),img=el('img','avatar');img.src=p.avatar_url||'';img.alt='';const body=el('div','grow');body.append(el('strong','',p.display_name||p.creator_username||'Unnamed creator'),el('div','meta','@'+(p.creator_username||'—')+' · '+(p.is_approved?'Approved':'Not approved')),el('p','muted detail',p.bio||'No bio added'));const act=el('div','actions');actions(act,'View profile details',()=>{const d=el('div','card');d.append(el('h3','',p.display_name||p.creator_username||'Creator'),el('p','detail', 'Username: '+(p.creator_username||'—')+'\nUser ID: '+p.user_id+'\nApproval: '+(p.is_approved?'Approved':'Not approved')+'\nBio: '+(p.bio||'—')));if(p.avatar_url){const im=el('img','avatar');im.style.width='110px';im.style.height='110px';im.src=p.avatar_url;d.prepend(im)}const close=el('button','','Close');close.onclick=()=>d.remove();d.append(close);body.append(d)},'');actions(act,'View posts',()=>{$('postSearch').value=p.display_name||p.creator_username||'';switchTab('posts');renderPosts()});body.append(act);row.append(img,body);root.append(row)});
 }
 function renderPosts(){
  const q=$('postSearch').value.toLowerCase(),root=$('postList');root.replaceChildren();
  const rows=posts.filter(p=>(esc(p.caption)+' '+nameOf(p.creator_id)).toLowerCase().includes(q));
- if(!rows.length){root.append(el('p','muted','No posts found.'));return}
+ $('postResultCount').textContent=rows.length+' posts';if(!rows.length){root.append(el('div','empty','No posts match your search.'));return}
  rows.forEach(p=>{const row=el('div','item');if(p.media_url&&p.media_type!=='video'){const im=el('img','postmedia');im.src=p.media_url;im.alt='Post media';row.append(im)}else if(p.media_url){const v=el('video','postmedia');v.src=p.media_url;v.controls=true;row.append(v)}
  const body=el('div','grow');body.append(el('strong','',nameOf(p.creator_id)),el('p','detail',p.caption||'(No caption)'),el('div','meta',(p.status||'')+' · '+(p.is_paid?'Paid ¥'+(p.price_yen||0):'Free')+' · '+new Date(p.created_at).toLocaleString()));const act=el('div','actions');actions(act,'Delete post',async()=>{if(!confirm('Permanently delete this post? This removes the post record from the feed.'))return;const {error}=await db.from('creator_posts').delete().eq('id',p.id);if(error){status('Could not delete post: '+error.message);return}posts=posts.filter(x=>x.id!==p.id);renderPosts();status('Post deleted.')},'danger');body.append(act);row.append(body);root.append(row)});
 }
 function renderConversations(){
- const root=$('chatThreads');root.replaceChildren();if(!conversations.length){root.append(el('p','muted','No conversations found.'));return}
+ const root=$('chatThreads');root.replaceChildren();$('chatResultCount').textContent=conversations.length+' chats';if(!conversations.length){root.append(el('div','empty','No conversations found.'));return}
  conversations.forEach(c=>{const row=el('div','item'),body=el('div','grow');body.append(el('strong','',nameOf(c.creator_id)+' ↔ '+nameOf(c.customer_id)),el('div','meta',(c.status||'')+' · Updated '+new Date(c.updated_at||c.created_at).toLocaleString()));const act=el('div','actions');actions(act,'Open chat',()=>openChat(c));body.append(act);row.append(body);root.append(row)});
 }
 async function openChat(c){
- activeConversation=c;$('chatView').classList.remove('hidden');$('chatHeading').textContent=nameOf(c.creator_id)+' ↔ '+nameOf(c.customer_id);$('chatMessages').replaceChildren(el('p','muted','Loading messages…'));
+ activeConversation=c;$('chatView').replaceChildren();const head=el('div','chat-detail-head');head.append(el('h3','',nameOf(c.creator_id)+' ↔ '+nameOf(c.customer_id)));const close=el('button','','Close chat');close.onclick=()=>{$('chatView').replaceChildren(el('div','empty','Select a conversation to view its messages.'));activeConversation=null};head.append(close);const messages=el('div','chatbox');messages.id='chatMessages';messages.append(el('p','muted','Loading messages…'));$('chatView').append(head,messages);
  const {data,error}=await db.from('chat_messages').select('id,conversation_id,sender_id,body,created_at').eq('conversation_id',c.id).order('created_at',{ascending:true});
  if(error){$('chatMessages').replaceChildren(el('p','status','Could not load chat: '+error.message));return}
- const root=$('chatMessages');root.replaceChildren();if(!data?.length){root.append(el('p','muted','No messages in this conversation.'));return}
+ const root=$('chatMessages');root.replaceChildren();if(!data?.length){root.append(el('div','empty','No messages in this conversation.'));return}
  data.forEach(m=>{const wrap=el('div'),isCreator=m.sender_id===c.creator_id;const bubble=el('div','bubble'+(isCreator?' mine':''),m.body);wrap.append(el('div','meta',(isCreator?nameOf(c.creator_id):nameOf(c.customer_id))+' · '+new Date(m.created_at).toLocaleString()),bubble);const act=el('div','actions');actions(act,'Delete message',async()=>{if(!confirm('Permanently delete this message?'))return;const {error}=await db.from('chat_messages').delete().eq('id',m.id);if(error){status('Could not delete message: '+error.message);return}wrap.remove();status('Message deleted.')},'danger');wrap.append(act);root.append(wrap)});
  root.scrollTop=root.scrollHeight;
 }
 function switchTab(tab){document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id===tab))}
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
 $('creatorSearch').oninput=renderProfiles;$('postSearch').oninput=renderPosts;
+$('refreshData').onclick=async()=>{const b=$('refreshData');b.disabled=true;b.textContent='Refreshing…';status('Refreshing creator management data…');try{await Promise.all([loadProfiles(),loadPosts(),loadConversations()]);status('Data refreshed successfully.')}catch(e){status('Refresh failed: '+(e.message||e))}finally{b.disabled=false;b.textContent='↻ Refresh data'}};
 })();
 </script><script src="./media-protection.js?v=2" defer></script></body></html>
