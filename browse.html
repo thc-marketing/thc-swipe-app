@@ -1227,7 +1227,7 @@ async function loadGirlCreatorPosts(p) {
     } else {
       storySection.hidden = false;
       for (const story of activeStories) {
-        const { data: signed, error: signError } = await feedDb.storage.from("creator-media").createSignedUrl(story.media_path, 3600);
+        const { data: signed, error: signError } = await feedDb.storage.from("creator-media").createSignedUrl(story.media_path, Math.min(900, Math.max(1, Math.floor((new Date(story.expires_at).getTime() - Date.now()) / 1000))));
         if (signError || !signed?.signedUrl) { console.warn("Could not sign story media", signError); continue; }
         const bubble = document.createElement("button");
         bubble.type = "button";
