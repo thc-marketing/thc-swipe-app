@@ -227,6 +227,74 @@ $('requestLive').addEventListener('click',async event=>{
 $('scheduleLive').onclick=()=>{$('scheduleFields').classList.toggle('hidden');if(!$('scheduleFields').classList.contains('hidden')){const earliest=new Date(Date.now()+60000);earliest.setMinutes(earliest.getMinutes()-earliest.getTimezoneOffset());$('liveScheduledFor').min=earliest.toISOString().slice(0,16)}};
 $('submitSchedule').onclick=async()=>{const b=$('submitSchedule');const value=$('liveScheduledFor').value;if(!value){say('Choose a date and time for your livestream.');return}b.disabled=true;try{say('Submitting your livestream schedule…');await api('start',{title:$('liveTitle').value,description:$('liveDescription').value,scheduledFor:new Date(value).toISOString()});$('scheduleFields').classList.add('hidden');$('liveScheduledFor').value='';say('Schedule submitted. It will appear to viewers after admin approval.');await loadMyLiveRequests()}catch(e){say(e.message)}finally{b.disabled=false}};
 try{const {data:{user:u},error}=await db.auth.getUser();if(error||!u){location.replace('./creator-login.html');return}user=u;const {data:p}=await db.from('creator_profiles').select('is_creator,is_approved').eq('user_id',u.id).maybeSingle();creator=!!p?.is_creator&&!!p?.is_approved;if(creator)$('startCard').classList.remove('hidden');else{location.replace('./creator-login.html');return;}say(creator?'Creator access approved. You can go live or watch a stream.':'Signed in. Choose a livestream to watch.');await loadSessions();await loadMyLiveRequests();setInterval(loadSessions,10000);setInterval(loadMyLiveRequests,15000)}catch(e){say(e.message)}
+
+const creatorHubTranslateButton=document.createElement('button');
+creatorHubTranslateButton.type='button';
+creatorHubTranslateButton.textContent='日本語に翻訳';
+creatorHubTranslateButton.setAttribute('aria-pressed','false');
+creatorHubTranslateButton.style.cssText='white-space:nowrap;padding:9px 12px;border:1px solid #f24d9880;border-radius:11px;background:linear-gradient(110deg,#f66bab,#e83f8d);color:#190d16;font-weight:850;font-size:12px;cursor:pointer;margin-left:auto';
+document.querySelector('header')?.append(creatorHubTranslateButton);
+let creatorHubJapanese=false,creatorHubBusy=false,creatorHubObserver=null;
+const creatorHubOriginalText=new Map(),creatorHubOriginalAttrs=new Map(),creatorHubCache=new Map();
+const creatorHubSkip=new Set(['SCRIPT','STYLE','NOSCRIPT','TEXTAREA','INPUT','SELECT','OPTION','CODE','PRE','SVG','PATH']);
+async function creatorHubTranslate(value){
+ const clean=String(value||'').trim();
+ if(!clean||!/[A-Za-z]{2}/.test(clean))return value;
+ if(creatorHubCache.has(clean))return creatorHubCache.get(clean);
+ const {data,error}=await db.functions.invoke('translate-chat-message',{body:{text:clean,targetLang:'JA'}});
+ if(error)throw error;
+ const result=String(data?.translatedText||'').trim();
+ if(!result)throw new Error(data?.error||'No Japanese translation was returned.');
+ creatorHubCache.set(clean,result);return result;
+}
+async function creatorHubScan(root=document){
+ if(!creatorHubJapanese||creatorHubBusy)return;
+ creatorHubBusy=true;
+ try{
+  const jobs=[],walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode(node){
+   const p=node.parentElement;
+   if(!p||creatorHubSkip.has(p.tagName)||p.closest('[contenteditable="true"],[data-no-translate]')||!/[A-Za-z]{2}/.test(node.nodeValue||''))return NodeFilter.FILTER_REJECT;
+   return NodeFilter.FILTER_ACCEPT;
+  }});
+  while(walker.nextNode()){
+   const node=walker.currentNode;if(creatorHubOriginalText.has(node))continue;
+   const original=node.nodeValue;creatorHubOriginalText.set(node,original);
+   jobs.push(async()=>{const translated=await creatorHubTranslate(original);if(creatorHubJapanese&&node.isConnected)node.nodeValue=translated});
+  }
+  root.querySelectorAll?.('button[title],a[title],[aria-label]').forEach(el=>{
+   if(creatorHubSkip.has(el.tagName)||el.closest('[data-no-translate]'))return;
+   for(const attr of ['title','aria-label']){
+    const value=el.getAttribute(attr);if(!value||!/[A-Za-z]{2}/.test(value))continue;
+    let saved=creatorHubOriginalAttrs.get(el);if(!saved){saved={};creatorHubOriginalAttrs.set(el,saved)}
+    if(saved[attr]!==undefined)continue;saved[attr]=value;
+    jobs.push(async()=>{const translated=await creatorHubTranslate(value);if(creatorHubJapanese&&el.isConnected)el.setAttribute(attr,translated)});
+   }
+  });
+  let index=0;await Promise.all(Array.from({length:4},async()=>{while(index<jobs.length){const job=jobs[index++];try{await job()}catch(err){console.warn('Creator Hub translation failed:',err?.message||err)}}}));
+ }finally{creatorHubBusy=false}
+}
+function creatorHubRestoreEnglish(){
+ creatorHubJapanese=false;
+ for(const [node,value] of creatorHubOriginalText)if(node.isConnected)node.nodeValue=value;
+ for(const [el,attrs] of creatorHubOriginalAttrs)if(el.isConnected)for(const [name,value] of Object.entries(attrs))el.setAttribute(name,value);
+ if(creatorHubObserver){creatorHubObserver.disconnect();creatorHubObserver=null}
+ creatorHubTranslateButton.textContent='日本語に翻訳';creatorHubTranslateButton.setAttribute('aria-pressed','false');
+}
+creatorHubTranslateButton.addEventListener('click',async()=>{
+ if(creatorHubJapanese){creatorHubRestoreEnglish();return}
+ creatorHubJapanese=true;creatorHubTranslateButton.disabled=true;creatorHubTranslateButton.textContent='翻訳中…';
+ try{
+  await creatorHubScan(document);
+  creatorHubObserver=new MutationObserver(records=>{
+   if(!creatorHubJapanese)return;
+   for(const record of records)for(const node of record.addedNodes)if(node.nodeType===Node.ELEMENT_NODE)creatorHubScan(node);
+  });
+  creatorHubObserver.observe(document.querySelector('main')||document.body,{childList:true,subtree:true});
+  creatorHubTranslateButton.textContent='英語に戻す';creatorHubTranslateButton.setAttribute('aria-pressed','true');
+ }catch(err){creatorHubJapanese=false;creatorHubTranslateButton.textContent='翻訳に失敗 - 再試行';alert('Could not translate this page. '+(err?.message||''))}
+ finally{creatorHubTranslateButton.disabled=false}
+});
+
 })();
 </script><script src="./media-protection.js?v=2" defer></script>
 </body></html>
