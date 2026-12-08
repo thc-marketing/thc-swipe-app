@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-<style>body.auth-checking main{visibility:hidden!important}</style>
+<style>body.auth-checking main{visibility:hidden!important}\n.creator-stories-section{margin:0 0 16px;padding:13px;border:1px solid #3a2a39;border-radius:14px;background:#17121b}.creator-stories-heading{display:flex;justify-content:space-between;align-items:center;font-weight:800;margin-bottom:11px}.creator-stories-heading span{font-size:11px;color:var(--muted);font-weight:500}.creator-story-rail{display:flex;gap:14px;overflow-x:auto;padding:2px 1px 8px}.creator-story-item{flex:0 0 76px;width:76px;border:0;background:none;color:inherit;padding:0;cursor:pointer}.creator-story-thumb{display:block;width:68px;height:68px;object-fit:cover;border-radius:50%;border:2px solid #ed4b9b;padding:3px;background:#201724}.creator-story-name{display:block;max-width:76px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;margin-top:5px}.customer-story-overlay{position:fixed;inset:0;z-index:99999;background:#08060bed;display:flex;align-items:center;justify-content:center;padding:16px}.customer-story-card{position:relative;width:min(92vw,460px);height:min(84vh,800px);background:#17121b;border:1px solid #493447;border-radius:16px;overflow:hidden;display:flex;flex-direction:column}.customer-story-card img,.customer-story-card video{width:100%;height:100%;min-height:0;object-fit:contain;background:#08060b}.customer-story-top{display:flex;justify-content:space-between;align-items:center;padding:12px;color:white}.customer-story-caption{position:absolute;bottom:54px;left:0;right:0;padding:18px;color:white;background:linear-gradient(transparent,#000b);white-space:pre-wrap}.customer-story-close{border:0;border-radius:50%;width:36px;height:36px;background:#342638;color:white;font-size:22px}\n</style>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>THC Creator Feed — Tokyo Hentai Club</title>
@@ -90,7 +90,7 @@ window.__thcMembershipGate=(async()=>{
 <header><strong>TOKYO HENTAI CLUB · CUSTOMER</strong><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><a href="messages.html">✉ My Messages</a><button id="notificationBell" type="button">♡ Alerts <span id="unreadCount"></span></button><a href="./">← Home</a></div></header><section id="notificationPanel" class="card" hidden><div style="display:flex;justify-content:space-between"><strong>Notifications</strong><div class="client-notif-actions"><button id="markAllNotificationsRead" type="button">Mark all read</button><button id="closeNotifications" type="button">Close</button></div></div><div id="notificationList" class="muted">Sign in to view notifications.</div></section>
 <h1>Creator Feed</h1><p class="muted">Updates and member posts shared by approved THC creators.</p>
 <div class="tabs"><button class="active" data-tab="feed">✦ Feed</button><button data-tab="purchases">Membership</button></div>
-<section id="feed" class="panel active"><div id="feedStatus" class="status">Connecting to feed…</div><div id="posts"></div><button id="more" style="display:none;width:100%">Load more</button></section>
+<section id="feed" class="panel active"><section id="creatorStoriesSection" class="creator-stories-section" hidden><div class="creator-stories-heading">Stories <span>Available for 24 hours</span></div><div id="creatorStoryRail" class="creator-story-rail"></div></section><div id="feedStatus" class="status">Connecting to feed…</div><div id="posts"></div><button id="more" style="display:none;width:100%">Load more</button></section>
 <section id="purchases" class="panel"><div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><strong>THC Monthly Membership</strong><button id="refreshPurchases" type="button">Refresh</button></div><p id="purchaseHistoryStatus" class="muted">Membership status will appear here.</p><div id="purchaseHistory"></div></div></section>
 <div id="checkoutBackdrop" class="checkout-backdrop" role="presentation"><section class="checkout-dialog" role="dialog" aria-modal="true" aria-labelledby="checkoutTitle"><h2 id="checkoutTitle">Your premium post</h2><p id="checkoutCaption" class="muted"></p><p id="checkoutAccount" class="muted">Checking your account…</p><div id="purchaseReview" class="card" hidden><strong>Purchase summary</strong><p id="reviewPost" class="muted"></p><p id="reviewCustomer" class="muted"></p><p id="reviewTotal" class="checkout-price"></p><p class="muted">Review only. No payment will be taken.</p><button id="confirmPurchase" class="primary" type="button" hidden style="width:100%">Confirm purchase</button><p id="purchaseConfirmation" class="muted" hidden role="status"></p></div><div id="checkoutPrice" class="checkout-price"></div><p class="muted">Checkout is being prepared. No payment will be taken and this post will not unlock yet.</p><div class="checkout-actions"><button id="closeCheckout" type="button">Close</button><button id="reviewPurchase" class="primary" type="button" disabled>Review purchase</button></div></section></div>
 </main>
@@ -133,6 +133,54 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadNotifi
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x.id===b.dataset.tab));});
  async function makePreview(file){return new Promise(resolve=>{const url=URL.createObjectURL(file);const isVideo=file.type.startsWith('video/');const source=isVideo?document.createElement('video'):new Image();if(isVideo){source.muted=true;source.playsInline=true;source.preload='metadata'}const cleanup=()=>URL.revokeObjectURL(url);source.onerror=()=>{cleanup();resolve(null)};source.onload=()=>{try{const w=isVideo?source.videoWidth:source.naturalWidth,h=isVideo?source.videoHeight:source.naturalHeight;const scale=Math.min(1,1000/Math.max(w,h));const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(w*scale));canvas.height=Math.max(1,Math.round(h*scale));canvas.getContext('2d').drawImage(source,0,0,canvas.width,canvas.height);canvas.toBlob(blob=>{cleanup();resolve(blob)},'image/jpeg',0.72)}catch(e){cleanup();resolve(null)}};if(isVideo){source.onloadedmetadata=()=>{source.currentTime=Math.min(1,Math.max(0,source.duration/2||0.5))};source.onseeked=source.onload;source.src=url}else{source.src=url}})}
  function media(url,type,alt){const e=document.createElement(type==='video'?'video':'img');e.className='media';e.src=url;if(type==='video'){e.controls=true;e.playsInline=true}else{e.alt=alt||'Creator post';e.loading='lazy'}return e}
+ async function loadCreatorStories(){
+  const section=$('creatorStoriesSection'),rail=$('creatorStoryRail');rail.replaceChildren();section.hidden=true;
+  try{
+   const {data:stories,error}=await db.from('creator_stories').select('id,creator_id,caption,media_path,media_type,created_at,expires_at').eq('status','approved').gt('expires_at',new Date().toISOString()).order('created_at',{ascending:false}).limit(100);
+   if(error)throw error;
+   if(!stories?.length)return;
+   const ids=[...new Set(stories.map(x=>x.creator_id))];
+   const {data:profiles,error:profileError}=await db.from('creator_profiles').select('user_id,display_name,creator_username').in('user_id',ids).eq('is_creator',true).eq('is_approved',true);
+   if(profileError)throw profileError;
+   const names=new Map((profiles||[]).map(p=>[p.user_id,p.display_name||p.creator_username||'Creator']));
+   const grouped=new Map();
+   for(const story of stories){if(!names.has(story.creator_id))continue;if(!grouped.has(story.creator_id))grouped.set(story.creator_id,[]);grouped.get(story.creator_id).push(story)}
+   for(const [creatorId,items] of grouped){
+    const newest=items[0],{data:signed,error:signError}=await db.storage.from('creator-media').createSignedUrl(newest.media_path,900);
+    if(signError||!signed?.signedUrl)continue;
+    const button=document.createElement('button');button.type='button';button.className='creator-story-item';
+    const thumb=document.createElement(newest.media_type==='video'?'video':'img');thumb.className='creator-story-thumb';thumb.src=signed.signedUrl;thumb.alt=names.get(creatorId)+' story';thumb.muted=true;thumb.playsInline=true;if(newest.media_type==='video'){thumb.loop=true;thumb.autoplay=true}
+    const label=document.createElement('span');label.className='creator-story-name';label.textContent=names.get(creatorId);
+    button.append(thumb,label);button.onclick=()=>openCustomerStory(items,names.get(creatorId));rail.append(button);
+   }
+   section.hidden=!rail.children.length;
+  }catch(error){console.warn('Creator stories unavailable:',error)}
+ }
+ async function openCustomerStory(items,creatorName){
+  const overlay=document.createElement('div');overlay.className='customer-story-overlay';
+  const card=document.createElement('div');card.className='customer-story-card';
+  const top=document.createElement('div');top.className='customer-story-top';
+  const author=document.createElement('strong');author.textContent=creatorName;
+  const close=document.createElement('button');close.type='button';close.className='customer-story-close';close.textContent='×';close.setAttribute('aria-label','Close story');
+  top.append(author,close);const stage=document.createElement('div');stage.style.cssText='position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center';
+  const caption=document.createElement('div');caption.className='customer-story-caption';
+  const nav=document.createElement('div');nav.style.cssText='display:flex;justify-content:space-between;gap:12px;padding:10px';
+  const prev=document.createElement('button');prev.type='button';prev.textContent='‹ Previous';
+  const next=document.createElement('button');next.type='button';next.textContent='Next ›';
+  nav.append(prev,next);card.append(top,stage,nav);overlay.append(card);document.body.append(overlay);
+  let index=0,timer=null;
+  const closeViewer=()=>{if(timer)clearTimeout(timer);const v=stage.querySelector('video');if(v){v.pause();v.removeAttribute('src');v.load()}overlay.remove()};
+  const show=async i=>{
+   if(i<0||i>=items.length){closeViewer();return}index=i;if(timer)clearTimeout(timer);stage.replaceChildren();caption.textContent=items[i].caption||'';
+   const story=items[i];const {data:signed,error}=await db.storage.from('creator-media').createSignedUrl(story.media_path,900);
+   if(error||!signed?.signedUrl){show(i+1);return}
+   const mediaEl=document.createElement(story.media_type==='video'?'video':'img');mediaEl.src=signed.signedUrl;mediaEl.playsInline=true;
+   if(story.media_type==='video'){mediaEl.controls=true;mediaEl.autoplay=true;mediaEl.onended=()=>show(index+1)}else timer=setTimeout(()=>show(index+1),5000);
+   stage.append(mediaEl,caption);
+  };
+  close.onclick=closeViewer;overlay.addEventListener('click',e=>{if(e.target===overlay)closeViewer()});prev.onclick=()=>show(index-1);next.onclick=()=>show(index+1);show(0);
+ }
+
  async function renderEngagement(post,card){
   const box=document.createElement('div');box.className='engagement';
   const actions=document.createElement('div');actions.className='engagement-actions';
@@ -260,7 +308,7 @@ document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.query
   }
  }
  async function load(reset){if(loading)return;loading=true;if(reset){offset=0;$('posts').replaceChildren();await loadOfficialAnnouncements()}$('feedStatus').textContent='Loading posts…';try{const [{data:previews,error:previewError},{data:freePosts,error:freeError}]=await Promise.all([db.rpc('list_creator_post_previews',{p_limit:10,p_offset:offset}),db.from('creator_posts').select('id,media_url').eq('status','published').eq('is_paid',false)]);if(previewError)throw previewError;if(freeError)throw freeError;const freeMedia=new Map((freePosts||[]).map(p=>[p.id,p.media_url]));for(const p of (previews||[])){const c=document.createElement('article');c.className='card';const name=document.createElement('a');name.href='creator-profile.html?id='+encodeURIComponent(p.creator_id||'');name.textContent=p.display_name||'THC Creator';name.style.fontWeight='850';name.style.textDecoration='none';const caption=document.createElement('p');caption.style.whiteSpace='pre-wrap';caption.textContent=p.caption||'';c.append(name,caption);{const path=freeMedia.get(p.post_id)||p.preview_media_url;if(path){const {data:signed,error:se}=await db.storage.from('creator-media').createSignedUrl(path,3600);if(!se&&signed?.signedUrl)c.append(media(signed.signedUrl,p.media_type,p.caption));else{const warn=document.createElement('p');warn.className='muted';warn.textContent='Media is temporarily unavailable.';c.append(warn)}}}await renderEngagement(p,c);const date=document.createElement('div');date.className='meta';date.textContent=p.published_at?new Date(p.published_at).toLocaleString():'';c.append(date);$('posts').append(c)}offset+=(previews||[]).length;$('feedStatus').textContent=$('posts').children.length?'':'No creator posts yet.';$('more').style.display=previews&&previews.length===10?'block':'none'}catch(e){console.error('Creator feed load failed:',e);$('feedStatus').textContent='Feed error: '+(e?.message||String(e))+(e?.code?' (code '+e.code+')':'')+(e?.hint?' · '+e.hint:'')}finally{loading=false}} async function loadPurchaseHistory(){const box=$('purchaseHistory'),status=$('purchaseHistoryStatus');box.replaceChildren();status.textContent='Checking membership…';try{const {data:{user},error}=await db.auth.getUser();if(error)throw error;if(!user){status.textContent='Please log in to check membership.';return}const {data:row,error:membershipError}=await db.from('client_memberships').select('status,current_period_end,provider').eq('user_id',user.id).maybeSingle();if(membershipError)throw membershipError;const {data:allowed,error:accessError}=await db.rpc('has_membership_access');if(accessError)throw accessError;status.textContent=allowed?'Your membership is active.':'No active membership on this account.';const p=document.createElement('p');p.className='muted';p.textContent='Plan: THC Monthly Membership · ¥1,000/month · '+(row?.status||'not activated')+(row?.current_period_end?' · Period ends '+new Date(row.current_period_end).toLocaleString():'');box.append(p);const link=document.createElement('a');link.href='./membership.html';link.textContent='Open membership details';box.append(link)}catch(err){status.textContent='Could not load membership status: '+(err?.message||String(err))}}
- $('refreshPurchases').onclick=loadPurchaseHistory;document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".panel").forEach(x=>x.classList.toggle("active",x.id===b.dataset.tab));if(b.dataset.tab==="purchases")loadPurchaseHistory()});$('more').onclick=()=>load(false);load(true);if(location.hash==='#purchases'){document.querySelector('[data-tab="purchases"]').click()}
+ $('refreshPurchases').onclick=loadPurchaseHistory;document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".panel").forEach(x=>x.classList.toggle("active",x.id===b.dataset.tab));if(b.dataset.tab==="purchases")loadPurchaseHistory()});$('more').onclick=()=>load(false);load(true);loadCreatorStories();if(location.hash==='#purchases'){document.querySelector('[data-tab="purchases"]').click()}
 })();
 </script><script src="./media-protection.js?v=2" defer></script>
 </body></html>
