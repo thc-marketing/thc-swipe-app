@@ -146,7 +146,7 @@ document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.query
    const grouped=new Map();
    for(const story of stories){if(!names.has(story.creator_id))continue;if(!grouped.has(story.creator_id))grouped.set(story.creator_id,[]);grouped.get(story.creator_id).push(story)}
    for(const [creatorId,items] of grouped){
-    const newest=items[0],{data:signed,error:signError}=await db.storage.from('creator-media').createSignedUrl(newest.media_path,900);
+    const newest=items[0],{data:signed,error:signError}=await db.storage.from('creator-media').createSignedUrl(newest.media_path,Math.min(900,Math.max(1,Math.floor((new Date(newest.expires_at).getTime()-Date.now())/1000))));
     if(signError||!signed?.signedUrl)continue;
     const button=document.createElement('button');button.type='button';button.className='creator-story-item';
     const thumb=document.createElement(newest.media_type==='video'?'video':'img');thumb.className='creator-story-thumb';thumb.src=signed.signedUrl;thumb.alt=names.get(creatorId)+' story';thumb.muted=true;thumb.playsInline=true;if(newest.media_type==='video'){thumb.loop=true;thumb.autoplay=true}
@@ -172,7 +172,7 @@ document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.query
   const closeViewer=()=>{if(timer)clearTimeout(timer);const v=stage.querySelector('video');if(v){v.pause();v.removeAttribute('src');v.load()}overlay.remove()};
   const show=async i=>{
    if(i<0||i>=items.length){closeViewer();return}index=i;if(timer)clearTimeout(timer);stage.replaceChildren();caption.textContent=items[i].caption||'';
-   const story=items[i];const {data:signed,error}=await db.storage.from('creator-media').createSignedUrl(story.media_path,900);
+   const story=items[i];const {data:signed,error}=await db.storage.from('creator-media').createSignedUrl(story.media_path,Math.min(900,Math.max(1,Math.floor((new Date(story.expires_at).getTime()-Date.now())/1000))));
    if(error||!signed?.signedUrl){show(i+1);return}
    const mediaEl=document.createElement(story.media_type==='video'?'video':'img');mediaEl.src=signed.signedUrl;mediaEl.playsInline=true;
    if(story.media_type==='video'){mediaEl.controls=true;mediaEl.autoplay=true;mediaEl.onended=()=>show(index+1)}else timer=setTimeout(()=>show(index+1),5000);
