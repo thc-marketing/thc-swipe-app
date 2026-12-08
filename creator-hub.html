@@ -53,7 +53,7 @@ button:active{transform:scale(.98)}
 <link rel="stylesheet" href="./mobile.css?v=1">
 </head>
 <body class="creator-auth-checking"><main class="wrap">
-<header><div class="brand"><img src="thc-logo.png" alt="THC"><span><strong>TOKYO HENTAI CLUB</strong><small>CREATOR STUDIO</small></span></div></header>
+<header><div class="brand"><img src="thc-logo.png" alt="THC"><span><strong>TOKYO HENTAI CLUB</strong><small>CREATOR STUDIO</small></span></div><button id="creatorPageTranslateBtn" type="button" aria-pressed="false" style="white-space:nowrap;padding:9px 12px;border:1px solid #f24d9880;border-radius:11px;background:linear-gradient(110deg,#f66bab,#e83f8d);color:#190d16;font-weight:850;font-size:12px;cursor:pointer">日本語に翻訳</button></header>
 <nav class="tabs creator-tabs" aria-label="Creator sections">
 <button class="active" type="button" data-tab="dashboard">Overview</button><a href="./creator-live.html" style="display:flex;align-items:center;justify-content:center;padding:9px 12px;border:1px solid #f24d9855;border-radius:11px;color:#ff91c2;text-decoration:none;font-weight:800;font-size:12px">🔴 LIVE</a><a href="./creator-messages.html" style="display:flex;align-items:center;justify-content:center;padding:9px 12px;border:1px solid #f24d9855;border-radius:11px;color:#ff91c2;text-decoration:none;font-weight:800;font-size:12px">✉ Messages</a>
 <button type="button" data-tab="activity">Notifications</button>
@@ -83,6 +83,95 @@ button:active{transform:scale(.98)}
  const SUPABASE_URL='https://dvvyqpdaoprzrarotuin.supabase.co';
  const SUPABASE_KEY='sb_publishable_Gr1caEBRuLlT-ieg8Ssh1A_DOurj_24';
  const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+ const creatorPageTranslateBtn=document.getElementById('creatorPageTranslateBtn');
+ let creatorPageJapanese=false, creatorPageTranslating=false, creatorPageObserver=null;
+ const creatorPageOriginals=new Map(), creatorPageTranslated=new Map(), creatorPageAttrOriginals=new Map();
+ const creatorPageSkipTags=new Set(['SCRIPT','STYLE','NOSCRIPT','TEXTAREA','INPUT','SELECT','OPTION','CODE','PRE','SVG','PATH']);
+ const creatorPageIsEnglish=s=>/[A-Za-z]{2}/.test(String(s||'')) && !/^[\\s\\d.,:;!?@#$%&*()_+\\-/]+$/.test(String(s||''));
+ async function creatorPageTranslateText(value){
+   const clean=String(value||'').trim();
+   if(!clean||!creatorPageIsEnglish(clean))return value;
+   if(creatorPageTranslated.has(clean))return creatorPageTranslated.get(clean);
+   const {data,error}=await db.functions.invoke('translate-chat-message',{body:{text:clean,targetLang:'JA'}});
+   if(error)throw error;
+   const translated=String(data?.translatedText||'').trim();
+   if(!translated)throw new Error(data?.error||'No Japanese translation was returned.');
+   creatorPageTranslated.set(clean,translated);
+   return translated;
+ }
+ function creatorPageCollect(root=document){
+   const nodes=[];
+   const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode(node){
+     const value=node.nodeValue||'', parent=node.parentElement;
+     if(!parent||creatorPageSkipTags.has(parent.tagName)||parent.closest('[contenteditable="true"],[data-no-translate]'))return NodeFilter.FILTER_REJECT;
+     if(!creatorPageIsEnglish(value))return NodeFilter.FILTER_REJECT;
+     return NodeFilter.FILTER_ACCEPT;
+   }});
+   while(walker.nextNode())nodes.push(walker.currentNode);
+   const attrs=[];
+   root.querySelectorAll?.('input[placeholder],button[title],a[title],[aria-label]').forEach(el=>{
+     if(creatorPageSkipTags.has(el.tagName)||el.closest('[data-no-translate]'))return;
+     for(const attr of ['placeholder','title','aria-label']){
+       const value=el.getAttribute(attr);
+       if(value&&creatorPageIsEnglish(value))attrs.push({el,attr,value});
+     }
+   });
+   return {nodes,attrs};
+ }
+ async function creatorPageTranslateRoot(root=document){
+   if(!creatorPageJapanese||creatorPageTranslating)return;
+   creatorPageTranslating=true;
+   try{
+     const {nodes,attrs}=creatorPageCollect(root);
+     const jobs=[];
+     for(const node of nodes){
+       if(creatorPageOriginals.has(node))continue;
+       const original=node.nodeValue;
+       creatorPageOriginals.set(node,original);
+       jobs.push(async()=>{const translated=await creatorPageTranslateText(original);if(creatorPageJapanese&&node.isConnected)node.nodeValue=translated;});
+     }
+     for(const item of attrs){
+       const key=item.el;
+       let saved=creatorPageAttrOriginals.get(key);
+       if(!saved){saved={};creatorPageAttrOriginals.set(key,saved)}
+       if(saved[item.attr]!==undefined)continue;
+       saved[item.attr]=item.value;
+       jobs.push(async()=>{const translated=await creatorPageTranslateText(item.value);if(creatorPageJapanese&&item.el.isConnected)item.el.setAttribute(item.attr,translated);});
+     }
+     let next=0;
+     const workers=Array.from({length:4},async()=>{while(next<jobs.length){const job=jobs[next++];try{await job()}catch(e){console.warn('Creator page translation failed:',e?.message||e)}}});
+     await Promise.all(workers);
+   }finally{creatorPageTranslating=false}
+ }
+ function creatorPageShowEnglish(){
+   creatorPageJapanese=false;
+   for(const [node,original] of creatorPageOriginals){if(node.isConnected)node.nodeValue=original}
+   for(const [el,attrs] of creatorPageAttrOriginals){if(el.isConnected)for(const [attr,value] of Object.entries(attrs))el.setAttribute(attr,value)}
+   creatorPageTranslateBtn.textContent='日本語に翻訳';
+   creatorPageTranslateBtn.setAttribute('aria-pressed','false');
+   if(creatorPageObserver){creatorPageObserver.disconnect();creatorPageObserver=null}
+ }
+ async function creatorPageShowJapanese(){
+   creatorPageJapanese=true;
+   creatorPageTranslateBtn.disabled=true;
+   creatorPageTranslateBtn.textContent='翻訳中…';
+   try{
+     await creatorPageTranslateRoot(document);
+     creatorPageObserver=new MutationObserver(records=>{
+       if(!creatorPageJapanese)return;
+       for(const record of records)for(const node of record.addedNodes)if(node.nodeType===Node.ELEMENT_NODE)creatorPageTranslateRoot(node);
+     });
+     creatorPageObserver.observe(document.querySelector('main')||document.body,{childList:true,subtree:true});
+     creatorPageTranslateBtn.textContent='英語に戻す';
+     creatorPageTranslateBtn.setAttribute('aria-pressed','true');
+   }catch(e){
+     console.error('Creator page translation error:',e);
+     creatorPageTranslateBtn.textContent='翻訳に失敗 - 再試行';
+     alert('Could not translate the page. Please try again. '+(e?.message||''));
+   }finally{creatorPageTranslateBtn.disabled=false}
+ }
+ creatorPageTranslateBtn?.addEventListener('click',()=>creatorPageJapanese?creatorPageShowEnglish():creatorPageShowJapanese());
+
 
  const $=id=>document.getElementById(id);let file=null;
  const showTab=id=>{document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));document.querySelectorAll('main .panel[id]').forEach(p=>p.classList.toggle('active',p.id===id));const composer=$('creatorStoryComposer');if(composer&&id!=='dashboard')composer.hidden=true;if(id==='posts'&&activeCreatorUser)loadCreatorHome(activeCreatorUser,activeCreatorProfile);if(id==='account'&&activeCreatorUser){$('accountName').textContent=activeCreatorProfile?.display_name||'Creator account';$('accountEmail').textContent=activeCreatorUser.email||''}window.scrollTo({top:0,behavior:'smooth'});};
