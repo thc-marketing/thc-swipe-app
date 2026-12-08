@@ -125,4 +125,5 @@ document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>switchTab(b.d
 $('postSearch').oninput=renderPosts;
 $('refreshData').onclick=async()=>{const b=$('refreshData');b.disabled=true;b.textContent='Refreshing…';status('Refreshing creator management data…');try{await loadProfiles();await Promise.all([loadPosts(),loadConversations()]);status('Data refreshed successfully.')}catch(e){status('Refresh failed: '+(e.message||e))}finally{b.disabled=false;b.textContent='↻ Refresh data'}};
 })();
-</script><script src="./media-protection.js?v=2" defer></script></body></html>
+</script><script src="./media-protection.js?v=2" defer></script><script src="./admin-notifications.js?v=1" defer></script>
+</body></html>
