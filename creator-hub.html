@@ -87,7 +87,7 @@ button:active{transform:scale(.98)}
  let creatorPageJapanese=false, creatorPageTranslating=false, creatorPageObserver=null;
  const creatorPageOriginals=new Map(), creatorPageTranslated=new Map(), creatorPageAttrOriginals=new Map();
  const creatorPageSkipTags=new Set(['SCRIPT','STYLE','NOSCRIPT','TEXTAREA','INPUT','SELECT','OPTION','CODE','PRE','SVG','PATH']);
- const creatorPageIsEnglish=s=>/[A-Za-z]{2}/.test(String(s||'')) && !/^[\\s\\d.,:;!?@#$%&*()_+\\-/]+$/.test(String(s||''));
+ const creatorPageIsEnglish=s=>/[A-Za-z]{2}/.test(String(s||''));
  async function creatorPageTranslateText(value){
    const clean=String(value||'').trim();
    if(!clean||!creatorPageIsEnglish(clean))return value;
