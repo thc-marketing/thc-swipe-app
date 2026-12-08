@@ -1340,12 +1340,50 @@ function openGirlChatPopup(db, conversation, creatorId, profileName) {
   const close=()=>overlay.remove();overlay.querySelector("#girlChatClose").onclick=close;overlay.addEventListener("click",e=>{if(e.target===overlay)close()});
   const state=overlay.querySelector("#girlChatState"),box=overlay.querySelector("#girlChatMessages"),form=overlay.querySelector("#girlChatForm"),input=overlay.querySelector("#girlChatInput"),send=overlay.querySelector("#girlChatSend");
   const esc=s=>String(s??"");
+  const {data:authData,error:authError}=await db.auth.getUser();
+  if(authError||!authData?.user)throw new Error("Please sign in again to use chat.");
+  const chatUserId=authData.user.id;
+  const translationCache=new Map();
+  let lastMessageSignature="";
+  let chatPoll=null;
+  let chatChannel=null;
+  async function translateBubble(messageId,originalText,bubble,translationButton){
+    if(translationCache.has(messageId)){
+      const cached=translationCache.get(messageId);
+      if(cached){bubble.textContent=cached.translatedText;translationButton.hidden=false;translationButton.textContent="Show original";translationButton.onclick=()=>{const showingOriginal=bubble.textContent===originalText;bubble.textContent=showingOriginal?cached.translatedText:originalText;translationButton.textContent=showingOriginal?"Show original":"Show translation"};return}
+    }
+    translationButton.hidden=false;translationButton.disabled=true;translationButton.textContent="Translating…";
+    try{
+      const {data,error}=await db.functions.invoke("translate-chat-message",{body:{text:originalText,targetLang:"EN"}});
+      if(error)throw error;
+      if(!data?.translatedText)throw new Error(data?.error||"No translated text returned");
+      translationCache.set(messageId,data);
+      bubble.textContent=data.translatedText;
+      translationButton.disabled=false;translationButton.textContent="Show original";
+      translationButton.onclick=()=>{const showingOriginal=bubble.textContent===originalText;bubble.textContent=showingOriginal?data.translatedText:originalText;translationButton.textContent=showingOriginal?"Show original":"Show translation"};
+    }catch(error){
+      console.warn("Profile popup translation failed:",error?.message||error);
+      translationButton.disabled=false;translationButton.textContent="Translation unavailable";
+      translationButton.title=error?.message||"Translation failed";
+    }
+  }
   async function load(){
     const {data:conv,error:ce}=await db.from("chat_conversations").select("id,status").eq("id",conversation.id).maybeSingle();if(ce)throw ce;if(!conv)throw new Error("Conversation not found.");
     conversation=conv;
     const {data:rows,error}=await db.from("chat_messages").select("id,sender_id,body,created_at").eq("conversation_id",conversation.id).order("created_at",{ascending:true});if(error)throw error;
+    const signature=(rows||[]).map(m=>m.id).join("|");
+    lastMessageSignature=signature;
     box.replaceChildren();
-    for(const m of rows||[]){const bubble=document.createElement("div");bubble.style.cssText="max-width:85%;align-self:"+(m.sender_id=== (await db.auth.getUser()).data.user.id?"flex-end":"flex-start")+";padding:10px 12px;border-radius:13px;background:#302333;white-space:pre-wrap;overflow-wrap:anywhere";bubble.textContent=m.body;box.append(bubble)}
+    for(const m of rows||[]){
+      const isOwn=m.sender_id===chatUserId;
+      const wrap=document.createElement("div");wrap.style.cssText="max-width:88%;align-self:"+(isOwn?"flex-end":"flex-start")+";display:flex;flex-direction:column;align-items:"+(isOwn?"flex-end":"flex-start")+";gap:4px";
+      const bubble=document.createElement("div");bubble.style.cssText="padding:10px 12px;border-radius:13px;background:#302333;white-space:pre-wrap;overflow-wrap:anywhere";bubble.textContent=m.body;wrap.append(bubble);
+      if(!isOwn){
+        const toggle=document.createElement("button");toggle.type="button";toggle.hidden=true;toggle.style.cssText="font-size:11px;padding:3px 7px;border:0;background:transparent;color:#f28fbd;cursor:pointer";
+        wrap.append(toggle);translateBubble(m.id,m.body,bubble,toggle);
+      }
+      box.append(wrap);
+    }
     if(conv.status==="pending"&&(rows||[]).length){state.textContent="Message request sent. Waiting for her to accept.";form.hidden=true}
     else if(conv.status==="pending"){state.textContent="Send one message request. You can send only one message until she accepts.";form.hidden=false;input.placeholder="Your first message…"}
     else if(conv.status==="accepted"){state.textContent="Request accepted. You can now chat.";form.hidden=false;input.placeholder="Write a message…"}
@@ -1354,6 +1392,23 @@ function openGirlChatPopup(db, conversation, creatorId, profileName) {
   }
   form.onsubmit=async e=>{e.preventDefault();const body=input.value.trim();if(!body)return;send.disabled=true;try{const {data:auth}=await db.auth.getUser();const {error}=await db.from("chat_messages").insert({conversation_id:conversation.id,sender_id:auth.user.id,body});if(error)throw error;input.value="";await load()}catch(err){state.textContent=err.message||"Could not send message."}finally{send.disabled=false}};
   load().catch(err=>{state.textContent=err.message||"Could not load messages."});
+  chatChannel=db.channel("profile-popup-chat-"+conversation.id).on("postgres_changes",{event:"INSERT",schema:"public",table:"chat_messages",filter:"conversation_id=eq."+conversation.id},payload=>{
+    if(payload.new?.conversation_id===conversation.id)load().catch(err=>console.warn("Popup chat refresh failed:",err));
+  }).subscribe();
+  chatPoll=window.setInterval(async()=>{
+    if(!document.body.contains(overlay))return;
+    try{
+      const {data:latest,error}=await db.from("chat_messages").select("id").eq("conversation_id",conversation.id).order("created_at",{ascending:true});
+      if(error)throw error;
+      const signature=(latest||[]).map(m=>m.id).join("|");
+      if(signature!==lastMessageSignature)await load();
+    }catch(error){console.warn("Popup chat sync failed:",error?.message||error)}
+  },1800);
+  const cleanupChat=()=>{if(chatPoll)clearInterval(chatPoll);if(chatChannel)db.removeChannel(chatChannel)};
+  overlay.addEventListener("remove",cleanupChat);
+  const originalClose=close;
+  overlay.querySelector("#girlChatClose").onclick=()=>{cleanupChat();originalClose()};
+  overlay.addEventListener("click",e=>{if(e.target===overlay){cleanupChat();originalClose()}});
 }
 
 async function openGirlProfile(p) {
