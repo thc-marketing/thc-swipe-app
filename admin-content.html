@@ -19,7 +19,7 @@ button{border:1px solid #ffffff25;border-radius:11px;padding:10px 14px;backgroun
 button:hover{border-color:#f24d9880}button:active{transform:scale(.98)}button:disabled{opacity:.55;cursor:wait}
 .primary{background:linear-gradient(110deg,#f66bab,#e83f8d);color:#190d16;border:0}.danger{border-color:#8f3a55;color:var(--danger);background:#2a1520}
 .status{white-space:pre-wrap;margin:18px 0;padding:11px 14px;border:1px solid #ffffff16;border-radius:11px;background:#17121b;color:#f6c6dd;font-size:13px}
-.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:20px 0}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:20px 0}
 .stat{padding:14px 16px;border:1px solid #ffffff18;border-radius:14px;background:linear-gradient(145deg,#211925,#151119)}
 .stat strong{display:block;font-size:25px;line-height:1.2;letter-spacing:-.04em}.stat span{display:block;color:var(--muted);font-size:12px;margin-top:4px}
 .tabs{display:flex;gap:7px;flex-wrap:wrap;margin:22px 0 14px;padding:7px;background:#100d14;border:1px solid #ffffff18;border-radius:14px;position:sticky;top:8px;z-index:5;backdrop-filter:blur(12px)}
@@ -49,12 +49,11 @@ button:hover{border-color:#f24d9880}button:active{transform:scale(.98)}button:di
 @media(max-width:520px){.wrap{width:min(100% - 22px,1120px);margin-top:16px}.item{flex-wrap:wrap}.item .actions{width:100%}.item .actions button{flex:1}.postmedia{width:100%;max-width:100%;max-height:280px}.bubble{max-width:96%}.tabs{top:4px}.tabs button{min-width:calc(33.333% - 8px);padding:10px 8px;font-size:13px}.panel-card{padding:15px}.stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style></head><body><main class="wrap">
 <div class="topline"><a class="brand" href="./admin.html">← THC ADMIN DASHBOARD</a><div class="top-actions"><button id="refreshData" type="button">↻ Refresh data</button></div></div><h1>Creator Management</h1><p class="intro">Manage creator profiles, review published content, and moderate private conversations from one organized workspace.</p>
-<div class="stats"><div class="stat"><strong id="creatorCount">—</strong><span>Creator profiles</span></div><div class="stat"><strong id="postCount">—</strong><span>Creator posts</span></div><div class="stat"><strong id="chatCount">—</strong><span>Conversations</span></div></div>
+<div class="stats"><div class="stat"><strong id="postCount">—</strong><span>Creator posts</span></div><div class="stat"><strong id="chatCount">—</strong><span>Conversations</span></div></div>
 <div id="status" class="status">Checking administrator access…</div>
 <section id="app" class="hidden">
-<nav class="tabs"><button class="active" data-tab="creators">Creator Profiles</button><button data-tab="posts">All Posts</button><button data-tab="chats">Creator Chats</button></nav>
-<section id="creators" class="panel active panel-card"><div class="panel-head"><div><h2>Creator Profiles</h2><p>Find a creator, review their account details, or jump to their posts.</p></div><span class="count" id="creatorResultCount">0 creators</span></div><input id="creatorSearch" class="search" placeholder="Search by creator name or username"><div id="creatorList"></div></section>
-<section id="posts" class="panel panel-card"><div class="panel-head"><div><h2>All Creator Posts</h2><p>Search creator posts and remove content that should no longer appear.</p></div><span class="count" id="postResultCount">0 posts</span></div><input id="postSearch" class="search" placeholder="Search by caption or creator name"><div id="postList"></div></section>
+<nav class="tabs"><button class="active" data-tab="posts">All Creator Posts</button><button data-tab="chats">Creator Chats</button></nav>
+<section id="posts" class="panel active panel-card"><div class="panel-head"><div><h2>All Creator Posts</h2><p>Search creator posts and remove content that should no longer appear.</p></div><span class="count" id="postResultCount">0 posts</span></div><input id="postSearch" class="search" placeholder="Search by caption or creator name"><div id="postList"></div></section>
 <section id="chats" class="panel panel-card"><div class="panel-head"><div><h2>Private Conversations</h2><p>Open a conversation to review messages. Individual messages can be deleted.</p></div><span class="count" id="chatResultCount">0 chats</span></div><div class="chat-layout"><div id="chatThreads" class="thread-list"></div><div id="chatView" class="chat-detail"><div class="empty">Select a conversation to view its messages.</div></div></div></section>
 </section></main>
 <script>
@@ -65,7 +64,7 @@ const status=(s)=>$('status').textContent=s;
 const esc=(v)=>String(v??'');
 const signedMediaUrl=async(path)=>{if(!path)return null;if(path.startsWith('http://')||path.startsWith('https://'))return path;const {data,error}=await db.storage.from('creator-media').createSignedUrl(path,3600);if(error)throw error;return data?.signedUrl||null};
 const initials=(name)=>String(name||'?').trim().split(' ').filter(Boolean).slice(0,2).map(x=>x[0]||'').join('').toUpperCase()||'?';
-const nameOf=(id)=>{const p=profiles.find(x=>x.user_id===id);return p?.display_name||p?.creator_username||('User '+String(id||'').slice(0,8))};
+const nameOf=(id)=>{const key=String(id||'').toLowerCase();const p=profiles.find(x=>String(x.user_id||'').toLowerCase()===key);return p?.display_name||p?.creator_username||(key?'User '+key.slice(0,8):'Unknown user')};
 const el=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n};
 function actions(parent,label,fn,cls=''){const b=el('button',cls,label);b.type='button';b.onclick=fn;parent.append(b);return b}
 try{
@@ -74,12 +73,12 @@ try{
  const {data:admin,error:ae}=await db.from('creator_admins').select('user_id').eq('user_id',session.user.id).maybeSingle();if(ae)throw ae;
  if(!admin){status('Access denied. This account is not an authorized THC admin.');return}
  $('app').classList.remove('hidden');status('Loading creator management data…');
- await Promise.all([loadProfiles(),loadPosts(),loadConversations()]);
+ await loadProfiles();await Promise.all([loadPosts(),loadConversations()]);
  status('Admin access verified. Data is up to date.');
 }catch(e){status('Could not load admin tools: '+(e.message||e))}
 async function loadProfiles(){
  const {data,error}=await db.from('creator_profiles').select('user_id,display_name,creator_username,bio,avatar_url,is_creator,is_approved,created_at').order('created_at',{ascending:false});
- if(error)throw error;profiles=data||[];$('creatorCount').textContent=profiles.filter(p=>p.is_creator===true).length;renderProfiles();
+ if(error)throw error;profiles=data||[];
 }
 async function loadPosts(){
  const {data,error}=await db.from('creator_posts').select('id,creator_id,caption,media_url,preview_media_url,media_type,status,is_paid,price_yen,published_at,created_at').order('created_at',{ascending:false}).limit(300);
@@ -88,12 +87,6 @@ async function loadPosts(){
 async function loadConversations(){
  const {data,error}=await db.from('chat_conversations').select('id,customer_id,creator_id,status,created_at,updated_at').order('updated_at',{ascending:false}).limit(200);
  if(error)throw error;conversations=data||[];$('chatCount').textContent=conversations.length;renderConversations();
-}
-function renderProfiles(){
- const q=$('creatorSearch').value.toLowerCase(),root=$('creatorList');root.replaceChildren();
- const rows=profiles.filter(p=>p.is_creator===true&&(p.display_name+' '+p.creator_username).toLowerCase().includes(q));
- $('creatorResultCount').textContent=rows.length+' creators';if(!rows.length){root.append(el('div','empty','No creator profiles match your search.'));return}
- rows.forEach(p=>{const row=el('div','item'),img=p.avatar_url?el('img','avatar'):el('div','avatar-fallback',initials(p.display_name||p.creator_username));if(p.avatar_url){img.src=p.avatar_url;img.alt='';img.onerror=()=>{img.replaceWith(el('div','avatar-fallback',initials(p.display_name||p.creator_username)))}}const body=el('div','grow');body.append(el('strong','',p.display_name||p.creator_username||'Unnamed creator'),el('div','meta','@'+(p.creator_username||'—')+' · '+(p.is_approved?'Approved':'Not approved')),el('p','muted detail',p.bio||'No bio added'));const act=el('div','actions');actions(act,'View profile details',()=>{const d=el('div','card');d.append(el('h3','',p.display_name||p.creator_username||'Creator'),el('p','detail', 'Username: '+(p.creator_username||'—')+'\nUser ID: '+p.user_id+'\nApproval: '+(p.is_approved?'Approved':'Not approved')+'\nBio: '+(p.bio||'—')));if(p.avatar_url){const im=el('img','avatar');im.style.width='110px';im.style.height='110px';im.src=p.avatar_url;d.prepend(im)}const close=el('button','','Close');close.onclick=()=>d.remove();d.append(close);body.append(d)},'');actions(act,'View posts',()=>{$('postSearch').value=p.display_name||p.creator_username||'';switchTab('posts');renderPosts()});body.append(act);row.append(img,body);root.append(row)});
 }
 async function renderPosts(){
  const q=$('postSearch').value.toLowerCase(),root=$('postList');root.replaceChildren();
@@ -116,7 +109,7 @@ async function openChat(c){
 }
 function switchTab(tab){document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id===tab))}
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
-$('creatorSearch').oninput=renderProfiles;$('postSearch').oninput=renderPosts;
-$('refreshData').onclick=async()=>{const b=$('refreshData');b.disabled=true;b.textContent='Refreshing…';status('Refreshing creator management data…');try{await Promise.all([loadProfiles(),loadPosts(),loadConversations()]);status('Data refreshed successfully.')}catch(e){status('Refresh failed: '+(e.message||e))}finally{b.disabled=false;b.textContent='↻ Refresh data'}};
+$('postSearch').oninput=renderPosts;
+$('refreshData').onclick=async()=>{const b=$('refreshData');b.disabled=true;b.textContent='Refreshing…';status('Refreshing creator management data…');try{await loadProfiles();await Promise.all([loadPosts(),loadConversations()]);status('Data refreshed successfully.')}catch(e){status('Refresh failed: '+(e.message||e))}finally{b.disabled=false;b.textContent='↻ Refresh data'}};
 })();
 </script><script src="./media-protection.js?v=2" defer></script></body></html>
