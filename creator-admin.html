@@ -28,9 +28,13 @@ button:active{transform:scale(.98)}
 
 
 .dashboard-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:26px 0 18px}.dashboard-head h1{margin:0 0 5px;font-size:clamp(27px,5vw,38px)}.eyebrow{font-size:11px;letter-spacing:.16em;font-weight:800;color:var(--pink);text-transform:uppercase}.nav{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 8px;padding:7px;background:#100d14;border:1px solid #ffffff16;border-radius:14px}.nav button{flex:1;min-width:140px;padding:12px 14px;background:transparent;border:1px solid transparent;color:var(--muted)}.nav button.active{background:linear-gradient(110deg,#f66bab,#e83f8d)!important;color:#190d16!important}.nav .nav-link{display:flex;align-items:center;justify-content:center;flex:1;min-width:140px;padding:12px 14px;border:1px solid #ffffff25;border-radius:11px;background:linear-gradient(145deg,#211925,#151119);color:#fff8fc;text-decoration:none;font-weight:750}.nav .nav-link:hover{border-color:#f24d9880}.panel-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:20px 0 12px}.panel-heading h2{margin:0}.toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.creator-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;margin:9px 0;border:1px solid #ffffff16;border-radius:13px;background:#100d14}.creator-row .muted{margin:4px 0 0}.section-note{margin:5px 0 16px}.pill-status{display:inline-flex;align-items:center;border:1px solid #ffffff20;border-radius:99px;padding:5px 10px;font-size:11px;color:var(--muted)}.panel{min-height:140px}@media(max-width:520px){.creator-row{align-items:flex-start;flex-direction:column}.creator-row button{width:100%}.nav button{min-width:calc(50% - 8px)}}
+
+/* Platform overview cards */
+.overview{margin:20px 0 22px}.overview-title{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}.overview-title h2{margin:0;font-size:20px}.overview-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.overview-metric{min-width:0;padding:15px;border:1px solid #ffffff1c;border-radius:15px;background:linear-gradient(145deg,#211925,#151119)}.overview-metric .metric-label{font-size:12px;color:var(--muted);margin-bottom:9px}.overview-metric .metric-value{font-size:clamp(22px,3vw,30px);font-weight:850;letter-spacing:-.04em;color:#fff8fc;overflow-wrap:anywhere}.overview-metric .metric-note{font-size:11px;color:var(--muted);line-height:1.45;margin-top:7px}.overview-status{font-size:11px;color:var(--muted)}
+@media(max-width:640px){.overview-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.overview-metric{padding:13px}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<style>body.admin-auth-checking #adminNav,body.admin-auth-checking #pendingPanel,body.admin-auth-checking #publishedSection,body.admin-auth-checking #creatorAccountsSection,body.admin-auth-checking #storyReviewSection,body.admin-auth-checking #livestreamApprovalSection,body.admin-auth-checking #scheduleSyncSection,body.admin-auth-checking #officialAnnouncementsSection,body.admin-auth-checking #refresh,body.admin-auth-checking #logout{display:none!important}</style>
+<style>body.admin-auth-checking #platformOverview,body.admin-auth-checking #adminNav,body.admin-auth-checking #pendingPanel,body.admin-auth-checking #publishedSection,body.admin-auth-checking #creatorAccountsSection,body.admin-auth-checking #storyReviewSection,body.admin-auth-checking #livestreamApprovalSection,body.admin-auth-checking #scheduleSyncSection,body.admin-auth-checking #officialAnnouncementsSection,body.admin-auth-checking #refresh,body.admin-auth-checking #logout{display:none!important}</style>
 <link rel="stylesheet" href="./mobile.css?v=1">
 </head>
 <body class="admin-auth-checking"><main class="wrap">
@@ -41,6 +45,15 @@ button:active{transform:scale(.98)}
 <form id="loginForm"><label>Email</label><input id="email" class="field" type="email" autocomplete="username" required><label>Password</label><input id="password" class="field" type="password" autocomplete="current-password" required><button class="primary" type="submit">Sign in</button></form>
 </section>
 <div class="status" id="status">Sign in with the Supabase Auth account granted administrator access.</div>
+<section id="platformOverview" class="overview hidden" aria-label="THC Creator Platform overview">
+ <div class="overview-title"><div><div class="eyebrow">THC Creator Platform</div><h2>Overview</h2><p class="muted" style="margin:5px 0 0">Business performance at a glance.</p></div><span id="overviewUpdated" class="overview-status">Waiting for data…</span></div>
+ <div class="overview-grid">
+  <article class="overview-metric"><div class="metric-label">Monthly Revenue</div><div class="metric-value" id="metricRevenue">—</div><div class="metric-note">Completed PPV sales this month. Membership charges are not included yet.</div></article>
+  <article class="overview-metric"><div class="metric-label">Active Members</div><div class="metric-value" id="metricMembers">—</div><div class="metric-note">Memberships currently active and not expired.</div></article>
+  <article class="overview-metric"><div class="metric-label">PPV Purchases</div><div class="metric-value" id="metricPurchases">—</div><div class="metric-note">Completed paid-content purchases this month.</div></article>
+  <article class="overview-metric"><div class="metric-label">Creator Earnings</div><div class="metric-value" id="metricEarnings">—</div><div class="metric-note">Total recorded pending, available, and paid creator earnings.</div></article>
+ </div>
+</section>
 <nav id="adminNav" class="nav hidden" aria-label="Admin sections">
 <button type="button" class="active" data-panel="pendingPanel">Pending Review</button>
 <button type="button" data-panel="officialAnnouncementsSection">Official THC</button>
@@ -94,6 +107,34 @@ button:active{transform:scale(.98)}
  const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
  const $=id=>document.getElementById(id);
  const say=s=>$('status').textContent=s;
+ async function loadPlatformOverview(){
+  const updated=$('overviewUpdated');
+  updated.textContent='Updating…';
+  const monthStart=new Date();monthStart.setDate(1);monthStart.setHours(0,0,0,0);
+  const monthIso=monthStart.toISOString();
+  const nowIso=new Date().toISOString();
+  try{
+   const [membersResult,purchasesResult,earningsResult]=await Promise.all([
+    db.from('client_memberships').select('id',{count:'exact',head:true}).eq('status','active').gt('current_period_end',nowIso),
+    db.from('creator_purchase_intents').select('price_yen').eq('status','completed').gte('created_at',monthIso),
+    db.from('creator_earnings').select('pending_yen,available_yen,paid_yen')
+   ]);
+   if(membersResult.error)throw new Error('Active members: '+membersResult.error.message);
+   if(purchasesResult.error)throw new Error('PPV purchases: '+purchasesResult.error.message);
+   if(earningsResult.error)throw new Error('Creator earnings: '+earningsResult.error.message);
+   const purchases=purchasesResult.data||[];
+   const revenue=purchases.reduce((sum,row)=>sum+Number(row.price_yen||0),0);
+   const earnings=(earningsResult.data||[]).reduce((sum,row)=>sum+Number(row.pending_yen||0)+Number(row.available_yen||0)+Number(row.paid_yen||0),0);
+   $('metricRevenue').textContent='¥'+revenue.toLocaleString('ja-JP');
+   $('metricMembers').textContent=Number(membersResult.count||0).toLocaleString('en-US');
+   $('metricPurchases').textContent=purchases.length.toLocaleString('en-US');
+   $('metricEarnings').textContent='¥'+earnings.toLocaleString('ja-JP');
+   updated.textContent='Updated '+new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+  }catch(error){
+   ['metricRevenue','metricMembers','metricPurchases','metricEarnings'].forEach(id=>$(id).textContent='—');
+   updated.textContent='Could not load: '+(error.message||String(error));
+  }
+ }
  function getYoutubeId(value){
   try{
    const u=new URL(value),host0=u.hostname.toLowerCase(),host=host0.startsWith('www.')?host0.slice(4):host0;
@@ -316,7 +357,7 @@ button:active{transform:scale(.98)}
   adminReady=false;
   document.body.classList.add('admin-auth-checking');
   $('loginCard').classList.remove('hidden');
-  ['adminNav','pendingPanel','publishedSection','creatorAccountsSection','storyReviewSection','livestreamApprovalSection','scheduleSyncSection','officialAnnouncementsSection'].forEach(id=>$(id)?.classList.add('hidden'));
+  ['platformOverview','adminNav','pendingPanel','publishedSection','creatorAccountsSection','storyReviewSection','livestreamApprovalSection','scheduleSyncSection','officialAnnouncementsSection'].forEach(id=>$(id)?.classList.add('hidden'));
   $('refresh').classList.add('hidden');$('logout').classList.add('hidden');
   ['queue','publishedQueue','officialAnnouncementList'].forEach(id=>$(id)?.replaceChildren());
   if(message)say(message);
@@ -335,11 +376,11 @@ button:active{transform:scale(.98)}
    }
    adminReady=true;
    document.body.classList.remove('admin-auth-checking');
-   $('loginCard').classList.add('hidden');$('adminNav').classList.remove('hidden');
+   $('loginCard').classList.add('hidden');$('platformOverview').classList.remove('hidden');$('adminNav').classList.remove('hidden');
    $('refresh').classList.remove('hidden');$('logout').classList.remove('hidden');
    $('publishedSection').classList.remove('hidden');$('creatorAccountsSection').classList.remove('hidden');
    $('pendingPanel').classList.remove('hidden');const requestedPanel=new URLSearchParams(window.location.search).get('panel');const allowedPanels=['pendingPanel','officialAnnouncementsSection','publishedSection','storyReviewSection','livestreamApprovalSection','creatorAccountsSection','scheduleSyncSection'];setAdminPanel(allowedPanels.includes(requestedPanel)?requestedPanel:'pendingPanel');
-   await loadQueue();await loadPublished();await loadStoryQueue();await loadLivestreamApprovalQueue();await loadCreatorAccounts();await loadOfficialAnnouncementAdmin();
+   await loadPlatformOverview();await loadQueue();await loadPublished();await loadStoryQueue();await loadLivestreamApprovalQueue();await loadCreatorAccounts();await loadOfficialAnnouncementAdmin();
   }catch(err){showAdminLogin('Administrator verification failed: '+(err?.message||String(err)))}
   finally{adminBusy=false}
  }
