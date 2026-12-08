@@ -82,7 +82,7 @@ async function loadProfiles(){
  if(error)throw error;profiles=data||[];$('creatorCount').textContent=profiles.filter(p=>p.is_creator===true).length;renderProfiles();
 }
 async function loadPosts(){
- const {data,error}=await db.from('creator_posts').select('id,creator_id,caption,media_url,media_type,status,is_paid,price_yen,published_at,created_at').order('created_at',{ascending:false}).limit(300);
+ const {data,error}=await db.from('creator_posts').select('id,creator_id,caption,media_url,preview_media_url,media_type,status,is_paid,price_yen,published_at,created_at').order('created_at',{ascending:false}).limit(300);
  if(error)throw error;posts=data||[];$('postCount').textContent=posts.length;renderPosts();
 }
 async function loadConversations(){
@@ -99,7 +99,7 @@ async function renderPosts(){
  const q=$('postSearch').value.toLowerCase(),root=$('postList');root.replaceChildren();
  const rows=posts.filter(p=>(esc(p.caption)+' '+nameOf(p.creator_id)).toLowerCase().includes(q));
  $('postResultCount').textContent=rows.length+' posts';if(!rows.length){root.append(el('div','empty','No posts match your search.'));return}
- rows.forEach(p=>{const row=el('div','item');if(p.media_url){const media=p.media_type==='video'?el('video','postmedia'):el('img','postmedia');if(media.tagName==='VIDEO'){media.controls=true;media.preload='metadata';media.playsInline=true}else{media.alt='Post media';media.loading='lazy'}media.dataset.storagePath=p.media_url;media.onerror=()=>{media.replaceWith(el('div','empty','Media could not be loaded.'))};row.append(media);signedMediaUrl(p.media_url).then(url=>{if(url&&media.isConnected)media.src=url}).catch(err=>{if(media.isConnected)media.replaceWith(el('div','empty','Media unavailable: '+(err.message||'Storage access failed')))});}
+ rows.forEach(p=>{const row=el('div','item');if(p.media_url){const media=p.media_type==='video'?el('video','postmedia'):el('img','postmedia');if(media.tagName==='VIDEO'){media.controls=true;media.preload='metadata';media.playsInline=true}else{media.alt='Post media';media.loading='lazy'}media.dataset.storagePath=p.media_url;if(media.tagName==='VIDEO'&&p.preview_media_url){signedMediaUrl(p.preview_media_url).then(url=>{if(url&&media.isConnected)media.poster=url}).catch(()=>{})}media.onerror=()=>{media.replaceWith(el('div','empty','Media could not be loaded.'))};row.append(media);signedMediaUrl(p.media_url).then(url=>{if(url&&media.isConnected)media.src=url}).catch(err=>{if(media.isConnected)media.replaceWith(el('div','empty','Media unavailable: '+(err.message||'Storage access failed')))});}
  const body=el('div','grow');body.append(el('strong','',nameOf(p.creator_id)),el('p','detail',p.caption||'(No caption)'),el('div','meta',(p.status||'')+' · '+(p.is_paid?'Paid ¥'+(p.price_yen||0):'Free')+' · '+new Date(p.created_at).toLocaleString()));const act=el('div','actions');actions(act,'Delete post',async()=>{if(!confirm('Permanently delete this post? This removes the post record from the feed.'))return;const {error}=await db.from('creator_posts').delete().eq('id',p.id);if(error){status('Could not delete post: '+error.message);return}posts=posts.filter(x=>x.id!==p.id);renderPosts();status('Post deleted.')},'danger');body.append(act);row.append(body);root.append(row)});
 }
 function renderConversations(){
