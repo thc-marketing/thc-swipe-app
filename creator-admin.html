@@ -115,7 +115,7 @@ button:active{transform:scale(.98)}
   const nowIso=new Date().toISOString();
   try{
    const [membersResult,purchasesResult,earningsResult]=await Promise.all([
-    db.from('client_memberships').select('id',{count:'exact',head:true}).eq('status','active').gt('current_period_end',nowIso),
+    db.from('client_memberships').select('id',{count:'exact',head:true}).eq('status','active').or('current_period_end.is.null,current_period_end.gt.'+nowIso),
     db.from('creator_purchase_intents').select('price_yen').eq('status','completed').gte('created_at',monthIso),
     db.from('creator_earnings').select('pending_yen,available_yen,paid_yen')
    ]);
