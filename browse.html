@@ -1202,6 +1202,7 @@ async function loadGirlCreatorPosts(p) {
       .from("creator_stories")
       .select("id,caption,media_path,media_type,created_at,expires_at")
       .eq("creator_id", companion.creator_user_id)
+      .eq("status", "approved")
       .gt("expires_at", new Date().toISOString())
       .order("created_at", { ascending: true });
     if (storiesError) throw storiesError;
