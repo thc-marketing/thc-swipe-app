@@ -42,7 +42,7 @@ button:hover{border-color:#f24d9880}button:active{transform:scale(.98)}button:di
 .chat-layout{display:grid;grid-template-columns:minmax(220px,.8fr) minmax(0,1.5fr);gap:14px;margin-top:14px}
 .thread-list{border:1px solid #ffffff14;border-radius:13px;padding:6px;max-height:60vh;overflow:auto}
 .thread-list .item{padding:12px 8px}.thread-list .item:first-child{border-top:0}
-.chat-detail{min-width:0}.chat-detail-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.chat-detail{min-width:0}.chat-detail-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;flex-wrap:wrap}.chat-head-actions{display:flex;gap:8px;flex-wrap:wrap}
 .hidden{display:none!important}.empty{padding:28px 16px;text-align:center;color:var(--muted);border:1px dashed #ffffff22;border-radius:13px;margin-top:12px}
 .detail{white-space:pre-wrap;overflow-wrap:anywhere}
 @media(max-width:700px){.stats{gap:8px}.stat{padding:12px}.stat strong{font-size:21px}.chat-layout{grid-template-columns:1fr}.thread-list{max-height:260px}.chatbox{max-height:48vh}}
@@ -97,7 +97,20 @@ async function renderPosts(){
 }
 function renderConversations(){
  const root=$('chatThreads');root.replaceChildren();$('chatResultCount').textContent=conversations.length+' chats';if(!conversations.length){root.append(el('div','empty','No conversations found.'));return}
- conversations.forEach(c=>{const row=el('div','item'),body=el('div','grow');body.append(el('strong','',nameOf(c.creator_id)+' ↔ '+nameOf(c.customer_id)),el('div','meta',(c.status||'')+' · Updated '+new Date(c.updated_at||c.created_at).toLocaleString()));const act=el('div','actions');actions(act,'Open chat',()=>openChat(c));body.append(act);row.append(body);root.append(row)});
+ conversations.forEach(c=>{const row=el('div','item'),body=el('div','grow');body.append(el('strong','',nameOf(c.creator_id)+' ↔ '+nameOf(c.customer_id)),el('div','meta',(c.status||'')+' · Updated '+new Date(c.updated_at||c.created_at).toLocaleString()));const act=el('div','actions');actions(act,'Open chat',()=>openChat(c));actions(act,'Delete conversation',()=>deleteConversation(c),'danger');body.append(act);row.append(body);root.append(row)});
+}
+async function deleteConversation(c){
+ const label=nameOf(c.creator_id)+' ↔ '+nameOf(c.customer_id);
+ if(!confirm('Permanently delete this entire conversation between '+label+'? All messages in it will also be deleted. This cannot be undone.'))return;
+ try{
+  const {error:messageError}=await db.from('chat_messages').delete().eq('conversation_id',c.id);
+  if(messageError)throw messageError;
+  const {error:conversationError}=await db.from('chat_conversations').delete().eq('id',c.id);
+  if(conversationError)throw conversationError;
+  conversations=conversations.filter(x=>x.id!==c.id);
+  if(activeConversation?.id===c.id){activeConversation=null;$('chatView').replaceChildren(el('div','empty','Select a conversation to view its messages.'))}
+  renderConversations();$('chatCount').textContent=conversations.length;status('Conversation and its messages deleted.');
+ }catch(e){status('Could not delete conversation: '+(e.message||e))}
 }
 async function openChat(c){
  activeConversation=c;$('chatView').replaceChildren();const head=el('div','chat-detail-head');head.append(el('h3','',nameOf(c.creator_id)+' ↔ '+nameOf(c.customer_id)));const close=el('button','','Close chat');close.onclick=()=>{$('chatView').replaceChildren(el('div','empty','Select a conversation to view its messages.'));activeConversation=null};head.append(close);const messages=el('div','chatbox');messages.id='chatMessages';messages.append(el('p','muted','Loading messages…'));$('chatView').append(head,messages);
