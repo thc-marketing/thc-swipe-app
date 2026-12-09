@@ -34,7 +34,7 @@ button:active{transform:scale(.98)}
 @media(max-width:640px){.overview-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.overview-metric{padding:13px}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<style>body.admin-auth-checking #platformOverview,body.admin-auth-checking #adminNav,body.admin-auth-checking #pendingPanel,body.admin-auth-checking #publishedSection,body.admin-auth-checking #creatorAccountsSection,body.admin-auth-checking #storyReviewSection,body.admin-auth-checking #livestreamApprovalSection,body.admin-auth-checking #scheduleSyncSection,body.admin-auth-checking #officialAnnouncementsSection,body.admin-auth-checking #refresh,body.admin-auth-checking #logout{display:none!important}</style>
+<style>body.admin-auth-checking #platformOverview,body.admin-auth-checking #adminNav,body.admin-auth-checking #pendingPanel,body.admin-auth-checking #publishedSection,body.admin-auth-checking #creatorAccountsSection,body.admin-auth-checking #storyReviewSection,body.admin-auth-checking #livestreamApprovalSection,body.admin-auth-checking #officialAnnouncementsSection,body.admin-auth-checking #refresh,body.admin-auth-checking #logout{display:none!important}</style>
 <link rel="stylesheet" href="./mobile.css?v=1">
 </head>
 <body class="admin-auth-checking"><main class="wrap">
@@ -61,7 +61,6 @@ button:active{transform:scale(.98)}
 <button type="button" data-panel="storyReviewSection">Story Approval</button>
 <button type="button" data-panel="livestreamApprovalSection">Livestream Approval</button>
 <button type="button" data-panel="creatorAccountsSection">Creator Accounts</button>
-<button type="button" data-panel="scheduleSyncSection">Schedule Sync</button>
 <button type="button" data-panel="transactionHistorySection">Transaction History</button>
 <a class="nav-link" href="./admin-content.html">Creator Management</a>
 </nav>
@@ -90,11 +89,7 @@ button:active{transform:scale(.98)}
 <button class="primary" type="submit">Publish to main feed</button><div id="officialAnnouncementStatus" class="status"></div>
 </form><div id="officialAnnouncementList"></div>
 </section>
-<section class="panel hidden" id="scheduleSyncSection">
-<div class="panel-heading"><div><h2>Schedule Sync</h2><p class="muted section-note">Import the latest official daily schedule for the Available Today page.</p></div><span class="pill-status">Admin Only</span></div>
-<iframe title="Schedule Sync" src="./schedule-sync.html" style="display:block;width:100%;height:1050px;border:1px solid #ffffff20;border-radius:14px;background:#0d0b10" loading="lazy"></iframe>
-<p class="muted">If the importer asks you to sign in, use the same administrator account as Creator Admin.</p>
-</section>
+
 
 <section class="panel hidden" id="transactionHistorySection">
  <div class="panel-heading"><div><h2>Transaction History</h2><p class="muted section-note">Review recorded PPV purchases, livestream gifts, coin wallet activity and creator payout requests.</p></div><span class="pill-status">Financial Records</span></div>
@@ -219,7 +214,7 @@ button:active{transform:scale(.98)}
  });
 
  function setAdminPanel(id){
-  ['pendingPanel','publishedSection','creatorAccountsSection','storyReviewSection','livestreamApprovalSection','scheduleSyncSection','officialAnnouncementsSection','transactionHistorySection'].forEach(panel=>$(panel).classList.toggle('hidden',panel!==id));
+  ['pendingPanel','publishedSection','creatorAccountsSection','storyReviewSection','livestreamApprovalSection','officialAnnouncementsSection','transactionHistorySection'].forEach(panel=>$(panel).classList.toggle('hidden',panel!==id));
   document.querySelectorAll('#adminNav button').forEach(btn=>btn.classList.toggle('active',btn.dataset.panel===id));
  }
  document.querySelectorAll('#adminNav button').forEach(btn=>btn.addEventListener('click',()=>setAdminPanel(btn.dataset.panel)));
@@ -426,7 +421,7 @@ button:active{transform:scale(.98)}
   adminReady=false;
   document.body.classList.add('admin-auth-checking');
   $('loginCard').classList.remove('hidden');
-  ['platformOverview','adminNav','pendingPanel','publishedSection','creatorAccountsSection','storyReviewSection','livestreamApprovalSection','scheduleSyncSection','officialAnnouncementsSection'].forEach(id=>$(id)?.classList.add('hidden'));
+  ['platformOverview','adminNav','pendingPanel','publishedSection','creatorAccountsSection','storyReviewSection','livestreamApprovalSection','officialAnnouncementsSection'].forEach(id=>$(id)?.classList.add('hidden'));
   $('refresh').classList.add('hidden');$('logout').classList.add('hidden');
   ['queue','publishedQueue','officialAnnouncementList'].forEach(id=>$(id)?.replaceChildren());
   if(message)say(message);
@@ -448,7 +443,7 @@ button:active{transform:scale(.98)}
    $('loginCard').classList.add('hidden');$('platformOverview').classList.remove('hidden');$('adminNav').classList.remove('hidden');
    $('refresh').classList.remove('hidden');$('logout').classList.remove('hidden');
    $('publishedSection').classList.remove('hidden');$('creatorAccountsSection').classList.remove('hidden');
-   $('pendingPanel').classList.remove('hidden');const requestedPanel=new URLSearchParams(window.location.search).get('panel');const allowedPanels=['pendingPanel','officialAnnouncementsSection','publishedSection','storyReviewSection','livestreamApprovalSection','creatorAccountsSection','scheduleSyncSection','transactionHistorySection'];setAdminPanel(allowedPanels.includes(requestedPanel)?requestedPanel:'pendingPanel');
+   $('pendingPanel').classList.remove('hidden');const requestedPanel=new URLSearchParams(window.location.search).get('panel');const allowedPanels=['pendingPanel','officialAnnouncementsSection','publishedSection','storyReviewSection','livestreamApprovalSection','creatorAccountsSection','transactionHistorySection'];setAdminPanel(allowedPanels.includes(requestedPanel)?requestedPanel:'pendingPanel');
    await loadPlatformOverview();await loadTransactionHistory();await loadQueue();await loadPublished();await loadStoryQueue();await loadLivestreamApprovalQueue();await loadCreatorAccounts();await loadOfficialAnnouncementAdmin();
   }catch(err){showAdminLogin('Administrator verification failed: '+(err?.message||String(err)))}
   finally{adminBusy=false}
