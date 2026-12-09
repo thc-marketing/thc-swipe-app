@@ -9,8 +9,8 @@ if(standalone()){document.documentElement.classList.add('thc-standalone');return
 const style=document.createElement('style');
 style.textContent='.thc-install-card{margin:20px auto;padding:16px;border:1px solid #e8c17b55;border-radius:16px;background:#17101c;color:#fff8fc;max-width:420px;text-align:left}.thc-install-card p{font-size:13px;line-height:1.5;margin:8px 0;color:#c6b5c3}.thc-install-card button,.thc-install-dialog button{padding:12px 16px;border:1px solid #e8c17b;border-radius:10px;background:#e8c17b;color:#17101c;font:inherit;font-weight:700;cursor:pointer}.thc-install-dialog{width:min(420px,calc(100% - 32px));box-sizing:border-box;border:1px solid #e8c17b66;border-radius:20px;padding:24px;background:#211925;color:#fff8fc;font:inherit}.thc-install-dialog::backdrop{background:#000b}.thc-install-dialog p{line-height:1.6}.thc-install-dialog button{width:100%;margin-top:12px}';
 document.head.append(style);
-const card=document.createElement('section');card.className='thc-install-card';card.innerHTML='<strong>THC app</strong><p>Install THC on your device for quick access in its own app window.</p><button type="button">Install THC app</button>';
-const dialog=document.createElement('dialog');dialog.className='thc-install-dialog';dialog.innerHTML='<h2>Install THC</h2><p class="thc-install-instructions"></p><form method="dialog"><button>Got it</button></form>';
+const card=document.createElement('section');card.className='thc-install-card';card.innerHTML='<strong>Tokyo Hentai Club app</strong><p>Install Tokyo Hentai Club on your device for quick access in its own app window.</p><button type="button">Install Tokyo Hentai Club app</button>';
+const dialog=document.createElement('dialog');dialog.className='thc-install-dialog';dialog.innerHTML='<h2>Install Tokyo Hentai Club</h2><p class="thc-install-instructions"></p><form method="dialog"><button>Got it</button></form>';
 document.body.append(dialog);
 const host=document.querySelector('.panel')||document.querySelector('main')||document.body;host.append(card);
 card.querySelector('button').addEventListener('click',async()=>{
