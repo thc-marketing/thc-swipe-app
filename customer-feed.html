@@ -126,7 +126,7 @@ window.__thcMembershipGate=(async()=>{
 }
 $('notificationBell').onclick=()=>{$('notificationPanel').hidden=!$('notificationPanel').hidden;if(!$('notificationPanel').hidden)loadNotifications()};
 $('closeNotifications').onclick=()=>{$('notificationPanel').hidden=true};
-$('markAllNotificationsRead').onclick=async()=>{const {error}=await db.from('user_notifications').update({read_at:new Date().toISOString()}).is('read_at',null);if(!error)loadNotifications()};
+$('markAllNotificationsRead').onclick=async()=>{const btn=$('markAllNotificationsRead');btn.disabled=true;const old=btn.textContent;btn.textContent='Saving…';const {data,error}=await db.from('user_notifications').update({read_at:new Date().toISOString()}).is('read_at',null).select('id');btn.disabled=false;btn.textContent=old;if(error){console.error('Mark all client notifications read failed:',error);$('notificationList').prepend(Object.assign(document.createElement('p'),{textContent:'Could not mark notifications as read: '+error.message}));return}const count=(data||[]).length;await loadNotifications();const note=document.createElement('p');note.textContent=count?('Marked '+count+' notification'+(count===1?'':'s')+' as read.'):'There were no unread notifications to mark.';$('notificationList').prepend(note)};
 db.auth.onAuthStateChange(()=>loadNotifications());loadNotifications();
 window.setInterval(()=>{if(!document.hidden)loadNotifications()},45000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadNotifications()});
