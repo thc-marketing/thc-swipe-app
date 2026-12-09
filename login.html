@@ -66,10 +66,19 @@ body{min-height:100vh;padding:34px 24px;background:radial-gradient(ellipse at 18
 @media(prefers-reduced-motion:reduce){.kiss-mark{animation:none;left:calc(50% + 90px);top:calc(50% - 90px)}}
 </style><link rel="stylesheet" href="./mobile.css?v=1">
 <link rel="stylesheet" href="./thc-design-system.css?v=1">
+<style>
+@media(min-width:801px){
+body.thc-auth-page .page{width:min(100%,1080px);grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:32px;align-items:stretch}
+body.thc-auth-page .welcome,body.thc-auth-page .panel{align-self:stretch;min-width:0;margin:0;padding:32px;display:flex;flex-direction:column;justify-content:center}
+body.thc-auth-page .hero-emblem{width:220px;height:220px;margin-bottom:18px}
+body.thc-auth-page .welcome h2{font-size:clamp(40px,4vw,56px)}
+body.thc-auth-page .brand{margin-bottom:24px}
+}
+</style>
 </head>
 <body class="thc-auth-page"><main class="page">
 <div class="brand"><img src="thc-logo.png" alt="THC logo"><span><strong>TOKYO HENTAI CLUB</strong><small>YOUR TOKYO AFTER-DARK CLUB</small></span></div>
-<section class="welcome"><div class="hero-emblem"><span class="logo-circle"></span><span class="kiss-mark" aria-hidden="true">💋</span><img src="thc-logo.png" alt="THC logo"></div><div class="eyebrow">TOKYO HENTAI CLUB · OFFICIAL MEMBER ACCESS</div><h2>Your night.<br><span>Your rules.</span><br>Your fantasy.</h2><p>Meet the girls, explore the latest updates, and make every night in Tokyo your own.</p><div class="welcome-foot">A LITTLE MYSTERY. A LOT OF TOKYO.</div></section><section class="panel"><div class="eyebrow">WELCOME BACK · TOKYO AFTER DARK</div><h1 id="title">Log in.</h1><p class="intro" id="intro">Sign in to catch up with the girls, like and comment on free posts, and manage your purchases.</p>
+<section class="welcome"><div class="hero-emblem"><span class="logo-circle"></span><span class="kiss-mark" aria-hidden="true">💋</span><img src="thc-logo.png" alt="THC logo"></div><div class="eyebrow">TOKYO HENTAI CLUB · OFFICIAL MEMBER ACCESS</div><h2>Your night.<br><span>Your rules.</span><br>Your fantasy.</h2><p>Meet the girls, explore the latest updates, and make every night in Tokyo your own.</p><div class="welcome-foot">A LITTLE MYSTERY. A LOT OF TOKYO.</div></section><section class="panel"><div class="eyebrow">WELCOME BACK · TOKYO AFTER DARK</div><h1 id="title">Log in.</h1><p class="intro" id="intro">Sign in to explore creator updates, connect with your favorites, and enjoy your THC membership.</p>
 <form id="authForm">
 <div id="nameWrap" hidden><label for="name">Display name</label><input id="name" type="text" maxlength="60" autocomplete="nickname" placeholder="Your display name"></div>
 <label for="email">Email address</label><input id="email" type="email" autocomplete="email" required placeholder="you@example.com">
@@ -85,11 +94,11 @@ body{min-height:100vh;padding:34px 24px;background:radial-gradient(ellipse at 18
 const db=window.supabase.createClient("https://dvvyqpdaoprzrarotuin.supabase.co","sb_publishable_Gr1caEBRuLlT-ieg8Ssh1A_DOurj_24");
 const $=id=>document.getElementById(id);let mode="login";
 function say(t,error=false){$("message").textContent=t;$("message").style.color=error?"#ff9eae":"#b8aab7"}
-function setMode(next){mode=next;const signup=mode==="signup";$("title").textContent=signup?"Join the club.":"Log in.";$("intro").textContent=signup?"Create your account to follow creator updates, join the conversation, and manage your purchases.":"Sign in to catch up with the girls, like and comment on free posts, and manage your purchases.";$("nameWrap").hidden=!signup;$("adultWrap").hidden=!signup;$("name").required=signup;$("adult").required=signup;$("password").autocomplete=signup?"new-password":"current-password";$("submit").textContent=signup?"CREATE ACCOUNT":"LOG IN";$("switchText").textContent=signup?"Already have an account?":"New to THC?";$("switch").textContent=signup?"Log in":"Create an account";say("")}
+function setMode(next){mode=next;const signup=mode==="signup";$("title").textContent=signup?"Join the club.":"Log in.";$("intro").textContent=signup?"Create your account to get started with THC membership.":"Sign in to explore creator updates, connect with your favorites, and enjoy your THC membership.";$("nameWrap").hidden=!signup;$("adultWrap").hidden=!signup;$("name").required=signup;$("adult").required=signup;$("password").autocomplete=signup?"new-password":"current-password";$("submit").textContent=signup?"CREATE ACCOUNT":"LOG IN";$("switchText").textContent=signup?"Already have an account?":"New to THC?";$("switch").textContent=signup?"Log in":"Create an account";say("")}
 $("switch").onclick=()=>{location.href="./signup.html"};
 $("authForm").onsubmit=async e=>{e.preventDefault();if(!$("authForm").reportValidity())return;const btn=$("submit");btn.disabled=true;btn.textContent="PLEASE WAIT…";say("");try{const email=$("email").value.trim(),password=$("password").value;let result;if(mode==="signup"){result=await db.auth.signUp({email,password,options:{data:{display_name:$("name").value.trim(),adult_confirmed:true}}})}else{result=await db.auth.signInWithPassword({email,password})}if(result.error)throw result.error;if(mode==="signup"&&!result.data.session){say("Account registration started. Check your email for a confirmation link, then log in.");setMode("login")}else{const {data:verified,error:verifyError}=await db.auth.getUser();if(verifyError||!verified?.user){await db.auth.signOut({scope:"local"});throw verifyError||new Error("Your sign-in could not be verified. Please try again.")}const {data:allowed,error:membershipError}=await db.rpc("has_membership_access");if(membershipError)throw membershipError;if(allowed!==true){location.replace("/preview.html");return}(()=>{const next=new URLSearchParams(location.search).get("next");const safe=next&&next.charAt(0)==="/"&&next.charAt(1)!=="/"?next:"/index.html";location.replace(safe)})()}}catch(err){say(err.message||"Something went wrong. Please try again.",true)}finally{btn.disabled=false;btn.textContent=mode==="signup"?"CREATE ACCOUNT":"LOG IN"}};
 // Keep the login page accessible even when a customer already has a saved session.
-db.auth.getUser().then(({error})=>{if(error)say("Could not verify your saved session: "+error.message,true)});
+// Signed-out visitors are expected here. Authentication errors are handled on form submission.
 })();
 </script><script src="./media-protection.js?v=2" defer></script>
 </body></html>
