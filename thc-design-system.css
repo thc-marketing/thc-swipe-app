@@ -134,3 +134,52 @@ button.primary,.primary,a.primary,.submit{
   .navlink{flex:0 0 auto}
   .card{padding:14px}
 }
+
+
+/* Page-level refinement: client homepage and legacy customer feed */
+body.thc-homepage .home-feed{max-width:1120px!important;padding-top:22px!important}
+body.thc-homepage .site-header{padding:10px 0 18px!important;align-items:center}
+body.thc-homepage .site-header nav{justify-content:flex-end}
+body.thc-homepage .thc-home-hero{
+ position:relative;isolation:isolate;display:flex;align-items:center;justify-content:space-between;gap:28px;
+ min-height:260px;margin:24px 0 20px;padding:clamp(24px,5vw,48px);
+ overflow:hidden;border:1px solid rgba(242,77,152,.27);border-radius:24px;
+ background:linear-gradient(112deg,rgba(42,22,39,.98),rgba(22,17,28,.97) 62%,rgba(46,25,45,.95));
+ box-shadow:0 20px 55px rgba(0,0,0,.28)
+}
+body.thc-homepage .thc-home-copy{position:relative;z-index:2;max-width:650px}
+.thc-home-eyebrow{display:inline-flex;align-items:center;gap:8px;color:#ff9bc9;font-size:10px;font-weight:900;letter-spacing:.2em}
+.thc-home-eyebrow:before{content:"";width:20px;height:1px;background:var(--thc-pink)}
+body.thc-homepage .thc-home-hero h1{margin:15px 0 12px;font-size:clamp(38px,6vw,66px);line-height:.98;letter-spacing:-.065em}
+body.thc-homepage .thc-home-hero h1 span,body.thc-customer-feed .thc-feed-hero h1 span{color:var(--thc-pink-bright)}
+body.thc-homepage .thc-home-hero p{max-width:520px;margin:0;color:#c8b9c6;font-size:14px;line-height:1.75}
+.thc-home-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.thc-home-actions a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:11px 17px;border-radius:11px;text-decoration:none;font-size:12px;font-weight:850}
+.thc-home-primary{background:linear-gradient(110deg,#f66bab,#e83f8d);color:#190d16!important;box-shadow:0 8px 24px rgba(232,63,141,.2)}
+.thc-home-secondary{border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.045);color:#fff4fa!important}
+.thc-home-mark{position:absolute;right:7%;top:50%;transform:translateY(-50%);z-index:1;font-size:clamp(90px,17vw,190px);font-weight:950;letter-spacing:-.1em;color:rgba(255,255,255,.045);pointer-events:none}
+.thc-home-mark span{color:rgba(242,77,152,.18);font-size:.45em;vertical-align:top}
+body.thc-homepage #homepageStories{border:1px solid var(--thc-line)!important;border-radius:18px!important;background:rgba(25,21,29,.84)!important;padding:16px!important}
+body.thc-homepage #feed{max-width:820px;margin:0 auto}
+body.thc-homepage #posts{display:grid;gap:18px}
+body.thc-homepage #posts>.card{padding:clamp(15px,2.5vw,22px)!important;border-radius:20px!important}
+body.thc-homepage #posts .media{border-radius:14px}
+body.thc-customer-feed .wrap{width:min(100% - 32px,980px);padding-top:24px}
+body.thc-customer-feed header{padding-bottom:18px}
+body.thc-customer-feed .thc-feed-hero{margin:24px 0 18px;padding:26px 28px;border:1px solid rgba(242,77,152,.22);border-radius:20px;background:linear-gradient(110deg,#261827,#17121e 70%,#251827)}
+body.thc-customer-feed .thc-feed-hero h1{margin:12px 0 8px;font-size:clamp(34px,5vw,48px)}
+body.thc-customer-feed .thc-feed-hero p{margin:0;color:var(--thc-muted);font-size:14px;line-height:1.65}
+body.thc-customer-feed #feed,body.thc-customer-feed #purchases{max-width:800px;margin:0 auto}
+body.thc-customer-feed #posts{display:grid;gap:18px}
+body.thc-customer-feed #posts>.card{padding:clamp(15px,2.5vw,22px)!important;border-radius:20px!important}
+body.thc-customer-feed .creator-stories-section{margin:0 0 18px;padding:16px;border:1px solid var(--thc-line);border-radius:18px;background:rgba(25,21,29,.84)}
+@media(max-width:700px){
+ body.thc-homepage .home-feed{padding-top:12px!important}
+ body.thc-homepage .thc-home-hero{min-height:0;margin:16px 0;padding:24px 20px;border-radius:19px}
+ body.thc-homepage .thc-home-hero h1{font-size:clamp(38px,10vw,52px)}
+ body.thc-homepage .thc-home-mark{right:3%;top:12%;transform:none;font-size:105px}
+ body.thc-homepage .site-header nav{justify-content:flex-start}
+ body.thc-homepage #feed{width:100%}
+ body.thc-customer-feed .wrap{width:calc(100% - 24px);padding-top:14px}
+ body.thc-customer-feed .thc-feed-hero{margin:16px 0;padding:22px 19px}
+}
