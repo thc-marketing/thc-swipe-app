@@ -87,9 +87,10 @@ window.__thcMembershipGate=(async()=>{
 <link rel="stylesheet" href="./mobile.css?v=1">
 <link rel="stylesheet" href="./thc-design-system.css?v=1">
 </head>
-<body class="auth-checking"><main class="wrap">
+<body class="auth-checking thc-customer-feed"><main class="wrap">
 <header><strong>TOKYO HENTAI CLUB · CUSTOMER</strong><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><a href="messages.html">✉ My Messages</a><button id="notificationBell" type="button">♡ Alerts <span id="unreadCount"></span></button><a href="./">← Home</a></div></header><section id="notificationPanel" class="card" hidden><div style="display:flex;justify-content:space-between"><strong>Notifications</strong><div class="client-notif-actions"><button id="markAllNotificationsRead" type="button">Mark all read</button><button id="closeNotifications" type="button">Close</button></div></div><div id="notificationList" class="muted">Sign in to view notifications.</div></section>
-<h1>Creator Feed</h1><p class="muted">Updates and member posts shared by approved THC creators.</p>
+<section class="thc-feed-hero" aria-labelledby="thcFeedTitle"><span class="thc-home-eyebrow">THC CREATOR PLATFORM</span><h1 id="thcFeedTitle">Creator <span>Feed</span></h1><p>Updates, stories and member posts from approved THC creators.</p></section>
+
 <div class="tabs"><button class="active" data-tab="feed">✦ Feed</button><button data-tab="purchases">Membership</button></div>
 <section id="feed" class="panel active"><section id="creatorStoriesSection" class="creator-stories-section" hidden><div class="creator-stories-heading">Stories <span>Available for 24 hours</span></div><div id="creatorStoryRail" class="creator-story-rail"></div></section><div id="feedStatus" class="status">Connecting to feed…</div><div id="posts"></div><button id="more" style="display:none;width:100%">Load more</button></section>
 <section id="purchases" class="panel"><div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><strong>THC Monthly Membership</strong><button id="refreshPurchases" type="button">Refresh</button></div><p id="purchaseHistoryStatus" class="muted">Membership status will appear here.</p><div id="purchaseHistory"></div></div></section>
