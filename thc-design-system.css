@@ -217,3 +217,59 @@ body.thc-creator-messages #messageBody{min-width:0;flex:1}
  body.thc-creator-messages .layout{display:flex;flex-direction:column}
  body.thc-creator-messages .layout>aside,body.thc-creator-messages .layout>section{width:100%}
 }
+
+
+/* Admin workspace refinement */
+body.thc-admin-dashboard .wrap{width:min(100% - 32px,1180px);padding-top:22px}
+body.thc-admin-dashboard>main>header{padding:12px 0 18px;border-bottom:1px solid var(--thc-line);margin-bottom:20px}
+body.thc-admin-dashboard .dashboard-head{align-items:flex-end;gap:20px;margin:20px 0 24px}
+body.thc-admin-dashboard .dashboard-head h1{font-size:clamp(34px,5vw,48px);letter-spacing:-.055em;margin:8px 0}
+body.thc-admin-dashboard .dashboard-head .eyebrow{color:#ff9bc9;letter-spacing:.16em;font-size:10px;font-weight:900;text-transform:uppercase}
+body.thc-admin-dashboard #loginCard{max-width:520px;margin:28px auto;padding:clamp(20px,4vw,30px);border:1px solid var(--thc-line);border-radius:20px;background:linear-gradient(145deg,#251a29,#17121e)}
+body.thc-admin-dashboard .overview{margin:22px 0;padding:20px;border:1px solid var(--thc-line);border-radius:20px;background:linear-gradient(145deg,rgba(36,25,39,.98),rgba(19,16,23,.98))}
+body.thc-admin-dashboard .overview-title{align-items:center;gap:12px}
+body.thc-admin-dashboard .overview-grid{gap:12px;margin-top:16px}
+body.thc-admin-dashboard .overview-metric{min-width:0;padding:18px;border:1px solid rgba(255,255,255,.08);border-radius:15px;background:rgba(255,255,255,.035)}
+body.thc-admin-dashboard .metric-value{font-size:clamp(24px,3vw,34px);letter-spacing:-.04em}
+body.thc-admin-dashboard #adminNav{position:sticky;top:0;z-index:35;gap:8px;padding:12px 0;background:rgba(13,11,16,.94);backdrop-filter:blur(14px);border-bottom:1px solid var(--thc-line)}
+body.thc-admin-dashboard #adminNav button,body.thc-admin-dashboard #adminNav .nav-link{min-height:40px}
+body.thc-admin-dashboard .panel{margin:18px 0;padding:clamp(16px,2.5vw,24px);border:1px solid var(--thc-line);border-radius:18px;background:rgba(25,21,29,.82)}
+body.thc-admin-dashboard .panel-heading{align-items:center;gap:14px;margin-bottom:18px}
+body.thc-admin-dashboard .panel-heading h2{font-size:21px;letter-spacing:-.025em}
+body.thc-admin-dashboard .section-note{max-width:680px;line-height:1.65}
+body.thc-admin-dashboard .toolbar{gap:9px;flex-wrap:wrap}
+body.thc-admin-dashboard #transactionHistorySection>div[style*="overflow-x:auto"]{border-color:var(--thc-line)!important;border-radius:14px!important}
+body.thc-admin-dashboard #transactionHistorySection th{background:rgba(255,255,255,.045);color:#f7d8e8;font-size:11px;letter-spacing:.04em}
+body.thc-admin-dashboard #transactionHistorySection td,body.thc-admin-dashboard #transactionHistorySection th{border-bottom:1px solid rgba(255,255,255,.07)}
+body.thc-admin-content .wrap{width:min(100% - 32px,1180px);padding-top:22px}
+body.thc-admin-content .topline{position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;background:rgba(13,11,16,.94);backdrop-filter:blur(14px);border-bottom:1px solid var(--thc-line)}
+body.thc-admin-content h1,body.thc-membership-admin h1{margin:24px 0 8px;font-size:clamp(32px,5vw,46px);letter-spacing:-.05em}
+body.thc-admin-content .intro{max-width:760px;color:var(--thc-muted);line-height:1.7}
+body.thc-admin-content .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:20px 0}
+body.thc-admin-content .stat{padding:18px;border:1px solid var(--thc-line);border-radius:16px;background:linear-gradient(145deg,#251a29,#17121e)}
+body.thc-admin-content .stat strong{display:block;font-size:28px;color:#ff9bc9}
+body.thc-admin-content #app>.tabs{position:sticky;top:55px;z-index:25;padding:12px 0;background:rgba(13,11,16,.94);backdrop-filter:blur(14px);border-bottom:1px solid var(--thc-line)}
+body.thc-admin-content .panel-card{margin:16px 0;padding:clamp(16px,2.5vw,24px);border:1px solid var(--thc-line);border-radius:18px;background:rgba(25,21,29,.86)}
+body.thc-admin-content .panel-head{gap:12px;align-items:center;margin-bottom:16px}
+body.thc-admin-content .panel-head h2{font-size:21px}
+body.thc-admin-content .search{width:100%;max-width:480px;margin:0 0 16px}
+body.thc-admin-content .chat-layout{gap:14px}
+body.thc-admin-content .thread-list,body.thc-admin-content .chat-detail{border:1px solid var(--thc-line);border-radius:14px;background:rgba(13,11,16,.5);min-width:0}
+body.thc-membership-admin .wrap{width:min(100% - 32px,980px);padding-top:24px}
+body.thc-membership-admin .wrap>a{display:inline-flex;padding:9px 13px;border:1px solid var(--thc-line);border-radius:10px;text-decoration:none}
+body.thc-membership-admin .card{margin-top:20px;padding:clamp(16px,3vw,24px);border:1px solid var(--thc-line);border-radius:18px;background:linear-gradient(145deg,#251a29,#17121e)}
+body.thc-membership-admin .scroll{overflow-x:auto;border:1px solid var(--thc-line);border-radius:12px}
+body.thc-membership-admin table{min-width:620px;width:100%;border-collapse:collapse}
+body.thc-membership-admin th,body.thc-membership-admin td{padding:12px;border-bottom:1px solid rgba(255,255,255,.07);text-align:left}
+@media(max-width:700px){
+ body.thc-admin-dashboard .wrap,body.thc-admin-content .wrap,body.thc-membership-admin .wrap{width:calc(100% - 24px);padding-top:12px}
+ body.thc-admin-dashboard #adminNav{top:0;overflow-x:auto;flex-wrap:nowrap;white-space:nowrap}
+ body.thc-admin-dashboard .overview{padding:14px}
+ body.thc-admin-dashboard .overview-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ body.thc-admin-dashboard .panel-heading{align-items:flex-start;flex-direction:column}
+ body.thc-admin-content #app>.tabs{top:0}
+ body.thc-admin-content .stats{gap:8px}
+ body.thc-admin-content .stat{padding:14px}
+ body.thc-admin-content .chat-layout{display:flex;flex-direction:column}
+ body.thc-admin-content .thread-list,body.thc-admin-content .chat-detail{width:100%}
+}
