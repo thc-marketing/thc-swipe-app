@@ -1,0 +1,79 @@
+/* THC Creator Platform — shared visual foundation.
+   Loaded after page styles so shared controls stay consistent.
+   Page-specific layouts and feature styling remain in each page. */
+:root{
+  color-scheme:dark;
+  --thc-bg:#0d0b10;
+  --thc-surface:#151119;
+  --thc-panel:#19151d;
+  --thc-panel-raised:#211925;
+  --thc-line:rgba(255,255,255,.12);
+  --thc-line-strong:rgba(255,255,255,.19);
+  --thc-text:#fff8fc;
+  --thc-muted:#b8aab7;
+  --thc-pink:#f24d98;
+  --thc-pink-bright:#ff91c2;
+  --thc-gold:#e8c17b;
+  --thc-danger:#ff8d9f;
+  --thc-success:#72d6a1;
+  --thc-radius-sm:10px;
+  --thc-radius-md:14px;
+  --thc-radius-lg:20px;
+  --thc-shadow:0 12px 34px rgba(0,0,0,.24);
+  --thc-focus:0 0 0 3px rgba(242,77,152,.25);
+}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{
+  color:var(--thc-text);
+  font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  font-synthesis:none;
+  text-rendering:optimizeLegibility;
+  -webkit-font-smoothing:antialiased;
+}
+::selection{background:rgba(242,77,152,.32);color:#fff}
+a{transition:color .16s ease,opacity .16s ease}
+a:hover{color:var(--thc-pink-bright)}
+button,input,select,textarea{font:inherit}
+button{transition:background-color .16s ease,border-color .16s ease,box-shadow .16s ease,transform .16s ease}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[role="button"]:focus-visible{
+  outline:none;box-shadow:var(--thc-focus)!important;
+}
+button:disabled{cursor:not-allowed;opacity:.58}
+input,select,textarea{
+  accent-color:var(--thc-pink);
+}
+input:not([type="checkbox"]):not([type="radio"]),select,textarea{
+  border-radius:var(--thc-radius-sm);
+}
+img,video{border-radius:inherit}
+.panel,.card,.panel-card,.stat,.overview-metric,.metric,.post-card,.creator-card,.side-card{
+  border-color:var(--thc-line);
+}
+.panel,.panel-card,.overview-metric,.stat{
+  box-shadow:0 5px 20px rgba(0,0,0,.12);
+}
+.muted,.hint,.section-note,.metric-note{color:var(--thc-muted)}
+.primary,button.primary,a.primary,.submit{
+  box-shadow:0 5px 16px rgba(242,77,152,.16);
+}
+.primary:hover,button.primary:hover,a.primary:hover,.submit:hover{
+  filter:brightness(1.06);
+  box-shadow:0 8px 22px rgba(242,77,152,.22);
+}
+.navlink,.nav-link,.tabs button,.creator-tabs button{
+  transition:background-color .16s ease,border-color .16s ease,color .16s ease;
+}
+.navlink:focus-visible,.nav-link:focus-visible,.tabs button:focus-visible,.creator-tabs button:focus-visible{
+  outline:none;box-shadow:var(--thc-focus)!important;
+}
+[hidden]{display:none!important}
+@media(min-width:900px){
+  .wrap{scroll-margin-top:24px}
+}
+@media(max-width:700px){
+  button,a.button,[role="button"]{min-height:40px}
+  input:not([type="checkbox"]):not([type="radio"]),select,textarea{font-size:16px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
