@@ -316,3 +316,34 @@ body.thc-preview-page .membership-panel .gate-login a{color:#a62d69;font-weight:
  body.thc-membership-page .wrap,body.thc-preview-page .wrap{width:calc(100% - 24px);padding-top:14px}
  body.thc-preview-page .site-header nav{overflow-x:auto;flex-wrap:nowrap}
 }
+
+
+/* Final cross-page responsive safeguards */
+@media(max-width:700px){
+  html{scroll-padding-top:70px}
+  .wrap{max-width:100%;overflow-wrap:anywhere}
+  .dashboard-head,.panel-heading,.section-heading,.panel-head{align-items:flex-start}
+  .dashboard-head,.section-heading{flex-wrap:wrap}
+  .toolbar{max-width:100%}
+  .toolbar input,.toolbar select{max-width:100%;min-width:0}
+  .nav,.tabs,.creator-tabs{max-width:100%;overflow-x:auto;overscroll-behavior-x:contain}
+  .nav>* ,.tabs>* ,.creator-tabs>*{flex:0 0 auto}
+  .overview-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .overview-metric{min-width:0;overflow-wrap:anywhere}
+  .layout,.chat-layout{min-width:0}
+  .layout>* ,.chat-layout>*{min-width:0;max-width:100%}
+  form{max-width:100%}
+  form input,form select,form textarea{max-width:100%}
+  table{max-width:100%}
+  .scroll,[style*="overflow-x:auto"]{max-width:100%;overscroll-behavior-x:contain}
+  .site-header{gap:10px}
+  .site-header .brand{max-width:100%}
+  .site-header .brand small{font-size:9px}
+}
+@media(max-width:420px){
+  .overview-grid{grid-template-columns:1fr}
+  .thc-home-actions a{flex:1 1 100%}
+  body.thc-admin-content .stats{grid-template-columns:1fr 1fr}
+  body.thc-admin-content .stat strong{font-size:24px}
+  body.thc-auth-page .welcome h2{font-size:34px}
+}
