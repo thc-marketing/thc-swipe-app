@@ -273,3 +273,46 @@ body.thc-membership-admin th,body.thc-membership-admin td{padding:12px;border-bo
  body.thc-admin-content .chat-layout{display:flex;flex-direction:column}
  body.thc-admin-content .thread-list,body.thc-admin-content .chat-detail{width:100%}
 }
+
+
+/* Authentication, membership and preview refinement */
+body.thc-auth-page .page{width:min(100% - 32px,1040px);padding:24px 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,.82fr);align-items:center;gap:clamp(22px,5vw,58px)}
+body.thc-auth-page .brand{grid-column:1/-1;margin-bottom:0}
+body.thc-auth-page .welcome{margin:0;min-width:0;padding:clamp(24px,4vw,42px);border:1px solid rgba(242,77,152,.22);border-radius:22px;background:linear-gradient(145deg,#291827,#17121e 72%,#241725);box-shadow:0 22px 60px rgba(0,0,0,.24)}
+body.thc-auth-page .welcome h2{font-size:clamp(36px,5vw,56px);line-height:1.02;letter-spacing:-.06em}
+body.thc-auth-page .panel{width:100%;margin:0;padding:clamp(22px,3vw,34px);border:1px solid var(--thc-line);border-radius:22px;background:rgba(27,22,31,.96);box-shadow:0 22px 60px rgba(0,0,0,.22)}
+body.thc-auth-page .panel h1{font-size:clamp(30px,4vw,40px);letter-spacing:-.05em}
+body.thc-auth-page #authForm{display:grid;gap:12px}
+body.thc-auth-page #authForm label:not(.check){margin:4px 0 -6px}
+body.thc-auth-page #authForm input:not([type=checkbox]){width:100%;min-height:46px}
+body.thc-auth-page .submit{width:100%;min-height:48px;margin-top:8px;border-radius:12px}
+body.thc-auth-page .switch{text-align:center;margin:18px 0 0}
+body.thc-membership-page .wrap{width:min(100% - 32px,760px);padding:28px 0}
+body.thc-membership-page .brand{margin-bottom:22px}
+body.thc-membership-page .wrap>.card{padding:clamp(22px,5vw,42px);border:1px solid rgba(242,77,152,.2);border-radius:24px;background:linear-gradient(145deg,#2a1c2c,#19151e 68%,#211a27);box-shadow:0 24px 70px rgba(0,0,0,.25)}
+body.thc-membership-page .wrap>.card h1{font-size:clamp(32px,5vw,48px);line-height:1.05;letter-spacing:-.055em}
+body.thc-membership-page .price{margin:22px 0;font-size:clamp(38px,6vw,54px);font-weight:900;letter-spacing:-.05em}
+body.thc-membership-page .features{display:grid;gap:12px;margin:22px 0}
+body.thc-membership-page .features>div{padding:12px 14px;border:1px solid rgba(255,255,255,.07);border-radius:12px;background:rgba(255,255,255,.035)}
+body.thc-membership-page .subscribe-cta{width:100%;min-height:48px;border-radius:12px}
+body.thc-preview-page{background:radial-gradient(ellipse at 50% 0%,#34283a 0%,#19151e 42%,#100e14 100%)}
+body.thc-preview-page .wrap{width:min(100% - 32px,1080px);padding-top:20px}
+body.thc-preview-page .membership-gate{background:rgba(14,11,17,.72);backdrop-filter:blur(9px)}
+body.thc-preview-page .membership-panel{width:min(100% - 28px,460px);padding:clamp(24px,5vw,40px);border:1px solid rgba(242,77,152,.24);border-radius:24px;background:linear-gradient(145deg,#f4edf4,#e8e0eb 72%,#f5eaf1);color:#251a29;box-shadow:0 28px 90px rgba(0,0,0,.4)}
+body.thc-preview-page .membership-kicker{color:#a62d69;font-weight:900;letter-spacing:.2em}
+body.thc-preview-page .membership-panel h1{color:#241725;font-size:clamp(32px,5vw,42px);line-height:1.08;letter-spacing:-.05em}
+body.thc-preview-page .membership-panel .gate-copy,body.thc-preview-page .membership-panel .gate-foot{color:#655568}
+body.thc-preview-page .membership-panel .price{color:#281b2c;font-size:42px;font-weight:900}
+body.thc-preview-page .membership-panel .subscribe{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:12px;background:linear-gradient(110deg,#f66bab,#e83f8d);color:#210f1b;text-decoration:none;font-weight:900}
+body.thc-preview-page .membership-panel .gate-login{color:#5f5063}
+body.thc-preview-page .membership-panel .gate-login a{color:#a62d69;font-weight:800}
+@media(max-width:760px){
+ body.thc-auth-page .page{width:calc(100% - 24px);grid-template-columns:1fr;gap:16px;padding:14px 0 24px}
+ body.thc-auth-page .brand{grid-column:auto}
+ body.thc-auth-page .welcome{padding:22px}
+ body.thc-auth-page .welcome .hero-emblem{transform:scale(.82);transform-origin:left center}
+ body.thc-auth-page .welcome h2{font-size:38px}
+ body.thc-auth-page .panel{padding:22px}
+ body.thc-membership-page .wrap,body.thc-preview-page .wrap{width:calc(100% - 24px);padding-top:14px}
+ body.thc-preview-page .site-header nav{overflow-x:auto;flex-wrap:nowrap}
+}
