@@ -1,7 +1,7 @@
 {
   "id": "/",
-  "name": "THC Membership",
-  "short_name": "THC",
+  "name": "Tokyo Hentai Club",
+  "short_name": "Tokyo Hentai Club",
   "start_url": "/login.html",
   "scope": "/",
   "display": "standalone",
