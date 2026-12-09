@@ -77,3 +77,60 @@ img,video{border-radius:inherit}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+/* Shared component finish */
+.site-header,.dashboard-head,header:has(.brand){
+  gap:14px;
+}
+.site-header{
+  border-bottom-color:var(--thc-line);
+  padding-bottom:18px;
+}
+.brand{letter-spacing:.02em}
+.brand img{filter:drop-shadow(0 5px 14px rgba(242,77,152,.14))}
+.navlink,.nav-link{
+  border:1px solid var(--thc-line-strong);
+  border-radius:999px;
+  background:rgba(255,255,255,.035);
+}
+.navlink:hover,.nav-link:hover{
+  border-color:rgba(242,77,152,.55);
+  background:rgba(242,77,152,.09);
+}
+.navlink.active,.nav-link.active{
+  border-color:rgba(242,77,152,.55);
+  background:rgba(242,77,152,.13);
+  color:var(--thc-pink-bright);
+}
+.card,.panel-card,.overview-metric,.stat,.post-card,.creator-card,.side-card{
+  border-radius:var(--thc-radius-md);
+  background:linear-gradient(145deg,rgba(33,25,37,.96),rgba(21,17,25,.98));
+  box-shadow:var(--thc-shadow);
+}
+.card{padding:clamp(14px,2vw,19px)}
+.field,input:not([type="checkbox"]):not([type="radio"]),select,textarea{
+  border-color:var(--thc-line-strong);
+  background-color:rgba(13,11,16,.72);
+  color:var(--thc-text);
+}
+.field:focus,input:focus,select:focus,textarea:focus{
+  border-color:rgba(242,77,152,.72);
+}
+.tabs button,.creator-tabs button,.nav button{
+  border-radius:var(--thc-radius-sm);
+}
+.tabs button.active,.creator-tabs button.active,.nav button.active{
+  box-shadow:0 5px 18px rgba(242,77,152,.14);
+}
+button.primary,.primary,a.primary,.submit{
+  border-radius:var(--thc-radius-sm);
+}
+.status,.pill-status{
+  border-radius:999px;
+}
+@media(max-width:700px){
+  .site-header{align-items:flex-start}
+  .site-header nav{width:100%;flex-wrap:nowrap;overflow-x:auto;padding-bottom:5px}
+  .navlink{flex:0 0 auto}
+  .card{padding:14px}
+}
