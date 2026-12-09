@@ -215,7 +215,7 @@ async function loadClientNotifications(){
 }
 notifBell?.addEventListener('click',()=>{notifPanel.hidden=!notifPanel.hidden;if(!notifPanel.hidden)loadClientNotifications()});
 $('clientNotifClose')?.addEventListener('click',()=>{notifPanel.hidden=true});
-$('clientNotifMarkAll')?.addEventListener('click',async()=>{const {error}=await db.from('user_notifications').update({read_at:new Date().toISOString()}).is('read_at',null);if(error){console.warn(error);return}loadClientNotifications()});
+$('clientNotifMarkAll')?.addEventListener('click',async()=>{const btn=$('clientNotifMarkAll');btn.disabled=true;const old=btn.textContent;btn.textContent='Saving…';const {data,error}=await db.from('user_notifications').update({read_at:new Date().toISOString()}).is('read_at',null).select('id');btn.disabled=false;btn.textContent=old;if(error){console.error('Mark all client notifications read failed:',error);notifList.textContent='Could not mark notifications as read: '+error.message;return}await loadClientNotifications();const note=document.createElement('small');note.textContent=(data||[]).length?'All notifications marked as read.':'There were no unread notifications to mark.';notifList.prepend(note)});
 loadClientNotifications();
 window.setInterval(()=>{if(!document.hidden)loadClientNotifications()},45000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadClientNotifications()});
