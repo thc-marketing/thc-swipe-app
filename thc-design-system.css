@@ -183,3 +183,37 @@ body.thc-customer-feed .creator-stories-section{margin:0 0 18px;padding:16px;bor
  body.thc-customer-feed .wrap{width:calc(100% - 24px);padding-top:14px}
  body.thc-customer-feed .thc-feed-hero{margin:16px 0;padding:22px 19px}
 }
+
+
+/* Creator Studio page refinement */
+body.thc-creator-hub .wrap{width:min(100% - 32px,1080px);padding-top:22px}
+body.thc-creator-hub header{padding-bottom:17px}
+body.thc-creator-hub .brand img{width:48px;height:48px;object-fit:contain}
+body.thc-creator-hub .creator-tabs{position:sticky;top:0;z-index:30;padding:12px 0;background:rgba(13,11,16,.92);backdrop-filter:blur(14px);border-bottom:1px solid var(--thc-line)}
+body.thc-creator-hub .creator-tabs button,body.thc-creator-hub .creator-tabs a{min-height:42px}
+.thc-creator-welcome{position:relative;display:flex;align-items:center;justify-content:space-between;gap:18px;overflow:hidden;margin:22px 0;padding:24px 28px;border:1px solid rgba(242,77,152,.24);border-radius:20px;background:linear-gradient(110deg,#291827,#17121e 70%,#241725)}
+.thc-creator-welcome h1{margin:10px 0 6px;font-size:clamp(28px,4vw,42px);letter-spacing:-.055em}
+.thc-creator-welcome p{margin:0;color:var(--thc-muted);font-size:13px;line-height:1.6}
+.thc-creator-welcome-mark{font-size:82px;color:rgba(242,77,152,.2);padding:0 18px}
+body.thc-creator-hub .ig-creator-profile{border-radius:20px}
+body.thc-creator-hub .ig-profile-stats{gap:clamp(10px,2vw,24px)}
+body.thc-creator-hub .ig-post-grid{gap:10px}
+body.thc-creator-hub .panel>.card,body.thc-creator-hub .card{border-radius:16px}
+body.thc-creator-live .wrap,body.thc-creator-messages .wrap{width:min(100% - 32px,1080px);padding-top:22px}
+body.thc-creator-live .page-header,body.thc-creator-messages header{padding:12px 0 18px;border-bottom:1px solid var(--thc-line);margin-bottom:20px}
+body.thc-creator-live h1,body.thc-creator-messages h1{font-size:clamp(34px,5vw,48px);margin:20px 0 8px}
+body.thc-creator-live #startCard,body.thc-creator-live #myLiveRequests,body.thc-creator-live #room,body.thc-creator-messages .layout>aside,body.thc-creator-messages .layout>section{border:1px solid var(--thc-line);border-radius:18px;background:linear-gradient(145deg,rgba(33,25,37,.96),rgba(21,17,25,.98));box-shadow:var(--thc-shadow)}
+body.thc-creator-live .prelive-stage,body.thc-creator-live .live-stage{border-radius:16px;overflow:hidden}
+body.thc-creator-messages .layout{gap:16px;align-items:stretch}
+body.thc-creator-messages .layout>aside,body.thc-creator-messages .layout>section{padding:18px;min-width:0}
+body.thc-creator-messages #messages{border:1px solid var(--thc-line);border-radius:14px;background:rgba(13,11,16,.55);padding:12px;min-height:280px}
+body.thc-creator-messages .composer{gap:10px;margin-top:12px}
+body.thc-creator-messages #messageBody{min-width:0;flex:1}
+@media(max-width:700px){
+ body.thc-creator-hub .wrap,body.thc-creator-live .wrap,body.thc-creator-messages .wrap{width:calc(100% - 24px);padding-top:12px}
+ body.thc-creator-hub .creator-tabs{top:0}
+ .thc-creator-welcome{margin:16px 0;padding:20px}
+ .thc-creator-welcome-mark{font-size:54px;padding:0}
+ body.thc-creator-messages .layout{display:flex;flex-direction:column}
+ body.thc-creator-messages .layout>aside,body.thc-creator-messages .layout>section{width:100%}
+}
