@@ -8,5 +8,22 @@ if(!fs.existsSync('android/app/build.gradle')) cap('add','android');
 const target='android/app/src/main/java/com/tokyoafterdark/dev/MainActivity.java';
 if(!fs.existsSync(target)) throw new Error('Expected Android activity not found; check generated project.');
 fs.copyFileSync('native-source/MainActivity.java',target);
+// Apply a consistent native launcher mark and dark launch background.
+const res='android/app/src/main/res';
+const write=(name,content)=>{const dest=path.join(res,name);fs.mkdirSync(path.dirname(dest),{recursive:true});fs.writeFileSync(dest,content);};
+const mark='<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108"><path android:fillColor="#17101C" android:pathData="M0,0H108V108H0Z"/><path android:fillColor="#00000000" android:strokeColor="#E8C17B" android:strokeWidth="2" android:pathData="M54,19 A35,35 0,1 1,54 89 A35,35 0,1 1,54 19"/><path android:fillColor="#FF91C2" android:pathData="M31,36H77V42H57V74H51V42H31Z M35,52H41V74H35Z M67,52H73V74H67Z"/></vector>';
+write('drawable/tad_launcher.xml',mark);
+const manifest='android/app/src/main/AndroidManifest.xml';
+let xml=fs.readFileSync(manifest,'utf8');
+xml=xml.replace(/android:icon="@mipmap\/ic_launcher"/g,'android:icon="@drawable/tad_launcher"').replace(/android:roundIcon="@mipmap\/ic_launcher_round"/g,'android:roundIcon="@drawable/tad_launcher"');
+fs.writeFileSync(manifest,xml);
+write('drawable/splash.xml','<layer-list xmlns:android="http://schemas.android.com/apk/res/android"><item android:drawable="@android:color/black"/><item android:width="108dp" android:height="108dp" android:gravity="center" android:drawable="@drawable/tad_launcher"/></layer-list>');
+const styles=path.join(res,'values/styles.xml');
+let style=fs.readFileSync(styles,'utf8');
+style=style.replace(/(<style name="AppTheme.NoActionBarLaunch"[^>]*>)/,'$1\n        <item name="windowSplashScreenBackground">#17101C</item>\n        <item name="windowSplashScreenAnimatedIcon">@drawable/tad_launcher</item>');
+// Avoid duplicate splash attributes if preparation is repeated.
+style=style.replace(/(<item name="windowSplashScreenBackground">#17101C<\/item>\s*<item name="windowSplashScreenAnimatedIcon">@drawable\/tad_launcher<\/item>\s*)+/g,'$1');
+fs.writeFileSync(styles,style);
+
 cap('sync','android');
 console.log('Native security source applied and Android synchronized.');
