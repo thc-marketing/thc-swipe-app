@@ -30,8 +30,19 @@ public class MainActivity extends BridgeActivity {
     }
 
     @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus) uncoverContent();
+        else coverContent();
+    }
+
+    @Override
     public void onResume() {
         super.onResume();
+        if (hasWindowFocus()) uncoverContent();
+    }
+
+    private void uncoverContent() {
         if (privacyCover != null) {
             if (privacyCover.getParent() instanceof ViewGroup) {
                 ((ViewGroup) privacyCover.getParent()).removeView(privacyCover);
