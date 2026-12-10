@@ -11,7 +11,7 @@ fs.copyFileSync('native-source/MainActivity.java',target);
 // Apply a consistent native launcher mark and dark launch background.
 const res='android/app/src/main/res';
 const write=(name,content)=>{const dest=path.join(res,name);fs.mkdirSync(path.dirname(dest),{recursive:true});fs.writeFileSync(dest,content);};
-const mark='<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108"><path android:fillColor="#17101C" android:pathData="M0,0H108V108H0Z"/><path android:fillColor="#00000000" android:strokeColor="#E8C17B" android:strokeWidth="2" android:pathData="M54,19 A35,35 0,1 1,54 89 A35,35 0,1 1,54 19"/><path android:fillColor="#FF91C2" android:pathData="M31,36H77V42H57V74H51V42H31Z M35,52H41V74H35Z M67,52H73V74H67Z"/></vector>';
+const mark='<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108"><path android:fillColor="#101010" android:pathData="M0,0H108V108H0Z"/><path android:fillColor="#00000000" android:strokeColor="#E8C17B" android:strokeWidth="2" android:pathData="M54,19 A35,35 0,1 1,54 89 A35,35 0,1 1,54 19"/><path android:fillColor="#E8C17B" android:pathData="M33,34H75V46H71L68,39H59V69L65,72V76H43V72L49,69V39H40L37,46H33Z"/></vector>';
 write('drawable/tad_launcher.xml',mark);
 const manifest='android/app/src/main/AndroidManifest.xml';
 let xml=fs.readFileSync(manifest,'utf8');
