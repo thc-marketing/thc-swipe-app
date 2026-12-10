@@ -1,0 +1,12 @@
+{
+  "appId": "com.tokyoafterdark.dev",
+  "appName": "Tokyo After Dark Dev",
+  "webDir": "www",
+  "server": {
+    "url": "https://redesign-professional-ui-thc-swipe-app.thc-girls.workers.dev/login.html",
+    "cleartext": false
+  },
+  "android": {
+    "allowMixedContent": false
+  }
+}
