@@ -10,7 +10,7 @@
 <div id="changeFields" hidden><label for="newPassword">New password</label><input id="newPassword" type="password" minlength="8" autocomplete="new-password"><label for="confirmPassword">Confirm new password</label><input id="confirmPassword" type="password" minlength="8" autocomplete="new-password"></div>
 <button id="submit" type="submit">LOG IN</button></form><div id="message" role="status" aria-live="polite"></div><p><a href="login.html">← Customer login</a></p></main>
 <script>
-(()=>{const db=window.supabase.createClient('https://dvvyqpdaoprzrarotuin.supabase.co','sb_publishable_Gr1caEBRuLlT-ieg8Ssh1A_DOurj_24');const $=id=>document.getElementById(id);let changing=false;
+(()=>{const db=window.supabase.createClient('https://lsnovkbiyrmjvbfbvold.supabase.co','sb_publishable_lqJIutZiKTbpCr-SqrTPPw_rlR43QhO');const $=id=>document.getElementById(id);let changing=false;
 const emailFor=id=>id.trim().toLowerCase().replace(/^@/,'')+'@creator.thc.invalid';
 function message(t,error=true){$('message').textContent=t;$('message').style.color=error?'#ff9eae':'#a8e6bd'}
 function showChange(){changing=true;$('heading').textContent='Set your new password';$('intro').textContent='For your security, change the temporary password before entering Creator Studio.';$('loginFields').hidden=true;$('changeFields').hidden=false;$('newPassword').required=true;$('confirmPassword').required=true;$('submit').textContent='SAVE NEW PASSWORD'}

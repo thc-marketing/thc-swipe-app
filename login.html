@@ -96,7 +96,7 @@ body.thc-auth-page .brand{margin-bottom:24px}
 </main>
 <script>
 (()=>{
-const db=window.supabase.createClient("https://dvvyqpdaoprzrarotuin.supabase.co","sb_publishable_Gr1caEBRuLlT-ieg8Ssh1A_DOurj_24");
+const db=window.supabase.createClient("https://lsnovkbiyrmjvbfbvold.supabase.co","sb_publishable_lqJIutZiKTbpCr-SqrTPPw_rlR43QhO");
 const $=id=>document.getElementById(id);let mode="login";
 function say(t,error=false){$("message").textContent=t;$("message").style.color=error?"#ff9eae":"#b8aab7"}
 function setMode(next){mode=next;const signup=mode==="signup";$("title").textContent=signup?"Join the club.":"Log in.";$("intro").textContent=signup?"Create your account to get started with THC membership.":"Sign in to explore creator updates, connect with your favorites, and enjoy your THC membership.";$("nameWrap").hidden=!signup;$("adultWrap").hidden=!signup;$("name").required=signup;$("adult").required=signup;$("password").autocomplete=signup?"new-password":"current-password";$("submit").textContent=signup?"CREATE ACCOUNT":"LOG IN";$("switchText").textContent=signup?"Already have an account?":"New to THC?";$("switch").textContent=signup?"Log in":"Create an account";say("")}

@@ -7,8 +7,8 @@
 <style>html{visibility:hidden}html.thc-membership-ready{visibility:visible}</style>
 <script>
 window.__thcMembershipGate=(async()=>{
- const URL='https://dvvyqpdaoprzrarotuin.supabase.co';
- const KEY='sb_publishable_Gr1caEBRuLlT-ieg8Ssh1A_DOurj_24';
+ const URL='https://lsnovkbiyrmjvbfbvold.supabase.co';
+ const KEY='sb_publishable_lqJIutZiKTbpCr-SqrTPPw_rlR43QhO';
  try{
   const db=window.supabase.createClient(URL,KEY);
   const {data:{user},error}=await db.auth.getUser();
@@ -48,7 +48,7 @@ window.__thcMembershipGate=(async()=>{
 <body class="auth-checking"><main class="wrap"><header><strong>TOKYO HENTAI CLUB</strong><a href="customer-feed.html">← Creator Feed</a></header>
 <div id="status" class="status">Loading creator profile…</div><section id="profile" class="card" hidden><div class="profile"><img id="avatar" class="avatar" alt="Creator profile photo"><div><h1 id="name" style="margin:0 0 5px"></h1><p id="bio" class="muted"></p><button id="follow" class="primary">＋ Follow</button><button id="messageCreator" type="button" style="margin-left:8px;background:#251722;border:1px solid #f24d98;color:#ff91c2">✉ Message</button></div></div><div class="stats"><div><strong id="postCount">0</strong><span class="muted">Posts</span></div><div><strong id="followerCount">0</strong><span class="muted">Followers</span></div><div><strong id="likeCount">0</strong><span class="muted">Likes</span></div></div></section><h2 id="postsHeading" hidden>Posts</h2><section id="posts"></section></main>
 <script>
-(async()=>{if(!(await window.__thcMembershipGate))return;const URL='https://dvvyqpdaoprzrarotuin.supabase.co',KEY='sb_publishable_Gr1caEBRuLlT-ieg8Ssh1A_DOurj_24',db=window.supabase.createClient(URL,KEY),$=id=>document.getElementById(id),creatorId=new URLSearchParams(location.search).get('id');
+(async()=>{if(!(await window.__thcMembershipGate))return;const URL='https://lsnovkbiyrmjvbfbvold.supabase.co',KEY='sb_publishable_lqJIutZiKTbpCr-SqrTPPw_rlR43QhO',db=window.supabase.createClient(URL,KEY),$=id=>document.getElementById(id),creatorId=new URLSearchParams(location.search).get('id');
 async function run(){const {data:verified,error:authError}=await db.auth.getUser();if(authError||!verified?.user){location.replace('/login.html?next='+encodeURIComponent(location.pathname+location.search));return;}document.body.classList.remove('auth-checking');db.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT'){document.body.classList.add('auth-checking');location.replace('/login.html');}});if(!creatorId){$('status').textContent='Choose a creator from the feed to view their profile.';return}
 const {data:profile,error}=await db.from('creator_profiles').select('user_id,display_name,bio,avatar_url').eq('user_id',creatorId).eq('is_creator',true).eq('is_approved',true).maybeSingle();if(error||!profile){$('status').textContent=error?'Could not load profile: '+error.message:'This creator profile is unavailable.';return}
 $('status').hidden=true;$('profile').hidden=false;$('postsHeading').hidden=false;$('name').textContent=profile.display_name;$('bio').textContent=profile.bio||'Tokyo Hentai Club creator';if(profile.avatar_url)$('avatar').src=profile.avatar_url;

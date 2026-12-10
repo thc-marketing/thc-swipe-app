@@ -1,6 +1,6 @@
 (()=> {
- const URL='https://dvvyqpdaoprzrarotuin.supabase.co';
- const KEY='sb_publishable_Gr1caEBRuLlT-ieg8Ssh1A_DOurj_24';
+ const URL='https://lsnovkbiyrmjvbfbvold.supabase.co';
+ const KEY='sb_publishable_lqJIutZiKTbpCr-SqrTPPw_rlR43QhO';
  if(!window.supabase?.createClient)return;
  const db=window.supabase.createClient(URL,KEY);
  const styles=document.createElement('style');
