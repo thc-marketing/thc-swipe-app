@@ -347,3 +347,21 @@ body.thc-preview-page .membership-panel .gate-login a{color:#a62d69;font-weight:
   body.thc-admin-content .stat strong{font-size:24px}
   body.thc-auth-page .welcome h2{font-size:34px}
 }
+
+/* Auth mobile: reset explicit desktop grid placement as well as track count. */
+@media(max-width:800px){
+ body.thc-auth-page{display:block;padding:16px 12px calc(24px + env(safe-area-inset-bottom));min-width:0}
+ body.thc-auth-page .page{display:flex!important;flex-direction:column;align-items:stretch;width:100%!important;max-width:500px!important;margin:0 auto!important;padding:0;gap:16px}
+ body.thc-auth-page .page>*{grid-column:auto;grid-row:auto;min-width:0;max-width:100%}
+ body.thc-auth-page .brand{width:100%;justify-content:center;flex-wrap:nowrap;gap:12px;margin:0;padding:8px 0}
+ body.thc-auth-page .brand img{width:52px;height:52px;flex:0 0 52px}
+ body.thc-auth-page .brand span{min-width:0;flex:0 1 auto;overflow-wrap:normal;word-break:normal}
+ body.thc-auth-page .welcome,body.thc-auth-page .panel{width:100%;min-width:0;padding:22px!important;margin:0;overflow-wrap:break-word}
+ body.thc-auth-page .welcome{text-align:center}
+ body.thc-auth-page .welcome .hero-emblem{width:150px;height:150px;max-width:100%;transform:none;margin:0 auto 14px}
+ body.thc-auth-page .kiss-mark{animation:none;left:75%;top:5%;transform:none}
+ body.thc-auth-page .welcome h2{font-size:clamp(30px,8vw,40px);margin:12px 0}
+ body.thc-auth-page .welcome p{margin:0 auto 12px}
+ body.thc-auth-page .welcome-foot{margin-top:12px}
+ body.thc-auth-page .panel input{min-width:0;max-width:100%}
+}
