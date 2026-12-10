@@ -4,7 +4,8 @@
   "webDir": "www",
   "server": {
     "url": "https://redesign-professional-ui-thc-swipe-app.thc-girls.workers.dev/login.html",
-    "cleartext": false
+    "cleartext": false,
+    "errorPath": "offline.html"
   },
   "android": {
     "allowMixedContent": false,
