@@ -1,5 +1,12 @@
 (()=>{
 'use strict';
+// Native Android uses the WebView directly, not the PWA installation lifecycle.
+const nativeAndroid=window.Capacitor?.isNativePlatform?.()===true && window.Capacitor?.getPlatform?.()==='android';
+if(nativeAndroid){
+  if('serviceWorker' in navigator)navigator.serviceWorker.getRegistrations().then(regs=>Promise.all(regs.filter(r=>r.scope===location.origin+'/').map(r=>r.unregister()))).catch(console.warn);
+  document.documentElement.classList.add('thc-standalone');
+  return;
+}
 let deferredPrompt=null;
 const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;});
