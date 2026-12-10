@@ -2,10 +2,44 @@ package com.tokyoafterdark.dev;
 
 import android.os.Bundle;
 import android.os.Build;
+import android.graphics.Color;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.FrameLayout;
 import android.view.WindowManager;
 import com.getcapacitor.BridgeActivity;
 
 public class MainActivity extends BridgeActivity {
+    private View privacyCover;
+
+    private void coverContent() {
+        if (privacyCover != null) return;
+        ViewGroup root = findViewById(android.R.id.content);
+        if (root == null) return;
+        privacyCover = new View(this);
+        privacyCover.setBackgroundColor(Color.BLACK);
+        privacyCover.setClickable(true);
+        root.addView(privacyCover, new FrameLayout.LayoutParams(-1, -1));
+        privacyCover.bringToFront();
+    }
+
+    @Override
+    protected void onPause() {
+        coverContent();
+        super.onPause();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (privacyCover != null) {
+            if (privacyCover.getParent() instanceof ViewGroup) {
+                ((ViewGroup) privacyCover.getParent()).removeView(privacyCover);
+            }
+            privacyCover = null;
+        }
+    }
+
     @Override
     public void onCreate(Bundle savedInstanceState) {
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
