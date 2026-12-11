@@ -63,7 +63,7 @@ button:active{transform:scale(.98)}
 <button type="button" data-panel="livestreamApprovalSection">Livestream Approval</button>
 <button type="button" data-panel="creatorAccountsSection">Creator Accounts</button>
 <button type="button" data-panel="transactionHistorySection">Transaction History</button>
-<button type="button" data-panel="securityActivitySection">Security Activity</button>
+<button type="button" data-panel="securityActivitySection">Security Activity <span id="securityAlertCount" hidden style="background:#b91c1c;color:white;border-radius:999px;padding:2px 7px;font-size:12px" aria-label="Recent security alerts"></span></button>
 <a class="nav-link" href="./admin-content.html">Creator Management</a>
 </nav>
 <section id="pendingPanel" class="panel hidden">
@@ -220,7 +220,29 @@ button:active{transform:scale(.98)}
   const blob=new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='thc-transaction-history.csv';a.click();URL.revokeObjectURL(url);
  });
 
- let securityLoadVersion=0;
+ let securityLoadVersion=0,securityAlertGeneration=0,securityAlertTimer=null,securityAlertBusy=false;
+ function stopSecurityAlerts(){
+  securityAlertGeneration++;clearInterval(securityAlertTimer);securityAlertTimer=null;securityAlertBusy=false;
+  const badge=$('securityAlertCount');badge.hidden=true;badge.textContent='';
+ }
+ async function refreshSecurityAlerts(){
+  if(!adminReady||document.hidden||securityAlertBusy)return;
+  const generation=securityAlertGeneration;securityAlertBusy=true;
+  const badge=$('securityAlertCount');
+  try{
+   const {data,error}=await db.rpc('list_security_rate_events');
+   if(!adminReady||generation!==securityAlertGeneration)return;
+   if(error)throw error;
+   const cutoff=Date.now()-15*60*1000;
+   const count=(data||[]).filter(e=>Date.parse(e.minute_bucket)>=cutoff&&Number(e.blocked_count)>=5).length;
+   badge.textContent=String(count);badge.hidden=count===0;
+   badge.title=count+' alert groups in the last 15 minutes (5 or more blocked requests per account, service and minute)';
+  }catch(error){if(adminReady&&generation===securityAlertGeneration){badge.textContent='!';badge.hidden=false;badge.title='Security monitoring unavailable. Open Security Activity to retry.';}}
+  finally{if(generation===securityAlertGeneration)securityAlertBusy=false;}
+ }
+ function startSecurityAlerts(){stopSecurityAlerts();void refreshSecurityAlerts();securityAlertTimer=setInterval(refreshSecurityAlerts,30000);}
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)void refreshSecurityAlerts();});
+
  async function loadSecurityActivity(){
   if(!adminReady)return;
   const version=++securityLoadVersion,box=$('securityActivityRows');
@@ -448,6 +470,7 @@ button:active{transform:scale(.98)}
  let adminReady=false,adminBusy=false;
  function showAdminLogin(message){
   adminReady=false;
+  stopSecurityAlerts();
   securityLoadVersion++;
   document.body.classList.add('admin-auth-checking');
   $('loginCard').classList.remove('hidden');
@@ -510,6 +533,7 @@ button:active{transform:scale(.98)}
     if(!passed){await db.auth.signOut({scope:'local'});showAdminLogin('Verification cancelled.');return;}
    }
    adminReady=true;
+   startSecurityAlerts();
    document.body.classList.remove('admin-auth-checking');
    $('loginCard').classList.add('hidden');$('platformOverview').classList.remove('hidden');$('adminNav').classList.remove('hidden');
    $('refresh').classList.remove('hidden');$('logout').classList.remove('hidden');
