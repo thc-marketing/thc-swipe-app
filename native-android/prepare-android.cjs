@@ -26,4 +26,16 @@ style=style.replace(/(<item name="windowSplashScreenBackground">#17101C<\/item>\
 fs.writeFileSync(styles,style);
 
 cap('sync','android');
+ // Enable R8 for release builds only; preserve Capacitor bridge reflection.
+ const gradlePath='android/app/build.gradle';
+ let gradle=fs.readFileSync(gradlePath,'utf8');
+ const releasePattern=/(release\s*\{[^{}]*?\bminifyEnabled\s+)false\b/;
+ if(releasePattern.test(gradle)) gradle=gradle.replace(releasePattern,'$1true');
+ else if(!/release\s*\{[^{}]*?\bminifyEnabled\s+true\b/.test(gradle)) throw new Error('Release minify setting not found; inspect app/build.gradle.');
+ fs.writeFileSync(gradlePath,gradle);
+ const rulesPath='android/app/proguard-rules.pro';
+ const rules=fs.existsSync(rulesPath)?fs.readFileSync(rulesPath,'utf8'):'';
+ const marker='# Tokyo After Dark bridge compatibility';
+ if(!rules.includes(marker)) fs.appendFileSync(rulesPath,'\n'+marker+'\n-keepattributes RuntimeVisibleAnnotations,RuntimeInvisibleAnnotations,AnnotationDefault\n-keepclassmembers class * { @android.webkit.JavascriptInterface <methods>; }\n-keepclassmembers class * { @com.getcapacitor.PluginMethod <methods>; }\n-keep @com.getcapacitor.annotation.CapacitorPlugin class * { *; }\n');
+
 console.log('Native security source applied and Android synchronized.');
