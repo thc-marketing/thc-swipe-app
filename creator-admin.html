@@ -43,7 +43,7 @@ button:active{transform:scale(.98)}
 <div class="dashboard-head"><div><div class="eyebrow">Tokyo Hentai Club · Management</div><h1>Creator Admin</h1><p class="muted">Manage creator submissions, published posts, and individual Creator Hub accounts in one place.</p></div><div class="toolbar"><button id="refresh" class="hidden" type="button">↻ Refresh</button><button id="logout" class="hidden" type="button">Sign out</button></div></div>
 <section id="loginCard" class="card">
 <h2>Administrator sign in</h2>
-<form id="loginForm"><label>Email</label><input id="email" class="field" type="email" autocomplete="username" required><label>Password</label><input id="password" class="field" type="password" autocomplete="current-password" required><button class="primary" type="submit">Sign in</button></form>
+<form id="loginForm"><label>Email</label><input id="email" class="field" type="email" autocomplete="username" required><label>Password</label><input id="password" class="field" type="password" autocomplete="current-password" required><div id="tadCaptcha" style="margin:12px 0;max-width:100%"></div><script>window.tadCaptchaReady=function(){window.tadCaptchaId=turnstile.render("#tadCaptcha",{sitekey:"0x4AAAAAAGqTQvOiUL3tHmhV",theme:"dark",size:"flexible"});};window.tadCaptchaToken=function(){const token=window.turnstile&&window.tadCaptchaId!==undefined?turnstile.getResponse(window.tadCaptchaId):"";if(!token)throw new Error("Please complete the security verification and try again.");return token;};window.tadCaptchaReset=function(){if(window.turnstile&&window.tadCaptchaId!==undefined)turnstile.reset(window.tadCaptchaId);};</script><script src="https://challenges.cloudflare.com/turnstile/v0/api.js?onload=tadCaptchaReady&render=explicit" async defer></script><button class="primary" type="submit">Sign in</button></form>
 </section>
 <div class="status" id="status">Sign in with the Supabase Auth account granted administrator access.</div>
 <section id="platformOverview" class="overview hidden" aria-label="THC Creator Platform overview">
@@ -546,9 +546,9 @@ button:active{transform:scale(.98)}
  $('loginForm').onsubmit=async e=>{
   e.preventDefault();const button=$('loginForm').querySelector('button[type="submit"]');if(button)button.disabled=true;
   say('Verifying administrator credentials…');
-  try{const {error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)throw error;await activateAdmin()}
+  try{const {error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value,options:{captchaToken:tadCaptchaToken()}});if(error)throw error;await activateAdmin()}
   catch(err){showAdminLogin('Sign-in failed: '+(err?.message||String(err)))}
-  finally{if(button)button.disabled=false}
+  finally{tadCaptchaReset();if(button)button.disabled=false}
  };
  $('refresh').onclick=async()=>{if(!adminReady)return;await activateAdmin()};
  $('logout').onclick=async()=>{
