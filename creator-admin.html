@@ -439,6 +439,47 @@ button:active{transform:scale(.98)}
     showAdminLogin('Access denied. This account is not authorized for Creator Admin.');
     return;
    }
+   const {data:aal,error:aalError}=await db.auth.mfa.getAuthenticatorAssuranceLevel();
+   if(aalError)throw aalError;
+   if(aal.currentLevel!=='aal2'){
+    showAdminLogin('Administrator two-factor verification required.');
+    const {data:factors,error:factorError}=await db.auth.mfa.listFactors();
+    if(factorError)throw factorError;
+    let factor=factors.totp.find(f=>f.status==='verified');
+    let setup=null;
+    if(!factor){
+     for(const old of factors.all.filter(f=>f.factor_type==='totp'&&f.status==='unverified')){
+      const {error}=await db.auth.mfa.unenroll({factorId:old.id});if(error)throw error;
+     }
+     const {data,error}=await db.auth.mfa.enroll({factorType:'totp',friendlyName:'Tokyo After Dark Admin'});
+     if(error)throw error;factor=data;setup=data.totp;
+    }
+    const dialog=document.createElement('dialog');
+    dialog.style.cssText='background:#17101c;color:white;border:1px solid #ff91c2;border-radius:16px;padding:24px;width:min(420px,90vw);max-height:90vh;overflow:auto';
+    const form=document.createElement('form');
+    const heading=document.createElement('h2');heading.textContent=setup?'Set up administrator verification':'Administrator verification';form.append(heading);
+    if(setup){
+     const img=document.createElement('img');img.alt='Authenticator setup QR code';img.src=setup.qr_code;img.style.cssText='width:200px;max-width:100%;background:white';form.append(img);
+     const secret=document.createElement('p');secret.textContent='Manual setup key: '+setup.secret;secret.style.overflowWrap='anywhere';form.append(secret);
+    }
+    const label=document.createElement('label');label.textContent='Enter the six-digit code from your authenticator app';
+    const input=document.createElement('input');input.type='text';input.inputMode='numeric';input.autocomplete='one-time-code';input.pattern='[0-9]{6}';input.maxLength=6;input.required=true;label.append(input);form.append(label);
+    const status=document.createElement('p');status.setAttribute('role','status');form.append(status);
+    const verify=document.createElement('button');verify.type='submit';verify.textContent='Verify & Sign In';form.append(verify);
+    const cancel=document.createElement('button');cancel.type='button';cancel.textContent='Cancel and sign out';form.append(cancel);
+    dialog.append(form);document.body.append(dialog);
+    const passed=await new Promise(resolve=>{
+     cancel.onclick=()=>resolve(false);dialog.addEventListener('cancel',e=>{e.preventDefault();resolve(false)});
+     form.onsubmit=async e=>{e.preventDefault();verify.disabled=true;cancel.disabled=true;try{
+      const {error}=await db.auth.mfa.challengeAndVerify({factorId:factor.id,code:input.value.trim()});if(error)throw error;
+      const {data,error:checkError}=await db.auth.mfa.getAuthenticatorAssuranceLevel();if(checkError||data?.currentLevel!=='aal2')throw new Error('Verification not confirmed. Please retry.');
+      resolve(true);
+     }catch(err){status.textContent=err.message||'Verification failed';verify.disabled=false;cancel.disabled=false;}};
+     dialog.showModal();
+    });
+    dialog.close();dialog.remove();
+    if(!passed){await db.auth.signOut({scope:'local'});showAdminLogin('Verification cancelled.');return;}
+   }
    adminReady=true;
    document.body.classList.remove('admin-auth-checking');
    $('loginCard').classList.add('hidden');$('platformOverview').classList.remove('hidden');$('adminNav').classList.remove('hidden');
