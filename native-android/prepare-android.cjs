@@ -13,9 +13,16 @@ const res='android/app/src/main/res';
 const write=(name,content)=>{const dest=path.join(res,name);fs.mkdirSync(path.dirname(dest),{recursive:true});fs.writeFileSync(dest,content);};
 const mark='<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108"><path android:fillColor="#101010" android:pathData="M0,0H108V108H0Z"/><path android:fillColor="#00000000" android:strokeColor="#FF91C2" android:strokeWidth="2" android:pathData="M54,19 A35,35 0,1 1,54 89 A35,35 0,1 1,54 19"/><path android:fillColor="#E8C17B" android:pathData="M33,34H75V46H71L68,39H59V69L65,72V76H43V72L49,69V39H40L37,46H33Z"/></vector>';
 write('drawable/tad_launcher.xml',mark);
+const foreground=mark.replace('<path android:fillColor="#101010" android:pathData="M0,0H108V108H0Z"/>','').replace('viewportHeight="108">','viewportHeight="108"><group android:pivotX="54" android:pivotY="54" android:scaleX="0.88" android:scaleY="0.88">').replace('</vector>','</group></vector>');
+write('drawable/tad_launcher_foreground.xml',foreground);
+write('mipmap-anydpi-v26/tad_adaptive.xml','<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@color/tad_icon_background"/><foreground android:drawable="@drawable/tad_launcher_foreground"/></adaptive-icon>');
+write('values/tad_icon_colors.xml','<resources><color name="tad_icon_background">#101010</color></resources>');
+write('mipmap-anydpi/tad_adaptive.xml',mark);
+
 const manifest='android/app/src/main/AndroidManifest.xml';
 let xml=fs.readFileSync(manifest,'utf8');
 xml=xml.replace(/android:icon="@mipmap\/ic_launcher"/g,'android:icon="@drawable/tad_launcher"').replace(/android:roundIcon="@mipmap\/ic_launcher_round"/g,'android:roundIcon="@drawable/tad_launcher"');
+xml=xml.replace(/android:(icon|roundIcon)="[^"]*"/g,'android:$1="@mipmap/tad_adaptive"');
 fs.writeFileSync(manifest,xml);
 // Remove only the legacy generated XML; retain Capacitor's original PNG.
 const legacySplash=path.join(res,'drawable/splash.xml');
