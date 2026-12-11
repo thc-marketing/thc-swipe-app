@@ -259,6 +259,8 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadClient
   const status = $('girlStatus');
   const grid = $('girlDirectory');
   const count = $('girlCount');
+  // The redesigned homepage no longer always includes the legacy directory.
+  if (!status || !grid || !count) return;
 
   try {
     const { data: rows, error } = await db
