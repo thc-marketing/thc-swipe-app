@@ -112,6 +112,20 @@ button:active{transform:scale(.98)}
 <section class="panel hidden" id="securityActivitySection">
 <div class="panel-heading"><div><h2>Security Activity</h2><p class="muted section-note">Rate-limit violations from the last seven days, grouped by account and minute. Latest 200 records.</p></div><span class="pill-status">Security Monitoring</span></div>
 <button type="button" id="securityRefresh">Refresh security activity</button>
+<div style="margin:18px 0;padding:16px;border:1px solid #80536d;border-radius:12px">
+<h3>Emergency customer controls</h3>
+<p class="muted">Restrict membership access. Staff access is retained. Existing downloaded content and live connections may remain available.</p>
+<label for="emergencyUser">Customer account ID (UUID)</label>
+<input id="emergencyUser" type="text" autocomplete="off" placeholder="Customer account ID">
+<div style="display:flex;flex-wrap:wrap;gap:8px;margin:12px 0">
+<button type="button" data-emergency="suspend">Suspend customer</button>
+<button type="button" data-emergency="resume">Restore customer</button>
+<button type="button" data-emergency="logout">Revoke membership session</button>
+<button type="button" data-emergency="maintenance_on">Enable maintenance</button>
+<button type="button" data-emergency="maintenance_off">Disable maintenance</button>
+</div>
+<p id="emergencyStatus" role="status" aria-live="polite"></p>
+</div>
 <div id="securityActivityRows" role="status" style="margin-top:14px;overflow-wrap:anywhere"></div>
 </section>
 <section class="panel hidden" id="publishedSection">
@@ -263,6 +277,24 @@ button:active{transform:scale(.98)}
   }catch(error){if(adminReady&&version===securityLoadVersion)box.textContent='Could not load security activity: '+(error?.message||'Please try again.');}
  }
  $('securityRefresh').onclick=loadSecurityActivity;
+ let emergencyBusy=false;
+ document.querySelectorAll('[data-emergency]').forEach(button=>button.addEventListener('click',async()=>{
+  if(!adminReady||emergencyBusy)return;
+  const action=button.dataset.emergency, global=action.startsWith('maintenance_');
+  const user=global?null:$('emergencyUser').value.trim();
+  const status=$('emergencyStatus');
+  if(!global&&!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(user)){status.textContent='Enter a valid customer account ID.';return;}
+  if(!confirm(button.textContent+' for '+(global?'ALL customers':user)+'?'))return;
+  emergencyBusy=true;
+  document.querySelectorAll('[data-emergency]').forEach(b=>b.disabled=true);
+  status.textContent='Applying security control…';
+  try{
+   const {error}=await db.rpc('set_customer_emergency_control',{p_user:user,p_action:action});
+   if(error)throw error;
+   if(adminReady)status.textContent='Applied: '+button.textContent+(global?' (all customers)':' ('+user+')');
+  }catch(error){if(adminReady)status.textContent='Failed: '+(error.message||'Please retry.');}
+  finally{emergencyBusy=false;document.querySelectorAll('[data-emergency]').forEach(b=>b.disabled=false);}
+ }));
  function setAdminPanel(id){
   if(id==='securityActivitySection')void loadSecurityActivity();
   ['pendingPanel','publishedSection','creatorAccountsSection','storyReviewSection','livestreamApprovalSection','officialAnnouncementsSection','transactionHistorySection','securityActivitySection'].forEach(panel=>$(panel).classList.toggle('hidden',panel!==id));
@@ -470,6 +502,7 @@ button:active{transform:scale(.98)}
  let adminReady=false,adminBusy=false;
  function showAdminLogin(message){
   adminReady=false;
+  $('emergencyUser').value='';$('emergencyStatus').textContent='';
   stopSecurityAlerts();
   securityLoadVersion++;
   document.body.classList.add('admin-auth-checking');
