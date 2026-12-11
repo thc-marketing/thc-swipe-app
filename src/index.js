@@ -13,7 +13,7 @@ export default {
     const url = new URL(request.url);
     if (url.hostname === DEV_HOST) {
       if (!["GET","HEAD"].includes(request.method)) return secure(new Response("Method not allowed",{status:405,headers:{Allow:"GET, HEAD","Cache-Control":"no-store"}}));
-      if (env.DEV_PAGE_LIMIT && (request.headers.get("Sec-Fetch-Mode")==="navigate" || /\\.html$/i.test(url.pathname) || url.pathname==="/")) {
+      if (env.DEV_PAGE_LIMIT && (request.headers.get("Sec-Fetch-Mode")==="navigate" || /\.html$/i.test(url.pathname) || url.pathname==="/")) {
         const ip=request.headers.get("CF-Connecting-IP");
         if (ip) {
           const {success}=await env.DEV_PAGE_LIMIT.limit({key:ip});
