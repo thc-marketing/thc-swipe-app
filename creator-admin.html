@@ -63,6 +63,7 @@ button:active{transform:scale(.98)}
 <button type="button" data-panel="livestreamApprovalSection">Livestream Approval</button>
 <button type="button" data-panel="creatorAccountsSection">Creator Accounts</button>
 <button type="button" data-panel="transactionHistorySection">Transaction History</button>
+<button type="button" data-panel="securityActivitySection">Security Activity</button>
 <a class="nav-link" href="./admin-content.html">Creator Management</a>
 </nav>
 <section id="pendingPanel" class="panel hidden">
@@ -107,6 +108,11 @@ button:active{transform:scale(.98)}
   </table>
  </div>
  <p class="muted" style="font-size:12px;margin-top:12px">Amounts are shown in their original units. Coin activity is shown as coins, not yen. Membership records do not currently store payment amounts, so they are not counted as financial transactions here.</p>
+</section>
+<section class="panel hidden" id="securityActivitySection">
+<div class="panel-heading"><div><h2>Security Activity</h2><p class="muted section-note">Rate-limit violations from the last seven days, grouped by account and minute. Latest 200 records.</p></div><span class="pill-status">Security Monitoring</span></div>
+<button type="button" id="securityRefresh">Refresh security activity</button>
+<div id="securityActivityRows" role="status" style="margin-top:14px;overflow-wrap:anywhere"></div>
 </section>
 <section class="panel hidden" id="publishedSection">
 <div class="panel-heading"><div><h2>Published Posts</h2><p class="muted section-note">Hide a post to remove it from the public feed, or delete it permanently.</p></div><span class="pill-status">Live Content</span></div>
@@ -214,8 +220,30 @@ button:active{transform:scale(.98)}
   const blob=new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='thc-transaction-history.csv';a.click();URL.revokeObjectURL(url);
  });
 
+ let securityLoadVersion=0;
+ async function loadSecurityActivity(){
+  if(!adminReady)return;
+  const version=++securityLoadVersion,box=$('securityActivityRows');
+  box.textContent='Loading security activity…';
+  try{
+   const {data,error}=await db.rpc('list_security_rate_events');
+   if(!adminReady||version!==securityLoadVersion)return;
+   if(error)throw error;
+   box.replaceChildren();
+   if(!data?.length){box.textContent='No recorded rate-limit violations in the last seven days.';return;}
+   for(const event of data){
+    const card=document.createElement('article');card.className='card';
+    const title=document.createElement('strong');title.textContent=({media:'Private media',live:'Livestream',translation:'Translation'}[event.endpoint]||'API')+' — rate limit exceeded';
+    const details=document.createElement('p');details.className='muted';details.textContent=new Date(event.minute_bucket).toLocaleString('en-GB',{timeZone:'Asia/Tokyo'})+' JST · '+event.blocked_count+' blocked requests';
+    const account=document.createElement('p');account.textContent='Account ID: '+event.user_id;
+    card.append(title,details,account);box.append(card);
+   }
+  }catch(error){if(adminReady&&version===securityLoadVersion)box.textContent='Could not load security activity: '+(error?.message||'Please try again.');}
+ }
+ $('securityRefresh').onclick=loadSecurityActivity;
  function setAdminPanel(id){
-  ['pendingPanel','publishedSection','creatorAccountsSection','storyReviewSection','livestreamApprovalSection','officialAnnouncementsSection','transactionHistorySection'].forEach(panel=>$(panel).classList.toggle('hidden',panel!==id));
+  if(id==='securityActivitySection')void loadSecurityActivity();
+  ['pendingPanel','publishedSection','creatorAccountsSection','storyReviewSection','livestreamApprovalSection','officialAnnouncementsSection','transactionHistorySection','securityActivitySection'].forEach(panel=>$(panel).classList.toggle('hidden',panel!==id));
   document.querySelectorAll('#adminNav button').forEach(btn=>btn.classList.toggle('active',btn.dataset.panel===id));
  }
  document.querySelectorAll('#adminNav button').forEach(btn=>btn.addEventListener('click',()=>setAdminPanel(btn.dataset.panel)));
@@ -420,11 +448,12 @@ button:active{transform:scale(.98)}
  let adminReady=false,adminBusy=false;
  function showAdminLogin(message){
   adminReady=false;
+  securityLoadVersion++;
   document.body.classList.add('admin-auth-checking');
   $('loginCard').classList.remove('hidden');
-  ['platformOverview','adminNav','pendingPanel','publishedSection','creatorAccountsSection','storyReviewSection','livestreamApprovalSection','officialAnnouncementsSection'].forEach(id=>$(id)?.classList.add('hidden'));
+  ['platformOverview','adminNav','pendingPanel','publishedSection','creatorAccountsSection','storyReviewSection','livestreamApprovalSection','officialAnnouncementsSection','transactionHistorySection','securityActivitySection'].forEach(id=>$(id)?.classList.add('hidden'));
   $('refresh').classList.add('hidden');$('logout').classList.add('hidden');
-  ['queue','publishedQueue','officialAnnouncementList'].forEach(id=>$(id)?.replaceChildren());
+  ['queue','publishedQueue','officialAnnouncementList','securityActivityRows','transactionRows'].forEach(id=>$(id)?.replaceChildren());
   if(message)say(message);
  }
  async function activateAdmin(){
@@ -485,7 +514,7 @@ button:active{transform:scale(.98)}
    $('loginCard').classList.add('hidden');$('platformOverview').classList.remove('hidden');$('adminNav').classList.remove('hidden');
    $('refresh').classList.remove('hidden');$('logout').classList.remove('hidden');
    $('publishedSection').classList.remove('hidden');$('creatorAccountsSection').classList.remove('hidden');
-   $('pendingPanel').classList.remove('hidden');const requestedPanel=new URLSearchParams(window.location.search).get('panel');const allowedPanels=['pendingPanel','officialAnnouncementsSection','publishedSection','storyReviewSection','livestreamApprovalSection','creatorAccountsSection','transactionHistorySection'];setAdminPanel(allowedPanels.includes(requestedPanel)?requestedPanel:'pendingPanel');
+   $('pendingPanel').classList.remove('hidden');const requestedPanel=new URLSearchParams(window.location.search).get('panel');const allowedPanels=['pendingPanel','officialAnnouncementsSection','publishedSection','storyReviewSection','livestreamApprovalSection','creatorAccountsSection','transactionHistorySection','securityActivitySection'];setAdminPanel(allowedPanels.includes(requestedPanel)?requestedPanel:'pendingPanel');
    await loadPlatformOverview();await loadTransactionHistory();await loadQueue();await loadPublished();await loadStoryQueue();await loadLivestreamApprovalQueue();await loadCreatorAccounts();await loadOfficialAnnouncementAdmin();
   }catch(err){showAdminLogin('Administrator verification failed: '+(err?.message||String(err)))}
   finally{adminBusy=false}
