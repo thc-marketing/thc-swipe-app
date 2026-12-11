@@ -17,12 +17,18 @@ const manifest='android/app/src/main/AndroidManifest.xml';
 let xml=fs.readFileSync(manifest,'utf8');
 xml=xml.replace(/android:icon="@mipmap\/ic_launcher"/g,'android:icon="@drawable/tad_launcher"').replace(/android:roundIcon="@mipmap\/ic_launcher_round"/g,'android:roundIcon="@drawable/tad_launcher"');
 fs.writeFileSync(manifest,xml);
-write('drawable/splash.xml','<layer-list xmlns:android="http://schemas.android.com/apk/res/android"><item android:drawable="@android:color/black"/><item android:width="108dp" android:height="108dp" android:gravity="center" android:drawable="@drawable/tad_launcher"/></layer-list>');
+// Remove only the legacy generated XML; retain Capacitor's original PNG.
+const legacySplash=path.join(res,'drawable/splash.xml');
+if(fs.existsSync(legacySplash)&&fs.readFileSync(legacySplash,'utf8').includes('@drawable/tad_launcher')) fs.unlinkSync(legacySplash);
+write('drawable/tad_splash.xml','<layer-list xmlns:android="http://schemas.android.com/apk/res/android"><item android:drawable="@android:color/black"/><item android:width="108dp" android:height="108dp" android:gravity="center" android:drawable="@drawable/tad_launcher"/></layer-list>');
 const styles=path.join(res,'values/styles.xml');
 let style=fs.readFileSync(styles,'utf8');
-style=style.replace(/(<style name="AppTheme.NoActionBarLaunch"[^>]*>)/,'$1\n        <item name="windowSplashScreenBackground">#17101C</item>\n        <item name="windowSplashScreenAnimatedIcon">@drawable/tad_launcher</item>');
-// Avoid duplicate splash attributes if preparation is repeated.
-style=style.replace(/(<item name="windowSplashScreenBackground">#17101C<\/item>\s*<item name="windowSplashScreenAnimatedIcon">@drawable\/tad_launcher<\/item>\s*)+/g,'$1');
+const launch=/(<style name="AppTheme.NoActionBarLaunch"[^>]*>)([\s\S]*?)(<\/style>)/;
+if(!launch.test(style)) throw new Error('Launch theme not found');
+style=style.replace(launch,(_,open,body,close)=>{
+ body=body.replace(/<item\s+name="(?:windowSplashScreenBackground|windowSplashScreenAnimatedIcon|android:background)"[^>]*>[\s\S]*?<\/item>/g,'');
+ return open+'\n        <item name="windowSplashScreenBackground">#17101C</item>\n        <item name="windowSplashScreenAnimatedIcon">@drawable/tad_launcher</item>\n        <item name="android:background">@drawable/tad_splash</item>'+body+close;
+});
 fs.writeFileSync(styles,style);
 
 cap('sync','android');
