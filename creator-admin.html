@@ -36,8 +36,9 @@ button:active{transform:scale(.98)}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>body.admin-auth-checking #platformOverview,body.admin-auth-checking #adminNav,body.admin-auth-checking #pendingPanel,body.admin-auth-checking #publishedSection,body.admin-auth-checking #creatorAccountsSection,body.admin-auth-checking #storyReviewSection,body.admin-auth-checking #livestreamApprovalSection,body.admin-auth-checking #officialAnnouncementsSection,body.admin-auth-checking #refresh,body.admin-auth-checking #logout{display:none!important}</style>
 <link rel="stylesheet" href="./mobile.css?v=1">
+<link rel="stylesheet" href="./thc-design-system.css?v=1">
 </head>
-<body class="admin-auth-checking"><main class="wrap">
+<body class="admin-auth-checking thc-admin-dashboard"><main class="wrap">
 <header style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><strong>THC · ADMIN REVIEW</strong></div></header>
 <div class="dashboard-head"><div><div class="eyebrow">Tokyo Hentai Club · Management</div><h1>Creator Admin</h1><p class="muted">Manage creator submissions, published posts, and individual Creator Hub accounts in one place.</p></div><div class="toolbar"><button id="refresh" class="hidden" type="button">↻ Refresh</button><button id="logout" class="hidden" type="button">Sign out</button></div></div>
 <section id="loginCard" class="card">
@@ -115,8 +116,8 @@ button:active{transform:scale(.98)}
 </main>
 <script>
 (() => {
- const SUPABASE_URL='https://dvvyqpdaoprzrarotuin.supabase.co';
- const SUPABASE_KEY='sb_publishable_Gr1caEBRuLlT-ieg8Ssh1A_DOurj_24';
+ const SUPABASE_URL='https://lsnovkbiyrmjvbfbvold.supabase.co';
+ const SUPABASE_KEY='sb_publishable_lqJIutZiKTbpCr-SqrTPPw_rlR43QhO';
  const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
  const $=id=>document.getElementById(id);
  const say=s=>$('status').textContent=s;

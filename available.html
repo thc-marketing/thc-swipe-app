@@ -17,8 +17,8 @@ header{display:flex;align-items:center;justify-content:space-between;gap:14px;fl
 <style>html{visibility:hidden}html.thc-membership-ready{visibility:visible}</style>
 <script>
 window.__thcMembershipGate=(async()=>{
- const URL='https://dvvyqpdaoprzrarotuin.supabase.co';
- const KEY='sb_publishable_Gr1caEBRuLlT-ieg8Ssh1A_DOurj_24';
+ const URL='https://lsnovkbiyrmjvbfbvold.supabase.co';
+ const KEY='sb_publishable_lqJIutZiKTbpCr-SqrTPPw_rlR43QhO';
  try{
   const db=window.supabase.createClient(URL,KEY);
   const {data:{user},error}=await db.auth.getUser();
@@ -55,10 +55,11 @@ window.__thcMembershipGate=(async()=>{
 </script>
 <style>body.auth-checking main{visibility:hidden!important}</style>
 <link rel="stylesheet" href="./mobile.css?v=1">
+<link rel="stylesheet" href="./thc-design-system.css?v=1">
 </head>
 <body class="auth-checking"><script>
 window.__thcAuthReady=(async function(){
- const db=window.supabase.createClient("https://dvvyqpdaoprzrarotuin.supabase.co","sb_publishable_Gr1caEBRuLlT-ieg8Ssh1A_DOurj_24");
+ const db=window.supabase.createClient("https://lsnovkbiyrmjvbfbvold.supabase.co","sb_publishable_lqJIutZiKTbpCr-SqrTPPw_rlR43QhO");
  try{
   const result=await db.auth.getUser();
   if(result.error)throw result.error;
@@ -86,7 +87,7 @@ window.__thcAuthReady=(async function(){
 <script>
 (async function(){if(!(await window.__thcMembershipGate))return;await window.__thcAuthReady;if(!window.__thcAccessGranted)return;
 const content=document.getElementById('content');
-const API='https://dvvyqpdaoprzrarotuin.supabase.co/functions/v1/thc-schedule-sync';
+const API='https://lsnovkbiyrmjvbfbvold.supabase.co/functions/v1/thc-schedule-sync';
 let profiles=[];
 function card(p){
  const el=document.createElement('article');el.className='girl';
@@ -120,7 +121,7 @@ function render(){
 async function loadSchedule(){
  content.innerHTML='<div class="empty">Loading today’s official schedule…</div>';
  try{
-  const {data:{session},error:sessionError}=await window.supabase.createClient('https://dvvyqpdaoprzrarotuin.supabase.co','sb_publishable_Gr1caEBRuLlT-ieg8Ssh1A_DOurj_24').auth.getSession();
+  const {data:{session},error:sessionError}=await window.supabase.createClient('https://lsnovkbiyrmjvbfbvold.supabase.co','sb_publishable_lqJIutZiKTbpCr-SqrTPPw_rlR43QhO').auth.getSession();
   if(sessionError||!session?.access_token)throw new Error('Please sign in again.');
   const response=await fetch(API,{cache:'no-store',headers:{Authorization:'Bearer '+session.access_token}});
   const result=await response.json();

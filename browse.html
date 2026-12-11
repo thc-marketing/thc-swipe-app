@@ -202,8 +202,8 @@ body.profile-view-only .app{display:none!important}
 <style>html{visibility:hidden}html.thc-membership-ready{visibility:visible}</style>
 <script>
 window.__thcMembershipGate=(async()=>{
- const URL='https://dvvyqpdaoprzrarotuin.supabase.co';
- const KEY='sb_publishable_Gr1caEBRuLlT-ieg8Ssh1A_DOurj_24';
+ const URL='https://lsnovkbiyrmjvbfbvold.supabase.co';
+ const KEY='sb_publishable_lqJIutZiKTbpCr-SqrTPPw_rlR43QhO';
  try{
   // Share the authenticated Supabase client with the profile loader below.
   window.thcSupabase=window.thcSupabase||window.supabase.createClient(URL,KEY);
@@ -241,6 +241,15 @@ window.__thcMembershipGate=(async()=>{
 })();
 </script>
 <link rel="stylesheet" href="./mobile.css?v=1">
+<link rel="stylesheet" href="./thc-design-system.css?v=1">
+<script>
+window.thcPrivateMedia=async function(db,bucket,path){
+try{const {data:{session}}=await db.auth.getSession();if(!session)throw new Error('Sign in required');
+const r=await fetch('https://lsnovkbiyrmjvbfbvold.supabase.co/functions/v1/thc-private-media?bucket='+encodeURIComponent(bucket)+'&path='+encodeURIComponent(path),{headers:{Authorization:'Bearer '+session.access_token,apikey:'sb_publishable_lqJIutZiKTbpCr-SqrTPPw_rlR43QhO'},cache:'no-store'});
+if(!r.ok)throw new Error('Media unavailable');const signedUrl=URL.createObjectURL(await r.blob());window.addEventListener('pagehide',()=>URL.revokeObjectURL(signedUrl),{once:true});return {data:{signedUrl},error:null};
+}catch(error){return {data:null,error};}
+};
+</script>
 </head>
 <body class="auth-checking">
 <main class="app"><div class="shell">
@@ -1177,8 +1186,8 @@ async function loadGirlCreatorPosts(p) {
   postsStatus.textContent = "Loading posts…";
   try {
     const feedDb = window.thcSupabase || window.supabase.createClient(
-      "https://dvvyqpdaoprzrarotuin.supabase.co",
-      "sb_publishable_Gr1caEBRuLlT-ieg8Ssh1A_DOurj_24"
+      "https://lsnovkbiyrmjvbfbvold.supabase.co",
+      "sb_publishable_lqJIutZiKTbpCr-SqrTPPw_rlR43QhO"
     );
     const { data: authData, error: authError } = await feedDb.auth.getUser();
     if (authError || !authData?.user) {
@@ -1227,7 +1236,7 @@ async function loadGirlCreatorPosts(p) {
     } else {
       storySection.hidden = false;
       for (const story of activeStories) {
-        const { data: signed, error: signError } = await feedDb.storage.from("creator-media").createSignedUrl(story.media_path, Math.min(900, Math.max(1, Math.floor((new Date(story.expires_at).getTime() - Date.now()) / 1000))));
+        const { data: signed, error: signError } = await window.thcPrivateMedia(feedDb,'creator-media',story.media_path);
         if (signError || !signed?.signedUrl) { console.warn("Could not sign story media", signError); continue; }
         const bubble = document.createElement("button");
         bubble.type = "button";
@@ -1273,8 +1282,7 @@ async function loadGirlCreatorPosts(p) {
       card.append(caption);
       const mediaPath = post.is_paid ? post.preview_media_url : post.preview_media_url;
       if (mediaPath) {
-        const { data: signed, error: signedError } = await feedDb.storage
-          .from("creator-media").createSignedUrl(mediaPath, 3600);
+        const { data: signed, error: signedError } = await window.thcPrivateMedia(feedDb,'creator-media',mediaPath);
         if (!signedError && signed?.signedUrl) {
           const mediaEl = document.createElement("img");
           mediaEl.src = signed.signedUrl;
@@ -1287,7 +1295,7 @@ async function loadGirlCreatorPosts(p) {
         const { data: freePost, error: freePostError } = await feedDb.from("creator_posts")
           .select("media_url,media_type").eq("id", post.post_id).maybeSingle();
         if (!freePostError && freePost?.media_url) {
-          const { data: signed, error: signedError } = await feedDb.storage.from("creator-media").createSignedUrl(freePost.media_url, 3600);
+          const { data: signed, error: signedError } = await window.thcPrivateMedia(feedDb,'creator-media',freePost.media_url);
           if (!signedError && signed?.signedUrl) {
             const mediaEl = document.createElement(freePost.media_type === "video" ? "video" : "img");
             mediaEl.src = signed.signedUrl;
@@ -1459,7 +1467,7 @@ async function openGirlProfile(p) {
 
   (async()=>{
     try {
-      const fdb=window.thcSupabase||window.supabase.createClient("https://dvvyqpdaoprzrarotuin.supabase.co","sb_publishable_Gr1caEBRuLlT-ieg8Ssh1A_DOurj_24");
+      const fdb=window.thcSupabase||window.supabase.createClient("https://lsnovkbiyrmjvbfbvold.supabase.co","sb_publishable_lqJIutZiKTbpCr-SqrTPPw_rlR43QhO");
       const {data:comp,error:compErr}=await fdb.from("companion_profiles").select("creator_user_id,photos,photo_url,rank,area,age,height,measurements,body_type,english,smoke,tattoos").eq("id",p.id).maybeSingle();
       if(compErr)throw compErr;
       const creatorId=comp?.creator_user_id;
@@ -1517,7 +1525,7 @@ async function openGirlProfile(p) {
   mainPhoto.alt = p.displayName || "Profile photo";
   let adminGalleryPhotos=[];
   try{
-    const gdb=window.thcSupabase||window.supabase.createClient("https://dvvyqpdaoprzrarotuin.supabase.co","sb_publishable_Gr1caEBRuLlT-ieg8Ssh1A_DOurj_24");
+    const gdb=window.thcSupabase||window.supabase.createClient("https://lsnovkbiyrmjvbfbvold.supabase.co","sb_publishable_lqJIutZiKTbpCr-SqrTPPw_rlR43QhO");
     const {data:galleryRow,error:galleryError}=await gdb.from("companion_profiles").select("photos,photo_url").eq("id",p.id).maybeSingle();
     if(galleryError)throw galleryError;
     // companion-gallery is a PRIVATE bucket. Convert stored object URLs/paths
@@ -1529,7 +1537,7 @@ async function openGirlProfile(p) {
       const match=rawPhoto.match(/\/storage\/v1\/object\/(?:public|sign)\/companion-gallery\/(.+?)(?:\?|$)/i);
       const objectPath=match?decodeURIComponent(match[1]):(!/^https?:\/\//i.test(rawPhoto)?rawPhoto:null);
       if(objectPath){
-        const {data:signed,error:signError}=await gdb.storage.from("companion-gallery").createSignedUrl(objectPath,3600);
+        const {data:signed,error:signError}=await window.thcPrivateMedia(gdb,'companion-gallery',objectPath);
         if(signError||!signed?.signedUrl){console.warn("Could not sign companion gallery photo",objectPath,signError);continue;}
         adminGalleryPhotos.push(signed.signedUrl);
       }else if(/^https?:\/\//i.test(rawPhoto)){
@@ -1586,7 +1594,7 @@ async function openGirlProfile(p) {
   // Load the structured profile fields maintained in Creator Admin.
   let hasStructuredDetails = false;
   try {
-    const detailDb=window.thcSupabase||window.supabase.createClient("https://dvvyqpdaoprzrarotuin.supabase.co","sb_publishable_Gr1caEBRuLlT-ieg8Ssh1A_DOurj_24");
+    const detailDb=window.thcSupabase||window.supabase.createClient("https://lsnovkbiyrmjvbfbvold.supabase.co","sb_publishable_lqJIutZiKTbpCr-SqrTPPw_rlR43QhO");
     const {data:structured,error:structuredError}=await detailDb.from("companion_profiles").select("bio,rank,area,age,height,measurements,body_type,english,smoke,tattoos").eq("id",p.id).maybeSingle();
     if(structuredError)throw structuredError;
     if(structured){
@@ -1926,8 +1934,8 @@ loadProfiles();
 (async () => {
   if(!(await window.__thcMembershipGate))return;
   const client = window.supabase.createClient(
-    "https://dvvyqpdaoprzrarotuin.supabase.co",
-    "sb_publishable_Gr1caEBRuLlT-ieg8Ssh1A_DOurj_24"
+    "https://lsnovkbiyrmjvbfbvold.supabase.co",
+    "sb_publishable_lqJIutZiKTbpCr-SqrTPPw_rlR43QhO"
   );window.thcSupabase = client;
 
   const $ = id => document.getElementById(id);

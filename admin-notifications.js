@@ -1,6 +1,6 @@
 (()=> {
-  const SUPABASE_URL='https://dvvyqpdaoprzrarotuin.supabase.co';
-  const SUPABASE_KEY='sb_publishable_Gr1caEBRuLlT-ieg8Ssh1A_DOurj_24';
+  const SUPABASE_URL='https://lsnovkbiyrmjvbfbvold.supabase.co';
+  const SUPABASE_KEY='sb_publishable_lqJIutZiKTbpCr-SqrTPPw_rlR43QhO';
   if(!window.supabase?.createClient || document.getElementById('thcAdminNotice'))return;
   const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
   const style=document.createElement('style');
