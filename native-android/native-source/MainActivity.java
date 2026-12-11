@@ -12,6 +12,35 @@ import com.getcapacitor.BridgeActivity;
 public class MainActivity extends BridgeActivity {
     private View privacyCover;
 
+    // Development-only attestation primitive. No trust decision is made locally.
+    // Call only with a fresh, authenticated server-issued 32-byte challenge.
+    private java.security.cert.Certificate[] createAttestedKey(byte[] challenge, String alias) throws Exception {
+        if (Build.VERSION.SDK_INT < 24 || challenge == null || challenge.length != 32
+                || alias == null || !alias.matches("tad-attest-[a-f0-9]{32}")) {
+            throw new IllegalArgumentException("Invalid attestation request");
+        }
+        java.security.KeyStore store = java.security.KeyStore.getInstance("AndroidKeyStore");
+        store.load(null);
+        if (store.containsAlias(alias)) throw new IllegalStateException("Attestation alias already exists");
+        try {
+            java.security.KeyPairGenerator generator = java.security.KeyPairGenerator.getInstance(
+                    android.security.keystore.KeyProperties.KEY_ALGORITHM_EC, "AndroidKeyStore");
+            generator.initialize(new android.security.keystore.KeyGenParameterSpec.Builder(alias,
+                    android.security.keystore.KeyProperties.PURPOSE_SIGN)
+                    .setAlgorithmParameterSpec(new java.security.spec.ECGenParameterSpec("secp256r1"))
+                    .setDigests(android.security.keystore.KeyProperties.DIGEST_SHA256)
+                    .setAttestationChallenge(challenge.clone())
+                    .build());
+            generator.generateKeyPair();
+            java.security.cert.Certificate[] chain = store.getCertificateChain(alias);
+            if (chain == null || chain.length < 2) throw new java.security.GeneralSecurityException("Attestation chain unavailable");
+            return chain;
+        } catch (Exception e) {
+            store.deleteEntry(alias);
+            throw e;
+        }
+    }
+
     private void coverContent() {
         if (privacyCover != null) return;
         ViewGroup root = findViewById(android.R.id.content);
