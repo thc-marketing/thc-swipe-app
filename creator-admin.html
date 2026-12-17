@@ -36,13 +36,14 @@ button:active{transform:scale(.98)}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>body.admin-auth-checking #platformOverview,body.admin-auth-checking #adminNav,body.admin-auth-checking #pendingPanel,body.admin-auth-checking #publishedSection,body.admin-auth-checking #creatorAccountsSection,body.admin-auth-checking #storyReviewSection,body.admin-auth-checking #livestreamApprovalSection,body.admin-auth-checking #officialAnnouncementsSection,body.admin-auth-checking #refresh,body.admin-auth-checking #logout{display:none!important}</style>
 <link rel="stylesheet" href="./mobile.css?v=1">
+<link rel="stylesheet" href="./thc-design-system.css?v=1">
 </head>
-<body class="admin-auth-checking"><main class="wrap">
+<body class="admin-auth-checking thc-admin-dashboard"><main class="wrap">
 <header style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><strong>THC · ADMIN REVIEW</strong></div></header>
 <div class="dashboard-head"><div><div class="eyebrow">Tokyo Hentai Club · Management</div><h1>Creator Admin</h1><p class="muted">Manage creator submissions, published posts, and individual Creator Hub accounts in one place.</p></div><div class="toolbar"><button id="refresh" class="hidden" type="button">↻ Refresh</button><button id="logout" class="hidden" type="button">Sign out</button></div></div>
 <section id="loginCard" class="card">
 <h2>Administrator sign in</h2>
-<form id="loginForm"><label>Email</label><input id="email" class="field" type="email" autocomplete="username" required><label>Password</label><input id="password" class="field" type="password" autocomplete="current-password" required><button class="primary" type="submit">Sign in</button></form>
+<form id="loginForm"><label>Email</label><input id="email" class="field" type="email" autocomplete="username" required><label>Password</label><input id="password" class="field" type="password" autocomplete="current-password" required><div id="tadCaptcha" style="margin:12px 0;max-width:100%"></div><script>window.tadCaptchaReady=function(){window.tadCaptchaId=turnstile.render("#tadCaptcha",{sitekey:"0x4AAAAAAG0C1CtL0oRLyxmR",theme:"dark",size:"flexible"});};window.tadCaptchaToken=function(){const token=window.turnstile&&window.tadCaptchaId!==undefined?turnstile.getResponse(window.tadCaptchaId):"";if(!token)throw new Error("Please complete the security verification and try again.");return token;};window.tadCaptchaReset=function(){if(window.turnstile&&window.tadCaptchaId!==undefined)turnstile.reset(window.tadCaptchaId);};</script><script src="https://challenges.cloudflare.com/turnstile/v0/api.js?onload=tadCaptchaReady&render=explicit" async defer></script><button class="primary" type="submit">Sign in</button></form>
 </section>
 <div class="status" id="status">Sign in with the Supabase Auth account granted administrator access.</div>
 <section id="platformOverview" class="overview hidden" aria-label="THC Creator Platform overview">
@@ -62,6 +63,7 @@ button:active{transform:scale(.98)}
 <button type="button" data-panel="livestreamApprovalSection">Livestream Approval</button>
 <button type="button" data-panel="creatorAccountsSection">Creator Accounts</button>
 <button type="button" data-panel="transactionHistorySection">Transaction History</button>
+<button type="button" data-panel="securityActivitySection">Security Activity <span id="securityAlertCount" hidden style="background:#b91c1c;color:white;border-radius:999px;padding:2px 7px;font-size:12px" aria-label="Recent security alerts"></span></button>
 <a class="nav-link" href="./admin-content.html">Creator Management</a>
 </nav>
 <section id="pendingPanel" class="panel hidden">
@@ -106,6 +108,25 @@ button:active{transform:scale(.98)}
   </table>
  </div>
  <p class="muted" style="font-size:12px;margin-top:12px">Amounts are shown in their original units. Coin activity is shown as coins, not yen. Membership records do not currently store payment amounts, so they are not counted as financial transactions here.</p>
+</section>
+<section class="panel hidden" id="securityActivitySection">
+<div class="panel-heading"><div><h2>Security Activity</h2><p class="muted section-note">Rate-limit violations from the last seven days, grouped by account and minute. Latest 200 records.</p></div><span class="pill-status">Security Monitoring</span></div>
+<button type="button" id="securityRefresh">Refresh security activity</button>
+<div style="margin:18px 0;padding:16px;border:1px solid #80536d;border-radius:12px">
+<h3>Emergency customer controls</h3>
+<p class="muted">Restrict membership access. Staff access is retained. Existing downloaded content and live connections may remain available.</p>
+<label for="emergencyUser">Customer account ID (UUID)</label>
+<input id="emergencyUser" type="text" autocomplete="off" placeholder="Customer account ID">
+<div style="display:flex;flex-wrap:wrap;gap:8px;margin:12px 0">
+<button type="button" data-emergency="suspend">Suspend customer</button>
+<button type="button" data-emergency="resume">Restore customer</button>
+<button type="button" data-emergency="logout">Revoke membership session</button>
+<button type="button" data-emergency="maintenance_on">Enable maintenance</button>
+<button type="button" data-emergency="maintenance_off">Disable maintenance</button>
+</div>
+<p id="emergencyStatus" role="status" aria-live="polite"></p>
+</div>
+<div id="securityActivityRows" role="status" style="margin-top:14px;overflow-wrap:anywhere"></div>
 </section>
 <section class="panel hidden" id="publishedSection">
 <div class="panel-heading"><div><h2>Published Posts</h2><p class="muted section-note">Hide a post to remove it from the public feed, or delete it permanently.</p></div><span class="pill-status">Live Content</span></div>
@@ -213,8 +234,70 @@ button:active{transform:scale(.98)}
   const blob=new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='thc-transaction-history.csv';a.click();URL.revokeObjectURL(url);
  });
 
+ let securityLoadVersion=0,securityAlertGeneration=0,securityAlertTimer=null,securityAlertBusy=false;
+ function stopSecurityAlerts(){
+  securityAlertGeneration++;clearInterval(securityAlertTimer);securityAlertTimer=null;securityAlertBusy=false;
+  const badge=$('securityAlertCount');badge.hidden=true;badge.textContent='';
+ }
+ async function refreshSecurityAlerts(){
+  if(!adminReady||document.hidden||securityAlertBusy)return;
+  const generation=securityAlertGeneration;securityAlertBusy=true;
+  const badge=$('securityAlertCount');
+  try{
+   const {data,error}=await db.rpc('list_security_rate_events');
+   if(!adminReady||generation!==securityAlertGeneration)return;
+   if(error)throw error;
+   const cutoff=Date.now()-15*60*1000;
+   const count=(data||[]).filter(e=>Date.parse(e.minute_bucket)>=cutoff&&Number(e.blocked_count)>=5).length;
+   badge.textContent=String(count);badge.hidden=count===0;
+   badge.title=count+' alert groups in the last 15 minutes (5 or more blocked requests per account, service and minute)';
+  }catch(error){if(adminReady&&generation===securityAlertGeneration){badge.textContent='!';badge.hidden=false;badge.title='Security monitoring unavailable. Open Security Activity to retry.';}}
+  finally{if(generation===securityAlertGeneration)securityAlertBusy=false;}
+ }
+ function startSecurityAlerts(){stopSecurityAlerts();void refreshSecurityAlerts();securityAlertTimer=setInterval(refreshSecurityAlerts,30000);}
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)void refreshSecurityAlerts();});
+
+ async function loadSecurityActivity(){
+  if(!adminReady)return;
+  const version=++securityLoadVersion,box=$('securityActivityRows');
+  box.textContent='Loading security activity…';
+  try{
+   const {data,error}=await db.rpc('list_security_rate_events');
+   if(!adminReady||version!==securityLoadVersion)return;
+   if(error)throw error;
+   box.replaceChildren();
+   if(!data?.length){box.textContent='No recorded rate-limit violations in the last seven days.';return;}
+   for(const event of data){
+    const card=document.createElement('article');card.className='card';
+    const title=document.createElement('strong');title.textContent=({media:'Private media',live:'Livestream',translation:'Translation'}[event.endpoint]||'API')+' — rate limit exceeded';
+    const details=document.createElement('p');details.className='muted';details.textContent=new Date(event.minute_bucket).toLocaleString('en-GB',{timeZone:'Asia/Tokyo'})+' JST · '+event.blocked_count+' blocked requests';
+    const account=document.createElement('p');account.textContent='Account ID: '+event.user_id;
+    card.append(title,details,account);box.append(card);
+   }
+  }catch(error){if(adminReady&&version===securityLoadVersion)box.textContent='Could not load security activity: '+(error?.message||'Please try again.');}
+ }
+ $('securityRefresh').onclick=loadSecurityActivity;
+ let emergencyBusy=false;
+ document.querySelectorAll('[data-emergency]').forEach(button=>button.addEventListener('click',async()=>{
+  if(!adminReady||emergencyBusy)return;
+  const action=button.dataset.emergency, global=action.startsWith('maintenance_');
+  const user=global?null:$('emergencyUser').value.trim();
+  const status=$('emergencyStatus');
+  if(!global&&!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(user)){status.textContent='Enter a valid customer account ID.';return;}
+  if(!confirm(button.textContent+' for '+(global?'ALL customers':user)+'?'))return;
+  emergencyBusy=true;
+  document.querySelectorAll('[data-emergency]').forEach(b=>b.disabled=true);
+  status.textContent='Applying security control…';
+  try{
+   const {error}=await db.rpc('set_customer_emergency_control',{p_user:user,p_action:action});
+   if(error)throw error;
+   if(adminReady)status.textContent='Applied: '+button.textContent+(global?' (all customers)':' ('+user+')');
+  }catch(error){if(adminReady)status.textContent='Failed: '+(error.message||'Please retry.');}
+  finally{emergencyBusy=false;document.querySelectorAll('[data-emergency]').forEach(b=>b.disabled=false);}
+ }));
  function setAdminPanel(id){
-  ['pendingPanel','publishedSection','creatorAccountsSection','storyReviewSection','livestreamApprovalSection','officialAnnouncementsSection','transactionHistorySection'].forEach(panel=>$(panel).classList.toggle('hidden',panel!==id));
+  if(id==='securityActivitySection')void loadSecurityActivity();
+  ['pendingPanel','publishedSection','creatorAccountsSection','storyReviewSection','livestreamApprovalSection','officialAnnouncementsSection','transactionHistorySection','securityActivitySection'].forEach(panel=>$(panel).classList.toggle('hidden',panel!==id));
   document.querySelectorAll('#adminNav button').forEach(btn=>btn.classList.toggle('active',btn.dataset.panel===id));
  }
  document.querySelectorAll('#adminNav button').forEach(btn=>btn.addEventListener('click',()=>setAdminPanel(btn.dataset.panel)));
@@ -419,11 +502,14 @@ button:active{transform:scale(.98)}
  let adminReady=false,adminBusy=false;
  function showAdminLogin(message){
   adminReady=false;
+  $('emergencyUser').value='';$('emergencyStatus').textContent='';
+  stopSecurityAlerts();
+  securityLoadVersion++;
   document.body.classList.add('admin-auth-checking');
   $('loginCard').classList.remove('hidden');
-  ['platformOverview','adminNav','pendingPanel','publishedSection','creatorAccountsSection','storyReviewSection','livestreamApprovalSection','officialAnnouncementsSection'].forEach(id=>$(id)?.classList.add('hidden'));
+  ['platformOverview','adminNav','pendingPanel','publishedSection','creatorAccountsSection','storyReviewSection','livestreamApprovalSection','officialAnnouncementsSection','transactionHistorySection','securityActivitySection'].forEach(id=>$(id)?.classList.add('hidden'));
   $('refresh').classList.add('hidden');$('logout').classList.add('hidden');
-  ['queue','publishedQueue','officialAnnouncementList'].forEach(id=>$(id)?.replaceChildren());
+  ['queue','publishedQueue','officialAnnouncementList','securityActivityRows','transactionRows'].forEach(id=>$(id)?.replaceChildren());
   if(message)say(message);
  }
  async function activateAdmin(){
@@ -438,12 +524,54 @@ button:active{transform:scale(.98)}
     showAdminLogin('Access denied. This account is not authorized for Creator Admin.');
     return;
    }
+   const {data:aal,error:aalError}=await db.auth.mfa.getAuthenticatorAssuranceLevel();
+   if(aalError)throw aalError;
+   if(aal.currentLevel!=='aal2'){
+    showAdminLogin('Administrator two-factor verification required.');
+    const {data:factors,error:factorError}=await db.auth.mfa.listFactors();
+    if(factorError)throw factorError;
+    let factor=factors.totp.find(f=>f.status==='verified');
+    let setup=null;
+    if(!factor){
+     for(const old of factors.all.filter(f=>f.factor_type==='totp'&&f.status==='unverified')){
+      const {error}=await db.auth.mfa.unenroll({factorId:old.id});if(error)throw error;
+     }
+     const {data,error}=await db.auth.mfa.enroll({factorType:'totp',friendlyName:'Tokyo After Dark Admin'});
+     if(error)throw error;factor=data;setup=data.totp;
+    }
+    const dialog=document.createElement('dialog');
+    dialog.style.cssText='background:#17101c;color:white;border:1px solid #ff91c2;border-radius:16px;padding:24px;width:min(420px,90vw);max-height:90vh;overflow:auto';
+    const form=document.createElement('form');
+    const heading=document.createElement('h2');heading.textContent=setup?'Set up administrator verification':'Administrator verification';form.append(heading);
+    if(setup){
+     const img=document.createElement('img');img.alt='Authenticator setup QR code';img.src=setup.qr_code;img.style.cssText='width:200px;max-width:100%;background:white';form.append(img);
+     const secret=document.createElement('p');secret.textContent='Manual setup key: '+setup.secret;secret.style.overflowWrap='anywhere';form.append(secret);
+    }
+    const label=document.createElement('label');label.textContent='Enter the six-digit code from your authenticator app';
+    const input=document.createElement('input');input.type='text';input.inputMode='numeric';input.autocomplete='one-time-code';input.pattern='[0-9]{6}';input.maxLength=6;input.required=true;label.append(input);form.append(label);
+    const status=document.createElement('p');status.setAttribute('role','status');form.append(status);
+    const verify=document.createElement('button');verify.type='submit';verify.textContent='Verify & Sign In';form.append(verify);
+    const cancel=document.createElement('button');cancel.type='button';cancel.textContent='Cancel and sign out';form.append(cancel);
+    dialog.append(form);document.body.append(dialog);
+    const passed=await new Promise(resolve=>{
+     cancel.onclick=()=>resolve(false);dialog.addEventListener('cancel',e=>{e.preventDefault();resolve(false)});
+     form.onsubmit=async e=>{e.preventDefault();verify.disabled=true;cancel.disabled=true;try{
+      const {error}=await db.auth.mfa.challengeAndVerify({factorId:factor.id,code:input.value.trim()});if(error)throw error;
+      const {data,error:checkError}=await db.auth.mfa.getAuthenticatorAssuranceLevel();if(checkError||data?.currentLevel!=='aal2')throw new Error('Verification not confirmed. Please retry.');
+      resolve(true);
+     }catch(err){status.textContent=err.message||'Verification failed';verify.disabled=false;cancel.disabled=false;}};
+     dialog.showModal();
+    });
+    dialog.close();dialog.remove();
+    if(!passed){await db.auth.signOut({scope:'local'});showAdminLogin('Verification cancelled.');return;}
+   }
    adminReady=true;
+   startSecurityAlerts();
    document.body.classList.remove('admin-auth-checking');
    $('loginCard').classList.add('hidden');$('platformOverview').classList.remove('hidden');$('adminNav').classList.remove('hidden');
    $('refresh').classList.remove('hidden');$('logout').classList.remove('hidden');
    $('publishedSection').classList.remove('hidden');$('creatorAccountsSection').classList.remove('hidden');
-   $('pendingPanel').classList.remove('hidden');const requestedPanel=new URLSearchParams(window.location.search).get('panel');const allowedPanels=['pendingPanel','officialAnnouncementsSection','publishedSection','storyReviewSection','livestreamApprovalSection','creatorAccountsSection','transactionHistorySection'];setAdminPanel(allowedPanels.includes(requestedPanel)?requestedPanel:'pendingPanel');
+   $('pendingPanel').classList.remove('hidden');const requestedPanel=new URLSearchParams(window.location.search).get('panel');const allowedPanels=['pendingPanel','officialAnnouncementsSection','publishedSection','storyReviewSection','livestreamApprovalSection','creatorAccountsSection','transactionHistorySection','securityActivitySection'];setAdminPanel(allowedPanels.includes(requestedPanel)?requestedPanel:'pendingPanel');
    await loadPlatformOverview();await loadTransactionHistory();await loadQueue();await loadPublished();await loadStoryQueue();await loadLivestreamApprovalQueue();await loadCreatorAccounts();await loadOfficialAnnouncementAdmin();
   }catch(err){showAdminLogin('Administrator verification failed: '+(err?.message||String(err)))}
   finally{adminBusy=false}
@@ -451,9 +579,9 @@ button:active{transform:scale(.98)}
  $('loginForm').onsubmit=async e=>{
   e.preventDefault();const button=$('loginForm').querySelector('button[type="submit"]');if(button)button.disabled=true;
   say('Verifying administrator credentials…');
-  try{const {error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)throw error;await activateAdmin()}
+  try{const {error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value,options:{captchaToken:tadCaptchaToken()}});if(error)throw error;await activateAdmin()}
   catch(err){showAdminLogin('Sign-in failed: '+(err?.message||String(err)))}
-  finally{if(button)button.disabled=false}
+  finally{tadCaptchaReset();if(button)button.disabled=false}
  };
  $('refresh').onclick=async()=>{if(!adminReady)return;await activateAdmin()};
  $('logout').onclick=async()=>{

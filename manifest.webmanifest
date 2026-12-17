@@ -1,0 +1,24 @@
+{
+  "id": "/",
+  "name": "Tokyo After Dark",
+  "short_name": "Tokyo After Dark",
+  "start_url": "/login.html",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#100d14",
+  "theme_color": "#100d14",
+  "icons": [
+    {
+      "src": "/thc-app-icon.svg",
+      "sizes": "192x192 512x512",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/thc-logo.png",
+      "sizes": "828x809",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
