@@ -1921,7 +1921,7 @@ loadProfiles();
           <span>I confirm I am at least 18 years old and agree to the applicable terms and privacy policy.</span>
         </label>
       </div>
-      <button class="authsubmit" id="authSubmit" type="submit">Create account</button>
+      <div id="tadCaptcha" style="margin:12px 0;max-width:100%"></div><script>window.tadCaptchaReady=function(){window.tadCaptchaId=turnstile.render("#tadCaptcha",{sitekey:"0x4AAAAAAG0C1CtL0oRLyxmR",theme:"dark",size:"flexible"});};window.tadCaptchaToken=function(){const token=window.turnstile&&window.tadCaptchaId!==undefined?turnstile.getResponse(window.tadCaptchaId):"";if(!token)throw new Error("Please complete the security verification and try again.");return token;};window.tadCaptchaReset=function(){if(window.turnstile&&window.tadCaptchaId!==undefined)turnstile.reset(window.tadCaptchaId);};</script><script src="https://challenges.cloudflare.com/turnstile/v0/api.js?onload=tadCaptchaReady&render=explicit" async defer></script><button class="authsubmit" id="authSubmit" type="submit">Create account</button>
     </form>
     <p id="authMessage" role="status" aria-live="polite"></p>
     <p id="authSwitchText">Already registered?
@@ -2019,6 +2019,7 @@ logoutBtn.onclick = async () => {
           email,
           password,
           options: {
+            captchaToken: tadCaptchaToken(),
             data: {
               display_name: $("authName").value.trim(),
               adult_confirmed: true
@@ -2026,7 +2027,7 @@ logoutBtn.onclick = async () => {
           }
         });
       } else {
-        result = await client.auth.signInWithPassword({ email, password });
+        result = await client.auth.signInWithPassword({ email, password, options:{captchaToken:tadCaptchaToken()} });
       }
 
       if (result.error) throw result.error;
@@ -2049,6 +2050,7 @@ logoutBtn.onclick = async () => {
     } catch (error) {
       say(error.message || "Something went wrong. Please try again.", true);
     } finally {
+      tadCaptchaReset();
       $("authSubmit").disabled = false;
       $("authSubmit").textContent = mode === "login" ? "Log in" : "Create account";
     }
