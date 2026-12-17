@@ -12,8 +12,8 @@
   "previews": {},
   "ratelimits": [
     {
-      "name": "DEV_PAGE_LIMIT",
-      "namespace_id": "2601211",
+      "name": "PROD_PAGE_LIMIT",
+      "namespace_id": "2601212",
       "simple": {
         "limit": 120,
         "period": 60

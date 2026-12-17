@@ -1,4 +1,4 @@
-const DEV_HOST = "redesign-professional-ui-thc-swipe-app.thc-girls.workers.dev";
+const PROD_HOST = "thc-swipe-app.thc-girls.workers.dev";
 function secure(response) {
   const h = new Headers(response.headers);
   h.set("X-Content-Type-Options", "nosniff");
@@ -11,12 +11,14 @@ function secure(response) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    if (url.hostname === DEV_HOST) {
+    // Prevent release-candidate preview hostnames from accessing the production frontend.
+    if (url.hostname !== PROD_HOST) return secure(new Response("Production release candidate is not available on this hostname.", {status: 403, headers: {"Cache-Control": "no-store"}}));
+    {
       if (!["GET","HEAD"].includes(request.method)) return secure(new Response("Method not allowed",{status:405,headers:{Allow:"GET, HEAD","Cache-Control":"no-store"}}));
-      if (env.DEV_PAGE_LIMIT && (request.headers.get("Sec-Fetch-Mode")==="navigate" || /\.html$/i.test(url.pathname) || url.pathname==="/")) {
+      if (env.PROD_PAGE_LIMIT && (request.headers.get("Sec-Fetch-Mode")==="navigate" || /\.html$/i.test(url.pathname) || url.pathname==="/")) {
         const ip=request.headers.get("CF-Connecting-IP");
         if (ip) {
-          const {success}=await env.DEV_PAGE_LIMIT.limit({key:ip});
+          const {success}=await env.PROD_PAGE_LIMIT.limit({key:ip});
           if (!success) return secure(new Response("Too many requests",{status:429,headers:{"Retry-After":"60","Cache-Control":"no-store"}}));
         }
       }
@@ -27,6 +29,6 @@ export default {
       if (assetResponse.status !== 404) response=assetResponse;
     }
     if (!response) response=url.pathname.startsWith("/api/") ? Response.json({error:"API endpoint not found"},{status:404}) : new Response("Page not found",{status:404,headers:{"content-type":"text/plain; charset=utf-8"}});
-    return url.hostname===DEV_HOST ? secure(response) : response;
+    return secure(response);
   }
 };

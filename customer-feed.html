@@ -48,8 +48,8 @@ button:active{transform:scale(.98)}
 </style>
 <script>
 window.__thcMembershipGate=(async()=>{
- const URL='https://lsnovkbiyrmjvbfbvold.supabase.co';
- const KEY='sb_publishable_lqJIutZiKTbpCr-SqrTPPw_rlR43QhO';
+ const URL='https://dvvyqpdaoprzrarotuin.supabase.co';
+ const KEY='sb_publishable_Gr1caEBRuLlT-ieg8Ssh1A_DOurj_24';
  try{
   const db=window.supabase.createClient(URL,KEY);
   const {data:{user},error}=await db.auth.getUser();
@@ -89,7 +89,7 @@ window.__thcMembershipGate=(async()=>{
 <script>
 window.thcPrivateMedia=async function(db,bucket,path){
 try{const {data:{session}}=await db.auth.getSession();if(!session)throw new Error('Sign in required');
-const r=await fetch('https://lsnovkbiyrmjvbfbvold.supabase.co/functions/v1/thc-private-media?bucket='+encodeURIComponent(bucket)+'&path='+encodeURIComponent(path),{headers:{Authorization:'Bearer '+session.access_token,apikey:'sb_publishable_lqJIutZiKTbpCr-SqrTPPw_rlR43QhO'},cache:'no-store'});
+const r=await fetch('https://dvvyqpdaoprzrarotuin.supabase.co/functions/v1/thc-private-media?bucket='+encodeURIComponent(bucket)+'&path='+encodeURIComponent(path),{headers:{Authorization:'Bearer '+session.access_token,apikey:'sb_publishable_Gr1caEBRuLlT-ieg8Ssh1A_DOurj_24'},cache:'no-store'});
 if(!r.ok)throw new Error('Media unavailable');const signedUrl=URL.createObjectURL(await r.blob());window.addEventListener('pagehide',()=>URL.revokeObjectURL(signedUrl),{once:true});return {data:{signedUrl},error:null};
 }catch(error){return {data:null,error};}
 };
@@ -107,8 +107,8 @@ if(!r.ok)throw new Error('Media unavailable');const signedUrl=URL.createObjectUR
 <script>
 (async () => {
  if(!(await window.__thcMembershipGate))return;
- const SUPABASE_URL='https://lsnovkbiyrmjvbfbvold.supabase.co';
- const SUPABASE_KEY='sb_publishable_lqJIutZiKTbpCr-SqrTPPw_rlR43QhO';
+ const SUPABASE_URL='https://dvvyqpdaoprzrarotuin.supabase.co';
+ const SUPABASE_KEY='sb_publishable_Gr1caEBRuLlT-ieg8Ssh1A_DOurj_24';
  const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
  const {data:verified,error:authError}=await db.auth.getUser();
  if(authError||!verified?.user){location.replace('/login.html?next='+encodeURIComponent(location.pathname+location.search));return;}

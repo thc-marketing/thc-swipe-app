@@ -202,8 +202,8 @@ body.profile-view-only .app{display:none!important}
 <style>html{visibility:hidden}html.thc-membership-ready{visibility:visible}</style>
 <script>
 window.__thcMembershipGate=(async()=>{
- const URL='https://lsnovkbiyrmjvbfbvold.supabase.co';
- const KEY='sb_publishable_lqJIutZiKTbpCr-SqrTPPw_rlR43QhO';
+ const URL='https://dvvyqpdaoprzrarotuin.supabase.co';
+ const KEY='sb_publishable_Gr1caEBRuLlT-ieg8Ssh1A_DOurj_24';
  try{
   // Share the authenticated Supabase client with the profile loader below.
   window.thcSupabase=window.thcSupabase||window.supabase.createClient(URL,KEY);
@@ -245,7 +245,7 @@ window.__thcMembershipGate=(async()=>{
 <script>
 window.thcPrivateMedia=async function(db,bucket,path){
 try{const {data:{session}}=await db.auth.getSession();if(!session)throw new Error('Sign in required');
-const r=await fetch('https://lsnovkbiyrmjvbfbvold.supabase.co/functions/v1/thc-private-media?bucket='+encodeURIComponent(bucket)+'&path='+encodeURIComponent(path),{headers:{Authorization:'Bearer '+session.access_token,apikey:'sb_publishable_lqJIutZiKTbpCr-SqrTPPw_rlR43QhO'},cache:'no-store'});
+const r=await fetch('https://dvvyqpdaoprzrarotuin.supabase.co/functions/v1/thc-private-media?bucket='+encodeURIComponent(bucket)+'&path='+encodeURIComponent(path),{headers:{Authorization:'Bearer '+session.access_token,apikey:'sb_publishable_Gr1caEBRuLlT-ieg8Ssh1A_DOurj_24'},cache:'no-store'});
 if(!r.ok)throw new Error('Media unavailable');const signedUrl=URL.createObjectURL(await r.blob());window.addEventListener('pagehide',()=>URL.revokeObjectURL(signedUrl),{once:true});return {data:{signedUrl},error:null};
 }catch(error){return {data:null,error};}
 };
@@ -1186,8 +1186,8 @@ async function loadGirlCreatorPosts(p) {
   postsStatus.textContent = "Loading posts…";
   try {
     const feedDb = window.thcSupabase || window.supabase.createClient(
-      "https://lsnovkbiyrmjvbfbvold.supabase.co",
-      "sb_publishable_lqJIutZiKTbpCr-SqrTPPw_rlR43QhO"
+      "https://dvvyqpdaoprzrarotuin.supabase.co",
+      "sb_publishable_Gr1caEBRuLlT-ieg8Ssh1A_DOurj_24"
     );
     const { data: authData, error: authError } = await feedDb.auth.getUser();
     if (authError || !authData?.user) {
@@ -1467,7 +1467,7 @@ async function openGirlProfile(p) {
 
   (async()=>{
     try {
-      const fdb=window.thcSupabase||window.supabase.createClient("https://lsnovkbiyrmjvbfbvold.supabase.co","sb_publishable_lqJIutZiKTbpCr-SqrTPPw_rlR43QhO");
+      const fdb=window.thcSupabase||window.supabase.createClient("https://dvvyqpdaoprzrarotuin.supabase.co","sb_publishable_Gr1caEBRuLlT-ieg8Ssh1A_DOurj_24");
       const {data:comp,error:compErr}=await fdb.from("companion_profiles").select("creator_user_id,photos,photo_url,rank,area,age,height,measurements,body_type,english,smoke,tattoos").eq("id",p.id).maybeSingle();
       if(compErr)throw compErr;
       const creatorId=comp?.creator_user_id;
@@ -1525,7 +1525,7 @@ async function openGirlProfile(p) {
   mainPhoto.alt = p.displayName || "Profile photo";
   let adminGalleryPhotos=[];
   try{
-    const gdb=window.thcSupabase||window.supabase.createClient("https://lsnovkbiyrmjvbfbvold.supabase.co","sb_publishable_lqJIutZiKTbpCr-SqrTPPw_rlR43QhO");
+    const gdb=window.thcSupabase||window.supabase.createClient("https://dvvyqpdaoprzrarotuin.supabase.co","sb_publishable_Gr1caEBRuLlT-ieg8Ssh1A_DOurj_24");
     const {data:galleryRow,error:galleryError}=await gdb.from("companion_profiles").select("photos,photo_url").eq("id",p.id).maybeSingle();
     if(galleryError)throw galleryError;
     // companion-gallery is a PRIVATE bucket. Convert stored object URLs/paths
@@ -1594,7 +1594,7 @@ async function openGirlProfile(p) {
   // Load the structured profile fields maintained in Creator Admin.
   let hasStructuredDetails = false;
   try {
-    const detailDb=window.thcSupabase||window.supabase.createClient("https://lsnovkbiyrmjvbfbvold.supabase.co","sb_publishable_lqJIutZiKTbpCr-SqrTPPw_rlR43QhO");
+    const detailDb=window.thcSupabase||window.supabase.createClient("https://dvvyqpdaoprzrarotuin.supabase.co","sb_publishable_Gr1caEBRuLlT-ieg8Ssh1A_DOurj_24");
     const {data:structured,error:structuredError}=await detailDb.from("companion_profiles").select("bio,rank,area,age,height,measurements,body_type,english,smoke,tattoos").eq("id",p.id).maybeSingle();
     if(structuredError)throw structuredError;
     if(structured){
@@ -1934,8 +1934,8 @@ loadProfiles();
 (async () => {
   if(!(await window.__thcMembershipGate))return;
   const client = window.supabase.createClient(
-    "https://lsnovkbiyrmjvbfbvold.supabase.co",
-    "sb_publishable_lqJIutZiKTbpCr-SqrTPPw_rlR43QhO"
+    "https://dvvyqpdaoprzrarotuin.supabase.co",
+    "sb_publishable_Gr1caEBRuLlT-ieg8Ssh1A_DOurj_24"
   );window.thcSupabase = client;
 
   const $ = id => document.getElementById(id);
