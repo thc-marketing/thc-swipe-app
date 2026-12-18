@@ -23,6 +23,17 @@ export default {
         }
       }
     }
+    if (url.pathname === "/downloads/tokyo-after-dark.apk") {
+      const asset = env.ASSETS && await env.ASSETS.fetch(request);
+      if (!asset || ![200,206,304].includes(asset.status) || /text\/html/i.test(asset.headers.get("Content-Type") || "")) {
+        return secure(new Response("Android APK is not available.", {status:404, headers:{"Cache-Control":"no-store"}}));
+      }
+      const headers = new Headers(asset.headers);
+      headers.set("Content-Type", "application/vnd.android.package-archive");
+      headers.set("Content-Disposition", 'attachment; filename="Tokyo-After-Dark.apk"');
+      headers.set("Cache-Control", "no-store");
+      return secure(new Response(asset.body, {status:asset.status, statusText:asset.statusText, headers}));
+    }
     let response;
     if (env.ASSETS) {
       const assetResponse = await env.ASSETS.fetch(request);

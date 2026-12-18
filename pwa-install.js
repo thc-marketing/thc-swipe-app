@@ -7,8 +7,8 @@ if(nativeAndroid){
   document.documentElement.classList.add('thc-standalone');
   return;
 }
-// Set this only after the exact signed production APK has been verified and hosted.
-const androidApkUrl=null;
+// Verified production APK; hosted as a same-origin download.
+const androidApkUrl='/downloads/tokyo-after-dark.apk';
 const ios=/iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const android=/Android/i.test(navigator.userAgent);
 const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
