@@ -23,6 +23,7 @@
 <div class="actions"><a id="loginLink" class="button secondary" href="./login.html">Log in / Create account</a><a class="button secondary" href="./preview.html">View app preview</a><button id="signOut" class="secondary" type="button" hidden>Sign out</button></div>
 <p class="small">Monthly payments are not available yet. THC is preparing payment integration. No payment will be taken on this page, and no membership is activated automatically.</p>
 </section></main>
+<script src="/customer-session.js?v=1"></script>
 <script>
 (async()=>{
  const URL='https://dvvyqpdaoprzrarotuin.supabase.co',KEY='sb_publishable_Gr1caEBRuLlT-ieg8Ssh1A_DOurj_24';
@@ -32,9 +33,9 @@
   if(error)throw error;
   if(!user){$('membershipStatus').textContent='Please log in or create an account to check membership access.';return;}
   $('loginLink').hidden=true;$('signOut').hidden=false;
-  const {data:allowed,error:accessError}=await db.rpc('has_membership_access');
-  if(accessError)throw accessError;
-  if(allowed===true){$('membershipStatus').textContent='Your membership is active.';$('membershipDetails').textContent='You have full access to the THC app.';const link=document.createElement('a');link.className='button';link.href='./index.html';link.textContent='Enter the app';$('loginLink').replaceWith(link);return;}
+  const access=await window.thcCustomerSession.status(db);
+  if(access==="session_replaced"){await window.thcCustomerSession.replaceSession(db);return;}
+  if(access==="allowed"){$('membershipStatus').textContent='Your membership is active.';$('membershipDetails').textContent='You have full access to the THC app.';const link=document.createElement('a');link.className='button';link.href='./index.html';link.textContent='Enter the app';$('loginLink').replaceWith(link);return;}
   const {data:row,error:rowError}=await db.from('client_memberships').select('status,current_period_end').eq('user_id',user.id).maybeSingle();
   if(rowError)throw rowError;
   $('membershipStatus').textContent='Your account does not currently have an active membership.';

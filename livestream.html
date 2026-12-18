@@ -2,42 +2,13 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>THC Live</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>html{visibility:hidden}html.thc-membership-ready{visibility:visible}</style>
+<script src="/customer-session.js?v=1"></script>
 <script>
-window.__thcMembershipGate=(async()=>{
+window.__thcMembershipGate=(()=>{
  const URL='https://dvvyqpdaoprzrarotuin.supabase.co';
  const KEY='sb_publishable_Gr1caEBRuLlT-ieg8Ssh1A_DOurj_24';
- try{
-  const db=window.supabase.createClient(URL,KEY);
-  const {data:{user},error}=await db.auth.getUser();
-  if(error||!user){location.replace('/login.html?next='+encodeURIComponent(location.pathname+location.search));return false;}
-  const {data:allowed,error:membershipError}=await db.rpc('has_membership_access');
-  if(membershipError||allowed!==true){location.replace('/preview.html');return false;}
-  // Re-check membership while the page stays open so expiry revokes access without requiring logout.
-  if(!window.__thcMembershipWatchdogStarted){
-   window.__thcMembershipWatchdogStarted=true;
-   const recheckMembership=async()=>{
-    try{
-     const {data:stillAllowed,error:checkError}=await db.rpc('has_membership_access');
-     if(checkError||stillAllowed!==true){
-      document.documentElement.classList.remove('thc-membership-ready');
-      location.replace('/preview.html');
-     }
-    }catch(_){
-     document.documentElement.classList.remove('thc-membership-ready');
-     location.replace('/preview.html');
-    }
-   };
-   window.setInterval(recheckMembership,30000);
-   document.addEventListener('visibilitychange',()=>{if(!document.hidden)recheckMembership();});
-   window.addEventListener('focus',recheckMembership);
-  }
-  document.documentElement.classList.add('thc-membership-ready');
-  return true;
- }catch(error){
-  console.error('Membership verification failed',error);
-  location.replace('/preview.html');
-  return false;
- }
+ const db=window.supabase.createClient(URL,KEY);
+ return window.thcCustomerSession.start(db);
 })();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/livekit-client@2.13.3/dist/livekit-client.umd.min.js"></script>
@@ -82,6 +53,7 @@ async function enter(data){current=data.session;room=new LivekitClient.Room({ada
 const demoGiftItems={heart:{emoji:'💖',name:'Heart',coins:10},rose:{emoji:'🌹',name:'Rose',coins:50},champagne:{emoji:'🥂',name:'Champagne',coins:150},crown:{emoji:'👑',name:'Diamond Crown',coins:1000}};let demoCoinBalance=5000;function showGift(payload,participant){try{const bytes=payload instanceof Uint8Array?payload:new Uint8Array(payload);const item=JSON.parse(new TextDecoder().decode(bytes));if(item.type!=='thc-demo-gift'||!demoGiftItems[item.gift])return;const gift=demoGiftItems[item.gift],pop=document.createElement('div');pop.className='gift-pop';const emoji=document.createElement('span');emoji.className='emoji';emoji.textContent=gift.emoji;const title=document.createElement('strong');title.textContent=(item.sender||'A viewer')+' sent '+gift.name;const note=document.createElement('small');note.textContent='TEST GIFT · '+gift.coins.toLocaleString()+' demo coins';pop.append(emoji,title,note);$('giftAnimation').replaceChildren(pop);setTimeout(()=>{if(pop.isConnected)pop.remove()},3000);const line=document.createElement('div');line.className='msg';line.textContent='🎁 '+(item.sender||'A viewer')+' sent '+gift.name+' (demo)';$('chat').append(line);$('chat').scrollTop=$('chat').scrollHeight}catch(e){console.warn('Could not display demo gift',e)}}async function sendDemoGift(key){const gift=demoGiftItems[key];if(!gift||!room||!current)return;if(demoCoinBalance<gift.coins){say('Not enough demo coins.');return}demoCoinBalance-=gift.coins;$('demoCoins').textContent='Demo coins: '+demoCoinBalance.toLocaleString();try{const payload=new TextEncoder().encode(JSON.stringify({type:'thc-demo-gift',gift:key,sender:'A viewer',sentAt:Date.now()}));await room.localParticipant.publishData(payload,{reliable:true});showGift(payload,user);say('Demo gift sent. No real money was charged.')}catch(e){demoCoinBalance+=gift.coins;$('demoCoins').textContent='Demo coins: '+demoCoinBalance.toLocaleString();say('Could not send demo gift: '+e.message)}}document.querySelectorAll('[data-gift]').forEach(button=>button.addEventListener('click',()=>{sendDemoGift(button.dataset.gift);setGiftPanelOpen(false)}));function setGiftPanelOpen(open){$('giftPanel').classList.toggle('hidden',!open);$('giftToggle').setAttribute('aria-expanded',String(open));$('giftToggle').setAttribute('aria-label',open?'Close gifts':'Open gifts')} $('giftToggle').addEventListener('click',()=>setGiftPanelOpen($('giftPanel').classList.contains('hidden')));$('giftClose').addEventListener('click',()=>setGiftPanelOpen(false));async function join(id){try{say('Connecting to livestream…');const data=await api('join',{sessionId:id});await enter(data);say('You joined the livestream.')}catch(e){say(e.message)}}
 let viewerCountTimer=null;function updateViewerCount(){if(!room||!current)return;const hostId=current.creator_id;const remote=[...room.remoteParticipants.values()].filter(p=>p.identity!==hostId).length;const localIsViewer=user?.id!==hostId;$('viewerCount').textContent=String(remote+(localIsViewer?1:0))}async function loadChat(){if(!current)return;const {data,error}=await db.from('live_chat_messages').select('id,user_id,message,created_at').eq('live_session_id',current.id).order('created_at',{ascending:true}).limit(100);if(error)return;const ids=[...new Set((data||[]).map(m=>m.user_id).filter(Boolean))];const names=new Map();if(ids.length){const [{data:customers},{data:creators}]=await Promise.all([db.from('customer_profiles').select('user_id,username').in('user_id',ids),db.from('creator_profiles').select('user_id,display_name').in('user_id',ids)]);for(const p of customers||[])if(p.username)names.set(p.user_id,'@'+p.username);for(const p of creators||[])if(p.display_name)names.set(p.user_id,p.display_name)}const box=$('chat');box.replaceChildren();for(const m of data||[]){const line=document.createElement('div');line.className='msg';const who=document.createElement('b');who.textContent=m.user_id===user.id?'You':(names.get(m.user_id)||'Member');const message=document.createElement('span');message.textContent=' '+m.message;line.append(who,message);box.append(line)}box.scrollTop=box.scrollHeight}
 $('chatForm').onsubmit=async e=>{e.preventDefault();if(!current)return;const value=$('chatInput').value.trim();if(!value)return;const {error}=await db.from('live_chat_messages').insert({live_session_id:current.id,user_id:user.id,message:value});if(error){say(error.message);return}$('chatInput').value='';await loadChat()};
+window.addEventListener('thc-session-replaced',()=>{if(room){try{room.disconnect()}catch(_){}}});
 async function leave(){if(chatTimer)clearInterval(chatTimer);chatTimer=null;if(viewerCountTimer)clearInterval(viewerCountTimer);viewerCountTimer=null;if(room){await room.disconnect();room=null}current=null;$('room').classList.add('hidden');$('liveList').classList.remove('hidden');await loadSessions()}
 $('leave').onclick=leave;
 $('end').onclick=async()=>{if(!current)return;try{await api('end',{sessionId:current.id});await leave();say('Livestream ended.')}catch(e){say(e.message)}};

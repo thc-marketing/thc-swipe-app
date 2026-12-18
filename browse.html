@@ -200,44 +200,13 @@ body.profile-view-only .app{display:none!important}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>html{visibility:hidden}html.thc-membership-ready{visibility:visible}</style>
+<script src="/customer-session.js?v=1"></script>
 <script>
-window.__thcMembershipGate=(async()=>{
+window.__thcMembershipGate=(()=>{
  const URL='https://dvvyqpdaoprzrarotuin.supabase.co';
  const KEY='sb_publishable_Gr1caEBRuLlT-ieg8Ssh1A_DOurj_24';
- try{
-  // Share the authenticated Supabase client with the profile loader below.
-  window.thcSupabase=window.thcSupabase||window.supabase.createClient(URL,KEY);
-  const db=window.thcSupabase;
-  const {data:{user},error}=await db.auth.getUser();
-  if(error||!user){location.replace('/login.html?next='+encodeURIComponent(location.pathname+location.search));return false;}
-  const {data:allowed,error:membershipError}=await db.rpc('has_membership_access');
-  if(membershipError||allowed!==true){location.replace('/preview.html');return false;}
-  // Re-check membership while the page stays open so expiry revokes access without requiring logout.
-  if(!window.__thcMembershipWatchdogStarted){
-   window.__thcMembershipWatchdogStarted=true;
-   const recheckMembership=async()=>{
-    try{
-     const {data:stillAllowed,error:checkError}=await db.rpc('has_membership_access');
-     if(checkError||stillAllowed!==true){
-      document.documentElement.classList.remove('thc-membership-ready');
-      location.replace('/preview.html');
-     }
-    }catch(_){
-     document.documentElement.classList.remove('thc-membership-ready');
-     location.replace('/preview.html');
-    }
-   };
-   window.setInterval(recheckMembership,30000);
-   document.addEventListener('visibilitychange',()=>{if(!document.hidden)recheckMembership();});
-   window.addEventListener('focus',recheckMembership);
-  }
-  document.documentElement.classList.add('thc-membership-ready');
-  return true;
- }catch(error){
-  console.error('Membership verification failed',error);
-  location.replace('/preview.html');
-  return false;
- }
+ window.thcSupabase=window.thcSupabase||window.supabase.createClient(URL,KEY);const db=window.thcSupabase;
+ return window.thcCustomerSession.start(db);
 })();
 </script>
 <link rel="stylesheet" href="./mobile.css?v=1">

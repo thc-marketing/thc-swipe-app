@@ -63,6 +63,7 @@ nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.navlink{display:inli
 </div></section>
 <p class="footer-note">Preview only · No private creator names, photos, posts, messages or livestreams are loaded here.</p>
 </main>
+<script src="/customer-session.js?v=1"></script>
 <script>
 (async()=>{
  const db=window.supabase.createClient("https://dvvyqpdaoprzrarotuin.supabase.co","sb_publishable_Gr1caEBRuLlT-ieg8Ssh1A_DOurj_24");
@@ -70,9 +71,9 @@ nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.navlink{display:inli
   const {data:{user},error}=await db.auth.getUser();
   if(error)throw error;
   if(!user){if(new URLSearchParams(location.search).get("confirmation")==="pending"){const note=document.createElement("p");note.className="footer-note";note.textContent="Your account has been created. Check your email to confirm your address, then log in to continue.";document.querySelector(".footer-note").after(note);}return;}
-  const {data:allowed,error:membershipError}=await db.rpc("has_membership_access");
-  if(membershipError)throw membershipError;
-  if(allowed===true){location.replace("./index.html");return;}
+  const access=await window.thcCustomerSession.status(db);
+  if(access==="session_replaced"){await window.thcCustomerSession.replaceSession(db);return;}
+  if(access==="allowed"){location.replace("./index.html");return;}
  }catch(_){document.querySelector(".footer-note").textContent="Membership could not be verified. Please try logging in again.";}
 })();
 </script>
