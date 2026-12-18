@@ -97,7 +97,7 @@ body.client-notif-open{overflow:hidden!important}
 .client-notif-head h2{font-size:19px;line-height:1.2;letter-spacing:-.025em;margin:0;color:#fff8fc}
 .client-notif-actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-left:auto}
 .client-notif-actions button,.client-notif-item button{border:1px solid #ffffff25;border-radius:9px;background:#ffffff08;color:#f8eaf2;padding:8px 10px;font-size:12px;line-height:1.25;cursor:pointer;white-space:nowrap;min-height:36px}
-.client-notif-actions #clientNotifClose{color:#ffb4d7}
+.client-notif-actions #clientNotifClear{color:#ff9abb}.client-notif-actions #clientNotifClose{color:#ffb4d7}
 .client-notif-content{min-height:0;flex:1 1 auto;overflow-y:auto;overscroll-behavior:contain;padding:2px 16px 16px;scrollbar-width:thin}
 .client-notif-content [data-tad-push]{overflow-wrap:anywhere}
 .client-notif-content [data-tad-push] button{min-height:40px}
@@ -141,7 +141,7 @@ if(!r.ok)throw new Error('Media unavailable');const signedUrl=URL.createObjectUR
 <body class="auth-checking thc-homepage"><main class="wrap home-feed">
 <header class="site-header"><a class="brand" href="./"><img src="thc-logo.png" alt="THC"><span><strong>TOKYO HENTAI CLUB</strong><small>YOUR TOKYO AFTER-DARK CLUB</small></span></a><nav><a class="navlink" href="./profiles.html">All Profiles</a><a class="navlink" href="./livestream.html">🔴 LIVE</a><a class="navlink" id="headerFeedLink" href="#feed">✦ Feed</a><a class="navlink" href="./messages.html">✉ Messages</a><button class="navlink" id="headerPurchasesButton" type="button">▣ Membership</button><button class="navlink" id="settingsButton" type="button">⚙ Settings</button><div class="client-notif-wrap"><button id="clientNotifBell" class="navlink client-notif-bell" type="button" aria-label="Notifications" aria-haspopup="dialog" aria-controls="clientNotifPanel" aria-expanded="false">♧ Notifications <span id="clientNotifCount" class="client-notif-count" hidden></span></button></div></nav></header>
 <dialog id="clientNotifPanel" class="client-notif-panel" aria-labelledby="clientNotifTitle">
- <div class="client-notif-head"><h2 id="clientNotifTitle">Notifications</h2><div class="client-notif-actions"><button id="clientNotifMarkAll" type="button">Mark all read</button><button id="clientNotifClose" type="button" autofocus>Close</button></div></div>
+ <div class="client-notif-head"><h2 id="clientNotifTitle">Notifications</h2><div class="client-notif-actions"><button id="clientNotifMarkAll" type="button">Mark all read</button><button id="clientNotifClear" type="button">Clear all</button><button id="clientNotifClose" type="button" autofocus>Close</button></div></div>
  <div id="clientNotifContent" class="client-notif-content"><div id="clientNotifList" aria-live="polite"><div class="client-notif-empty">Loading notifications…</div></div></div>
 </dialog>
 
@@ -213,11 +213,25 @@ async function loadClientNotifications(){
    body.append(link);
    const time=document.createElement('small');time.textContent=new Date(n.created_at).toLocaleString();body.append(time);
    if(!n.read_at){const mark=document.createElement('button');mark.type='button';mark.textContent='Mark read';mark.addEventListener('click',async()=>{mark.disabled=true;mark.textContent='Saving…';const {data,error}=await db.from('user_notifications').update({read_at:new Date().toISOString()}).eq('id',n.id).select('id').maybeSingle();if(error||!data){mark.disabled=false;mark.textContent='Mark read';console.warn('Mark notification read failed:',error||'No matching notification row was updated');const msg=document.createElement('small');msg.textContent=error?.message||'Could not mark this notification as read. Please refresh and try again.';msg.style.color='#ff9abf';body.append(msg);return}n.read_at=new Date().toISOString();item.classList.add('is-read');dot.style.visibility='hidden';mark.remove();notifCount.textContent=String(Math.max(0,Number(notifCount.textContent||0)-1))||'';if(Number(notifCount.textContent)===0)notifCount.hidden=true;});body.append(mark)}
+   const del=document.createElement('button');del.type='button';del.textContent='Delete';del.style.marginLeft='8px';del.addEventListener('click',()=>deleteNotifications(n.id,del));body.append(del);
    item.append(body);notifList.append(item);
   }
  }catch(error){notifList.textContent='Could not load notifications. Please try again.';console.warn('Notification load failed:',error)}
  finally{notifBusy=false}
 }
+async function deleteNotifications(id,button){
+ if(notifBusy||!currentCustomerUser)return;
+ if(id===null&&!confirm('Permanently clear all your notifications?'))return;
+ notifBusy=true;button.disabled=true;
+ try{
+ let query=db.from('user_notifications').delete().eq('recipient_id',currentCustomerUser.id);
+ if(id!==null)query=query.eq('id',id);
+ const {error}=await query;
+ if(error)throw error;
+ }catch(error){alert('Could not delete notifications. Please try again.');console.warn(error)}
+ finally{notifBusy=false;button.disabled=false;await loadClientNotifications()}
+}
+$('clientNotifClear').addEventListener('click',()=>deleteNotifications(null,$('clientNotifClear')));
 function syncNotificationDialog(){const open=notifPanel.open;notifBell.setAttribute('aria-expanded',String(open));document.body.classList.toggle('client-notif-open',open)}
 function closeNotificationDialog(){if(!notifPanel.open)return;if(typeof notifPanel.close==='function')notifPanel.close();else{notifPanel.removeAttribute('open');notifBell.focus()}syncNotificationDialog()}
 notifBell?.addEventListener('click',()=>{if(notifPanel.open){closeNotificationDialog();return}if(typeof notifPanel.showModal==='function')notifPanel.showModal();else{notifPanel.setAttribute('open','');$('clientNotifClose').focus()}syncNotificationDialog();loadClientNotifications()});
