@@ -57,13 +57,13 @@ function init(){
   dialog.querySelector('#thc-install-instructions').innerHTML=html;
   if(typeof dialog.showModal==='function')dialog.showModal();else alert(dialog.querySelector('#thc-install-instructions').textContent);
  };
- card.querySelector('#thc-ios-install').addEventListener('click',()=>show('Install on iPhone / iPad','<ol><li>Open Tokyo After Dark in Safari on your iPhone or iPad.</li><li>Tap the Share button or Page Menu → Share.</li><li>Choose Add to Home Screen.</li><li>Enable Open as Web App if shown, then tap Add.</li></ol><p>This is a web app. It cannot reliably block device screenshots or screen recordings.</p>'));
+ card.querySelector('#thc-ios-install').addEventListener('click',()=>show('Install on iPhone / iPad','<ol><li>Open Tokyo After Dark in Safari on your iPhone or iPad.</li><li>Tap the Share button or Page Menu → Share.</li><li>Choose Add to Home Screen.</li><li>Enable Open as Web App if shown, then tap Add.</li></ol>'));
  // Preserve desktop installation as a separate web-app option, never as the Android download.
  if(!android&&!ios){
   const desktop=document.createElement('button');desktop.type='button';desktop.className='thc-install-desktop';desktop.textContent='Install on this computer';
   desktop.addEventListener('click',async()=>{
    if(deferredPrompt){const p=deferredPrompt;deferredPrompt=null;try{await p.prompt();const result=await p.userChoice;if(result.outcome==='accepted'){card.remove();return;}}catch(e){console.warn(e);}}
-   show('Install on your computer','<p>In Chrome or Edge, open the browser menu and choose Install app. On supported Macs, Safari also offers File → Add to Dock.</p><p>Desktop web apps cannot reliably block screenshots or recordings.</p>');
+   show('Install on your computer','<p>In Chrome or Edge, open the browser menu and choose Install app. On supported Macs, Safari also offers File → Add to Dock.</p>');
   });
   card.append(desktop);
  }
