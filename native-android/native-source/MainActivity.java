@@ -12,6 +12,56 @@ import com.getcapacitor.BridgeActivity;
 public class MainActivity extends BridgeActivity {
     private View privacyCover;
 
+    private boolean updateChecked;
+    private void checkForUpdate() {
+        if (updateChecked || (getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0) return;
+        updateChecked = true;
+        new Thread(() -> {
+            java.net.HttpURLConnection connection = null;
+            try {
+                android.content.pm.PackageInfo info = getPackageManager().getPackageInfo(getPackageName(), 0);
+                long installed = Build.VERSION.SDK_INT >= 28 ? info.getLongVersionCode() : info.versionCode;
+                connection = (java.net.HttpURLConnection) new java.net.URL("https://thc-swipe-app.thc-girls.workers.dev/downloads/android-version.json").openConnection();
+                connection.setInstanceFollowRedirects(false);
+                connection.setConnectTimeout(5000);
+                connection.setReadTimeout(5000);
+                connection.setUseCaches(false);
+                if (connection.getResponseCode() != 200) return;
+                java.io.ByteArrayOutputStream data = new java.io.ByteArrayOutputStream();
+                try (java.io.InputStream input = connection.getInputStream()) {
+                    byte[] buffer = new byte[1024];
+                    int count;
+                    while ((count = input.read(buffer)) != -1) {
+                        if (data.size() + count > 8192) return;
+                        data.write(buffer, 0, count);
+                    }
+                }
+                org.json.JSONObject release = new org.json.JSONObject(data.toString("UTF-8"));
+                if (!release.optBoolean("enabled", false) || !getPackageName().equals(release.optString("packageName")) || release.getLong("versionCode") <= installed) return;
+                runOnUiThread(() -> {
+                    if (isFinishing() || isDestroyed() || !hasWindowFocus()) return;
+                    new android.app.AlertDialog.Builder(this)
+                        .setTitle("Update available")
+                        .setMessage("A new version of Tokyo After Dark is available.")
+                        .setNegativeButton("Maybe later", null)
+                        .setPositiveButton("Download update", (dialog, which) -> {
+                            try {
+                                startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW,
+                                    android.net.Uri.parse("https://thc-swipe-app.thc-girls.workers.dev/downloads/tokyo-after-dark.apk")));
+                            } catch (android.content.ActivityNotFoundException ignored) {
+                                android.widget.Toast.makeText(this, "Open the official website to download the update.", android.widget.Toast.LENGTH_LONG).show();
+                            }
+                        }).show();
+                });
+            } catch (Exception ignored) {
+                // Updates are optional; network errors must not prevent app access.
+            } finally {
+                if (connection != null) connection.disconnect();
+            }
+        }).start();
+    }
+
+
     // Development-only attestation primitive. No trust decision is made locally.
     // Call only with a fresh, authenticated server-issued 32-byte challenge.
     private java.security.cert.Certificate[] createAttestedKey(byte[] challenge, String alias) throws Exception {
@@ -61,7 +111,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
-        if (hasFocus) uncoverContent();
+        if (hasFocus) { uncoverContent(); if (hasOfficialSignature()) checkForUpdate(); }
         else coverContent();
     }
 
