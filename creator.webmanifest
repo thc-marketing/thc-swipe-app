@@ -1,0 +1,18 @@
+{
+  "id": "/tad-creator",
+  "name": "TAD Creator",
+  "short_name": "TAD Creator",
+  "start_url": "/creator-login.html",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#19121e",
+  "theme_color": "#19121e",
+  "icons": [
+    {
+      "src": "/creator-app-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
