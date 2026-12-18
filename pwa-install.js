@@ -19,24 +19,24 @@ function init(){
  if(standalone()){document.documentElement.classList.add('thc-standalone');return;}
  const style=document.createElement('style');
  style.textContent=`
- .thc-install-card{box-sizing:border-box;position:relative;margin:24px auto;padding:22px;border:1px solid #59404e;border-radius:20px;background:radial-gradient(ellipse at 0 0,#3c203840 0%,transparent 55%),linear-gradient(145deg,#19121e,#110e16);box-shadow:0 14px 40px #0004,inset 0 1px 0 #ffffff0d;color:#fff8fc;max-width:620px;width:100%;text-align:left}
- .thc-install-card::before{content:"";position:absolute;top:0;left:22px;right:22px;height:1px;background:linear-gradient(90deg,transparent,#e67fa681,transparent);pointer-events:none}
- .thc-install-card h2{font-size:19px;font-weight:750;letter-spacing:-.03em;line-height:1.3;margin:0 0 16px;color:#fff8fc;text-transform:none}
- .thc-install-card .thc-install-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr));gap:12px}
+ .thc-install-card{box-sizing:border-box;position:relative;margin:16px auto;padding:12px 14px;border:1px solid #59404e;border-radius:14px;background:radial-gradient(ellipse at 0 0,#3c203840 0%,transparent 55%),linear-gradient(145deg,#19121e,#110e16);box-shadow:0 14px 40px #0004,inset 0 1px 0 #ffffff0d;color:#fff8fc;max-width:560px;width:100%;text-align:left}
+ .thc-install-card::before{content:"";position:absolute;top:0;left:14px;right:14px;height:1px;background:linear-gradient(90deg,transparent,#e67fa681,transparent);pointer-events:none}
+ .thc-install-card h2{font-size:15px;font-weight:750;letter-spacing:-.025em;line-height:1.3;margin:0 0 9px;color:#fff8fc;text-transform:none}
+ .thc-install-card .thc-install-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,154px),1fr));gap:8px}
  .thc-install-card .thc-install-option{min-width:0}
- .thc-install-card .thc-install-action{appearance:none;display:flex;align-items:center;gap:12px;min-width:0;min-height:86px;width:100%;box-sizing:border-box;padding:14px;border:1px solid #7f3c5a;border-radius:13px;background:radial-gradient(ellipse at 0 0,#56304a80,transparent 78%),linear-gradient(140deg,#291926,#211421);color:#fff8fc!important;font-family:inherit;font-size:15px;font-weight:700;line-height:1.25;text-align:left;text-decoration:none;white-space:normal;text-transform:none;letter-spacing:normal;cursor:pointer;box-shadow:inset 0 1px 0 #ffffff09;transition:background .2s,border-color .2s,box-shadow .2s,transform .2s}
+ .thc-install-card .thc-install-action{appearance:none;display:flex;align-items:center;gap:8px;min-width:0;min-height:58px;width:100%;box-sizing:border-box;padding:8px 9px;border:1px solid #7f3c5a;border-radius:10px;background:radial-gradient(ellipse at 0 0,#56304a80,transparent 78%),linear-gradient(140deg,#291926,#211421);color:#fff8fc!important;font-family:inherit;font-size:15px;font-weight:700;line-height:1.25;text-align:left;text-decoration:none;white-space:normal;text-transform:none;letter-spacing:normal;cursor:pointer;box-shadow:inset 0 1px 0 #ffffff09;transition:background .2s,border-color .2s,box-shadow .2s,transform .2s}
  .thc-install-card .thc-install-action.ios{background:linear-gradient(145deg,#29232e,#1c1721);border-color:#504452}
- .thc-install-card .thc-install-mark{flex:0 0 43px;width:43px;height:43px;display:grid;place-items:center;border-radius:12px;border:1px solid #ffffff19;background:#ffffff08;color:#b8efd0}
+ .thc-install-card .thc-install-mark{flex:0 0 32px;width:32px;height:32px;display:grid;place-items:center;border-radius:8px;border:1px solid #ffffff19;background:#ffffff08;color:#b8efd0}
  .thc-install-card .ios .thc-install-mark{color:#fff8fc}
- .thc-install-card .thc-platform-logo{display:block;width:27px;height:27px;fill:currentColor}
- .thc-install-card .thc-install-copy{display:flex;flex:1 1 auto;min-width:0;flex-direction:column;align-items:flex-start;gap:5px;text-align:left}
- .thc-install-card .thc-platform-name{display:block;color:#fff8fc;font-size:15px;font-weight:750;letter-spacing:-.02em;line-height:1.2;overflow-wrap:anywhere}
- .thc-install-card .thc-install-note{display:block;color:#d2becb;font-size:11.5px;font-weight:500;line-height:1.4;margin:0;letter-spacing:normal;text-transform:none;overflow-wrap:anywhere}
- .thc-install-card .thc-install-arrow{flex:0 0 17px;width:17px;height:17px;color:#f598c1}
+ .thc-install-card .thc-platform-logo{display:block;width:21px;height:21px;fill:currentColor}
+ .thc-install-card .thc-install-copy{display:flex;flex:1 1 auto;min-width:0;flex-direction:column;align-items:flex-start;gap:2px;text-align:left}
+ .thc-install-card .thc-platform-name{display:block;color:#fff8fc;font-size:13px;font-weight:750;letter-spacing:-.02em;line-height:1.2;overflow-wrap:anywhere}
+ .thc-install-card .thc-install-note{display:block;color:#d2becb;font-size:11px;font-weight:500;line-height:1.4;margin:0;letter-spacing:normal;text-transform:none;overflow-wrap:anywhere}
+ .thc-install-card .thc-install-arrow{flex:0 0 14px;width:14px;height:14px;color:#f598c1}
  .thc-install-card .ios .thc-install-arrow{color:#c2b5c9}
  .thc-install-card .thc-install-action:disabled,.thc-install-card .thc-install-desktop:disabled{cursor:not-allowed;opacity:.6}
- .thc-install-card .thc-install-desktop{appearance:none;display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:48px;box-sizing:border-box;margin:16px 0 0;padding:13px 9px 0;background:none;border:0;border-top:1px solid #ffffff14;border-radius:0;font-family:inherit;font-size:13px;line-height:1.35;color:#f2aece!important;font-weight:650;cursor:pointer;text-transform:none;letter-spacing:normal;text-decoration:none;text-align:center;white-space:normal}
- .thc-install-card .thc-desktop-icon{width:19px;height:19px;flex:0 0 19px}
+ .thc-install-card .thc-install-desktop{appearance:none;display:flex;align-items:center;justify-content:center;gap:7px;width:100%;min-height:44px;box-sizing:border-box;margin:7px 0 0;padding:4px 6px 0;background:none;border:0;border-top:1px solid #ffffff14;border-radius:0;font-family:inherit;font-size:13px;line-height:1.35;color:#f2aece!important;font-weight:650;cursor:pointer;text-transform:none;letter-spacing:normal;text-decoration:none;text-align:center;white-space:normal}
+ .thc-install-card .thc-desktop-icon{width:15px;height:15px;flex:0 0 15px}
  .thc-install-card .thc-install-desktop .thc-install-arrow{width:15px;height:15px;flex-basis:15px}
  .thc-install-card .thc-install-status:not(:empty){margin:7px auto 0;text-align:center}
  .thc-install-card .thc-install-action:focus-visible,.thc-install-card .thc-install-desktop:focus-visible{outline:2px solid #ffd0e5;outline-offset:3px}
@@ -47,7 +47,7 @@ function init(){
  .thc-install-dialog p,.thc-install-dialog ol{font-size:14px;line-height:1.6;color:#eee3eb}
  .thc-install-dialog ol{padding-left:22px}
  .thc-install-dialog button{width:100%;margin-top:12px;padding:12px 16px;border:0;border-radius:10px;background:#f24d98;color:#190d16;font-weight:800}
- @media(max-width:430px){.thc-install-card{padding:16px;border-radius:16px}.thc-install-card h2{font-size:17px;margin-bottom:13px}.thc-install-card .thc-install-options{gap:10px}.thc-install-card .thc-install-action{min-height:76px;padding:12px}.thc-install-card .thc-install-mark{width:40px;height:40px;flex-basis:40px}}
+ @media(max-width:430px){.thc-install-card{padding:10px;border-radius:12px}.thc-install-card h2{font-size:14px;margin-bottom:8px}.thc-install-card .thc-install-options{gap:6px;grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr))}.thc-install-card .thc-install-action{min-height:56px;padding:7px;gap:6px}.thc-install-card .thc-install-mark{width:29px;height:29px;flex-basis:29px}.thc-install-card .thc-platform-logo{width:19px;height:19px}.thc-install-card .thc-install-action .thc-install-arrow{display:none}}
  @media(prefers-reduced-motion:reduce){.thc-install-card .thc-install-action{transition:none}}
  `;
  document.head.append(style);
