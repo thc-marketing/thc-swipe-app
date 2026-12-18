@@ -1,0 +1,7 @@
+# Tokyo After Dark Web Push
+Opt-in notifications are available on the production customer homepage and Creator Studio Notifications panels. Browser permission is requested only after the user clicks Enable notifications.
+The Edge Function validates the Supabase session and access role, registers only the user's device, accepts a short-lived signed scheduler request, and sends an encrypted role flag via Web Push. Queue rows are coalesced by subscription. Lock-screen text is fixed and contains no creator names, chat messages, images, or deep-link parameters.
+Customer delivery checks latest session and membership/maintenance/suspension controls. Creator delivery checks approved creator status, current auth session and password-change status. Subscriptions are service-role only, not readable by customer/creator roles.
+The production project stores generated VAPID keys and an internal signing secret in a restricted service-role-only RLS table. Do not place either private credential in Git or client code. The schedule runs once per minute only when an eligible queue exists.
+Native Android APK WebView does not support Web Push; native push requires separately configured Firebase Cloud Messaging and a rebuilt signed APK.
+Test: open a signed-in web app, Notifications > Enable notifications > Allow > Send test. Minimize it and allow approximately two minutes. iPhone/iPad requires an installed Home Screen web app and iOS/iPadOS 16.4 or later. Test both role pathways on authorized test accounts before release.

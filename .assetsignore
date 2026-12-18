@@ -2,3 +2,5 @@ wrangler.jsonc
 .assetsignore
 .git
 .git/**
+supabase/tad-web-push/**
+supabase/functions/tad-web-push/**
