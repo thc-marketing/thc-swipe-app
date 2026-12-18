@@ -565,7 +565,6 @@ button:active{transform:scale(.98)}
     dialog.close();dialog.remove();
     if(!passed){await db.auth.signOut({scope:'local'});showAdminLogin('Verification cancelled.');return;}
    }
-   if(new URLSearchParams(location.search).get('return')==='livestream'){location.replace('/livestream.html');return;}
    adminReady=true;
    startSecurityAlerts();
    document.body.classList.remove('admin-auth-checking');
