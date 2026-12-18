@@ -58,14 +58,36 @@ function init(){
   if(typeof dialog.showModal==='function')dialog.showModal();else alert(dialog.querySelector('#thc-install-instructions').textContent);
  };
  card.querySelector('#thc-ios-install').addEventListener('click',()=>show('Install on iPhone / iPad','<ol><li>Open Tokyo After Dark in Safari on your iPhone or iPad.</li><li>Tap the Share button or Page Menu → Share.</li><li>Choose Add to Home Screen.</li><li>Enable Open as Web App if shown, then tap Add.</li></ol>'));
- // Preserve desktop installation as a separate web-app option, never as the Android download.
+ // Desktop: trigger the browser-controlled install directly. No instruction dialog.
  if(!android&&!ios){
   const desktop=document.createElement('button');desktop.type='button';desktop.className='thc-install-desktop';desktop.textContent='Install on this computer';
+  const status=document.createElement('span');status.className='thc-install-note';status.setAttribute('role','status');status.style.textAlign='center';
   desktop.addEventListener('click',async()=>{
-   if(deferredPrompt){const p=deferredPrompt;deferredPrompt=null;try{await p.prompt();const result=await p.userChoice;if(result.outcome==='accepted'){card.remove();return;}}catch(e){console.warn(e);}}
-   show('Install on your computer','<p>In Chrome or Edge, open the browser menu and choose Install app. On supported Macs, Safari also offers File → Add to Dock.</p>');
+   if(desktop.disabled)return;
+   desktop.disabled=true;status.textContent='';
+   try{
+    // The modern Web Install API works without waiting for beforeinstallprompt.
+    // The no-argument form installs the current site's manifest.
+    if(typeof navigator.install==='function'){
+     await navigator.install();
+     card.remove();
+    }else if(deferredPrompt){
+     const prompt=deferredPrompt;deferredPrompt=null;
+     await prompt.prompt();
+     const result=await prompt.userChoice;
+     if(result.outcome==='accepted')card.remove();
+    }else{
+     status.textContent='Direct installation requires a supported version of Chrome or Edge.';
+    }
+   }catch(error){
+    // Canceling the browser's confirmation isn't a failure and needs no popup.
+    if(error?.name!=='AbortError'){
+     console.warn('Desktop install unavailable',error);
+     status.textContent='Installation is unavailable in this browser. Try an updated Chrome or Edge.';
+    }
+   }finally{desktop.disabled=false;}
   });
-  card.append(desktop);
+  card.append(desktop,status);
  }
  const hero=document.querySelector('.thc-home-hero');
  if(hero)hero.insertAdjacentElement('afterend',card);
