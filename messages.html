@@ -3,25 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>My Messages · Tokyo Hentai Club</title>
-<style>
-:root{color-scheme:dark;--bg:#0d0b10;--panel:#19151d;--line:#382b39;--text:#fff8fc;--muted:#b8aab7;--pink:#f24d98;--gold:#e8c17b}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% 0%,#55244744,transparent 38%),var(--bg);color:var(--text);font:15px system-ui,sans-serif}
-.wrap{width:min(100% - 28px,920px);margin:auto;padding:22px 0 50px}header{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid #ffffff20;padding-bottom:15px}
-a{color:#ff91c2;text-decoration:none}.muted{color:var(--muted);font-size:13px;line-height:1.5}.layout{display:grid;grid-template-columns:300px 1fr;gap:14px;margin-top:18px}
-.panel{background:linear-gradient(145deg,#211925,#151119);border:1px solid #ffffff20;border-radius:15px;padding:15px;min-width:0}
-h1{font-size:24px;margin:20px 0 4px}.list{display:grid;gap:8px;margin-top:12px}.thread{display:flex;align-items:center;gap:10px;text-align:left;width:100%;padding:12px;background:#0e0b12;border:1px solid #ffffff18;border-radius:12px;color:var(--text);cursor:pointer}
-.thread.active{border-color:#f24d98}.avatar{width:42px;height:42px;object-fit:cover;border-radius:50%;background:#352638}.thread strong{display:block}.thread small{color:var(--muted)}
-#chatTitle{margin:0 0 4px}.status{padding:10px 12px;background:#0e0b12;border-radius:10px;color:#f6c6dd;font-size:13px;margin:12px 0}
-#messages{height:min(55vh,520px);overflow:auto;display:flex;flex-direction:column;gap:10px;padding:12px 2px}
-.bubble{max-width:82%;padding:10px 13px;border-radius:14px;background:#302333;overflow-wrap:anywhere;white-space:pre-wrap}.mine{align-self:flex-end;background:#7d2854}.theirs{align-self:flex-start}
-.time{font-size:10px;color:#cbbac8;margin-top:4px}
-.translation-toggle{cursor:pointer}.translation-toggle:disabled{opacity:.65;cursor:wait}.composer{display:flex;gap:8px;align-items:flex-end;border-top:1px solid #ffffff20;padding-top:12px}
-#composer[hidden]{display:none!important}
-textarea{flex:1;min-height:48px;max-height:140px;resize:vertical;background:#100d13;color:white;border:1px solid #ffffff30;border-radius:10px;padding:12px;font:inherit}
-button{border:0;border-radius:10px;padding:12px 15px;background:var(--pink);color:#190d16;font-weight:850;cursor:pointer}button:disabled,textarea:disabled{opacity:.5;cursor:not-allowed}
-.empty{color:var(--muted);padding:24px 8px;text-align:center}.hint{font-size:12px;color:var(--muted);margin-top:8px}
-@media(max-width:680px){.layout{grid-template-columns:1fr}.layout aside{order:2}.layout section{order:1}#messages{height:42vh}.thread{padding:10px}}
-</style>
+<!-- Customer messaging layout is loaded after the shared styles. -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>html{visibility:hidden}html.thc-membership-ready{visibility:visible}</style>
 <script src="/customer-session.js?v=1"></script>
@@ -35,17 +17,99 @@ window.__thcMembershipGate=(()=>{
 </script>
 <link rel="stylesheet" href="./mobile.css?v=1">
 <link rel="stylesheet" href="./thc-design-system.css?v=1">
+<style>
+:root{color-scheme:dark;--bg:#0d0b10;--panel:#19151d;--line:#382b39;--text:#fff8fc;--muted:#b8aab7;--pink:#f24d98;--gold:#e8c17b}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 80% 0%,#55244744,transparent 38%),var(--bg);color:var(--text);font:15px system-ui,sans-serif}
+a{color:#ff91c2;text-decoration:none}.muted,.hint{color:var(--muted);font-size:13px;line-height:1.5}
+body.thc-customer-messages .messages-wrap{width:min(100% - 40px,1120px);margin:0 auto;padding:18px 0 28px}
+body.thc-customer-messages .messages-header{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid #ffffff18;padding:0 0 15px;margin:0;flex-wrap:wrap}
+.messages-brand{display:inline-flex;align-items:center;gap:10px;color:#fff8fc;font-size:12px;font-weight:850;letter-spacing:.09em}
+.messages-brand img{width:36px;height:36px;object-fit:contain;flex:none}
+.messages-home{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:9px 13px;border:1px solid #ffffff26;border-radius:99px;background:#ffffff06;color:#f8edf4;font-size:12px;white-space:nowrap;font-weight:700}
+.messages-page-heading{margin:22px 0 16px}
+.messages-page-heading h1{font-size:clamp(28px,4vw,35px);line-height:1.12;letter-spacing:-.045em;margin:0 0 5px}
+.messages-page-heading p{margin:0}
+body.thc-customer-messages .messages-layout{display:grid;grid-template-columns:minmax(260px,320px) minmax(0,1fr);gap:14px;align-items:stretch;height:clamp(410px,calc(100vh - 190px),760px);height:clamp(410px,calc(100dvh - 190px),760px);min-width:0}
+body.thc-customer-messages .messages-layout>.messages-panel{background:linear-gradient(150deg,#211925,#151119);border:1px solid #ffffff20;border-radius:18px;min-width:0;min-height:0;padding:0!important;overflow:hidden;display:flex;flex-direction:column}
+.messages-panel-heading{padding:17px 16px;border-bottom:1px solid #ffffff14;display:flex;align-items:center;justify-content:space-between;gap:10px;flex:none}
+.messages-panel-heading h2{margin:0;font-size:16px;font-weight:800;letter-spacing:-.015em}
+#threadList{margin:0;padding:10px;display:flex;flex-direction:column;gap:5px;overflow:auto;flex:1 1 auto;min-height:0;overscroll-behavior:contain;scrollbar-width:thin}
+body.thc-customer-messages #threadList .thread{display:flex;align-items:center;justify-content:flex-start;gap:11px;text-align:left;width:100%;min-height:65px;min-width:0;padding:10px;border:1px solid transparent;border-radius:12px;color:#fff8fc;background:#ffffff03;cursor:pointer;flex:0 0 auto}
+body.thc-customer-messages #threadList .thread:hover{background:#ffffff08;border-color:#ffffff17}
+body.thc-customer-messages #threadList .thread.active{border-color:#f24d9866;background:#f24d9814}
+.thread::after{content:'›';font-size:22px;line-height:1;color:#b8aab7;margin-left:auto;flex:none}
+.chat-avatar{height:46px;width:46px;display:grid;place-items:center;border-radius:50%;flex:none;position:relative;overflow:hidden;background:linear-gradient(135deg,#653451,#37283e);border:1px solid #ffffff18;color:#ffd6ea;font-size:17px;font-weight:850}
+.chat-avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;border-radius:inherit}
+.thread-label{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0;flex:1;text-align:left}
+.thread-label strong{display:block;font-size:14px;line-height:1.3;font-weight:750;max-width:100%;overflow-wrap:anywhere}
+.thread-label small{color:#b8aab7;font-size:11px;line-height:1.3;font-weight:600}
+.thread[data-status="pending"] small{color:#efcb8e}
+.thread[data-status="accepted"] small{color:#7bd4ae}
+.chat-header{padding:14px 18px;display:flex;align-items:center;gap:12px;min-width:0;border-bottom:1px solid #ffffff14;flex:none}
+.chat-header .chat-avatar{width:42px;height:42px}
+.chat-header-copy{flex:1;min-width:0}
+#chatTitle{font-size:18px;line-height:1.3;margin:0 0 2px;letter-spacing:-.025em;overflow-wrap:anywhere}
+#chatSubtitle{font-size:12px;line-height:1.4;margin:0}
+.chat-back{display:none}
+#requestStatus{flex:none;margin:10px 16px 0;padding:10px 12px;background:#ffffff06;border:1px solid #ffffff16;border-radius:11px;font-size:12px;line-height:1.45;color:#d7c7d4}
+#requestStatus[data-status="pending"]{color:#efcb8e;border-color:#c99b5544;background:#b28b2e10}
+#requestStatus[data-status="accepted"]{color:#84d5ad;border-color:#84d5ad30;background:#84d5ad08}
+#requestStatus[data-status="declined"],#requestStatus[data-status="blocked"]{color:#ffa6be;border-color:#ff8d9f40}
+body.thc-customer-messages #messages{flex:1 1 0;min-height:100px;max-height:none;height:auto;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:thin;display:flex;flex-direction:column;gap:10px;padding:16px;background:linear-gradient(160deg,#100d1450,#100d1466);min-width:0}
+body.thc-customer-messages #messages .empty,#threadList .empty{margin:auto;padding:24px 12px;text-align:center;color:var(--muted);font-size:13px;line-height:1.6;max-width:100%;overflow-wrap:anywhere}
+#threadList .empty{margin:12px 0}
+.bubble{align-self:flex-start;max-width:min(82%,520px);min-width:0;padding:11px 13px;border-radius:15px 15px 15px 4px;background:#302333;border:1px solid #ffffff0e;overflow-wrap:anywhere;white-space:pre-wrap;line-height:1.5;font-size:14px;flex:none}
+.bubble.mine{align-self:flex-end;border-radius:15px 15px 4px 15px;background:linear-gradient(135deg,#753056,#642745);border-color:#f24d9820}
+.time{font-size:10px;color:#dcc9d6;margin-top:5px;line-height:1.4;white-space:normal}
+.mine .time{text-align:right}
+body.thc-customer-messages .bubble .translation-toggle{cursor:pointer;min-height:34px;max-width:100%;white-space:normal;text-align:left}
+.translation-toggle:disabled{opacity:.65;cursor:wait}
+body.thc-customer-messages #composer{display:flex;flex-wrap:nowrap!important;align-items:flex-end;gap:9px;padding:12px 15px;border-top:1px solid #ffffff16;flex:none;background:#1b1520;max-width:100%;min-width:0}
+#composer[hidden]{display:none!important}
+body.thc-customer-messages #messageBody{flex:1 1 0!important;width:0!important;min-width:0;min-height:46px;height:46px;max-height:120px;resize:vertical;background:#100d13;color:white;border:1px solid #ffffff25;border-radius:12px;padding:11px 12px;font:inherit;line-height:1.4}
+body.thc-customer-messages #sendButton{flex:0 0 auto;min-height:46px;min-width:70px;padding:10px 15px;background:linear-gradient(110deg,#f66bab,#e83f8d);border:1px solid transparent;color:#190d16;font-weight:850;border-radius:11px;white-space:nowrap;cursor:pointer}
+button:disabled,textarea:disabled{opacity:.55;cursor:not-allowed}
+#pageStatus{flex:none;margin:0;padding:0 16px 12px;overflow-wrap:anywhere}
+#pageStatus:empty{display:none}
+@media(max-width:740px){
+ body.thc-customer-messages .messages-wrap{width:calc(100% - 24px)!important;padding:10px 0 max(12px,env(safe-area-inset-bottom))}
+ body.thc-customer-messages .messages-header{padding-bottom:11px;gap:8px}
+ .messages-brand{font-size:10px;gap:7px;letter-spacing:.04em}.messages-brand img{width:32px;height:32px}
+ .messages-home{font-size:11px;padding:8px 10px;min-height:38px}
+ .messages-page-heading{margin:17px 0 12px}.messages-page-heading h1{font-size:27px}.messages-page-heading p{font-size:12px}
+ body.thc-customer-messages .messages-layout{display:flex!important;flex-direction:column!important;height:auto;gap:0}
+ body.thc-customer-messages .messages-layout>.messages-panel{border-radius:14px;width:100%;max-width:100%;order:0}
+ body.thc-customer-messages .messages-wrap[data-view="list"] .chat-panel{display:none!important}
+ body.thc-customer-messages .messages-wrap[data-view="chat"] .threads-panel{display:none!important}
+ .messages-wrap[data-view="chat"] .messages-page-heading{display:none}
+ body.thc-customer-messages .threads-panel{min-height:240px;max-height:calc(100vh - 170px);max-height:calc(100dvh - 170px)}
+ body.thc-customer-messages .chat-panel{margin-top:12px;height:clamp(310px,calc(100vh - 94px),760px);height:clamp(310px,calc(100dvh - 94px),760px)}
+ .messages-panel-heading{padding:13px 12px}#threadList{padding:8px}
+ .chat-header{padding:10px;gap:8px}.chat-header .chat-avatar{width:38px;height:38px}
+ body.thc-customer-messages .chat-back{display:inline-flex;align-items:center;justify-content:center;flex:none;width:42px;min-height:42px;padding:0;background:#ffffff08;border:1px solid #ffffff22;color:#ffb4d7;border-radius:11px;font-size:23px;line-height:1;cursor:pointer}
+ #chatTitle{font-size:16px}#chatSubtitle{font-size:11px}
+ #requestStatus{margin:8px 10px 0;padding:8px 10px;font-size:11px}
+ body.thc-customer-messages #messages{padding:12px 10px;gap:9px}
+ .bubble{max-width:89%;font-size:14px;padding:10px 12px}
+ body.thc-customer-messages #composer{padding:9px;gap:8px}
+ body.thc-customer-messages #messageBody{padding:11px;font-size:16px!important}
+ body.thc-customer-messages #sendButton{min-width:64px;padding:9px 12px}
+ #pageStatus{padding:0 10px 8px;font-size:11px}
+}
+@media(max-width:350px){.messages-brand img{width:28px;height:28px}.messages-brand{font-size:9px}.messages-home{font-size:10px;padding:7px 9px}}
+</style>
 </head>
-<body><main class="wrap">
-<header><strong>TOKYO HENTAI CLUB</strong><a href="index.html">← Back to Homepage</a></header>
-<h1>My Messages</h1><p class="muted">Send one message request first. A creator must accept before the conversation can continue.</p>
-<div class="layout">
-<aside class="panel"><strong>Conversations</strong><div id="threadList" class="list"><p class="muted">Loading…</p></div></aside>
-<section class="panel">
-<div id="chatHeader"><h2 id="chatTitle">Choose a conversation</h2><p id="chatSubtitle" class="muted">Your conversations will appear here.</p></div>
+<body class="thc-customer-messages"><main id="messagesPage" class="wrap messages-wrap" data-view="list">
+<header class="messages-header"><a class="messages-brand" href="index.html"><img src="thc-logo.png" alt=""><strong>TOKYO HENTAI CLUB</strong></a><a class="messages-home" href="index.html">← Back to Homepage</a></header>
+<div class="messages-page-heading"><h1>My Messages</h1><p class="muted">Send one message request first. A creator must accept before the conversation can continue.</p></div>
+<div class="messages-layout">
+<aside class="messages-panel threads-panel" aria-label="Conversations"><div class="messages-panel-heading"><h2>Conversations</h2></div><div id="threadList" class="list"><p class="muted">Loading…</p></div></aside>
+<section class="messages-panel chat-panel" aria-label="Conversation">
+<div id="chatHeader" class="chat-header"><button class="chat-back" id="chatBack" type="button" aria-label="Back to conversations">←</button><div id="chatHeaderAvatar" hidden></div><div class="chat-header-copy"><h2 id="chatTitle" tabindex="-1">Choose a conversation</h2><p id="chatSubtitle" class="muted">Your conversations will appear here.</p></div></div>
 <div id="requestStatus" class="status" hidden></div>
-<div id="messages"><div class="empty">Select a conversation to view messages.</div></div>
-<form id="composer" class="composer" hidden><textarea id="messageBody" maxlength="2000" placeholder="Write your message…" required></textarea><button id="sendButton" type="submit">Send</button></form>
+<div id="messages" role="log" aria-live="off"><div class="empty">Select a conversation to view messages.</div></div>
+<form id="composer" class="composer" hidden><textarea id="messageBody" aria-label="Message" maxlength="2000" placeholder="Write your message…" required></textarea><button id="sendButton" type="submit">Send</button></form>
 <p id="pageStatus" class="hint" role="status"></p>
 </section>
 </div></main>
@@ -74,7 +138,16 @@ async function resolveChatAvatar(raw){
  avatarCache.set(key,task);const result=await task;if(!result)avatarCache.delete(key);return result;
 }
 window.addEventListener('pagehide',()=>{for(const task of avatarCache.values())task.then(url=>{if(url)window.URL.revokeObjectURL(url)});avatarCache.clear();});
-function renderThreads(){const box=$('threadList');box.replaceChildren();if(!conversations.length){box.innerHTML='<div class="empty">No conversations yet.<br>Open a creator profile and tap Message.</div>';return}for(const c of conversations){const p=creatorMap[c.creator_id]||{};const b=document.createElement('button');b.type='button';b.className='thread'+(current?.id===c.id?' active':'');const img=document.createElement('img');img.className='avatar';img.alt='';const candidates=p.chatPhotos||[p.avatar_url];(async()=>{for(const raw of candidates){const url=await resolveChatAvatar(raw);if(!url||!img.isConnected)continue;const loaded=await new Promise(resolve=>{img.onload=()=>resolve(true);img.onerror=()=>resolve(false);img.src=url;});if(loaded)return;}img.removeAttribute('src');})();const label=document.createElement('span');const strong=document.createElement('strong');strong.textContent=p.display_name||'Creator';const small=document.createElement('small');small.textContent=c.status==='accepted'?'Accepted':c.status==='pending'?'Request pending':c.status==='declined'?'Declined':'Blocked';label.append(strong,small);b.append(img,label);b.onclick=()=>openConversation(c.id);box.append(b)}}
+function chatAvatar(profile){
+ const avatar=document.createElement('span');avatar.className='chat-avatar';avatar.setAttribute('aria-hidden','true');
+ avatar.textContent=String(profile.display_name||'C').trim().charAt(0).toUpperCase()||'C';
+ const image=document.createElement('img');image.alt='';image.hidden=true;avatar.append(image);
+ const candidates=profile.chatPhotos||[profile.avatar_url];
+ (async()=>{for(const raw of candidates){try{const url=await resolveChatAvatar(raw);if(!avatar.isConnected)return;if(!url)continue;const loaded=await new Promise(resolve=>{image.onload=()=>resolve(true);image.onerror=()=>resolve(false);image.src=url;});if(loaded&&avatar.isConnected){image.hidden=false;return}}catch{}}image.removeAttribute('src')})();
+ return avatar;
+}
+function renderThreads(){const box=$('threadList');box.replaceChildren();if(!conversations.length){const empty=document.createElement('div');empty.className='empty';empty.textContent='No conversations yet. Open a creator profile and tap Message.';box.append(empty);return}for(const c of conversations){const p=creatorMap[c.creator_id]||{};const b=document.createElement('button');b.type='button';b.className='thread'+(current?.id===c.id?' active':'');b.dataset.status=c.status;b.dataset.conversation=c.id;if(current?.id===c.id)b.setAttribute('aria-current','true');const label=document.createElement('span');label.className='thread-label';const strong=document.createElement('strong');strong.textContent=p.display_name||'Creator';const small=document.createElement('small');small.textContent=c.status==='accepted'?'Accepted':c.status==='pending'?'Request pending':c.status==='declined'?'Declined':'Blocked';label.append(strong,small);b.append(chatAvatar(p),label);b.onclick=()=>openConversation(c.id).catch(err=>{$('pageStatus').textContent=err.message||'Could not load this conversation.'});box.append(b)}}
+$('chatBack').addEventListener('click',()=>{$('messagesPage').dataset.view='list';const selected=$('threadList').querySelector('.thread.active');selected?.focus({preventScroll:true})});
 function renderMessages(rows){
  const box=$('messages');box.replaceChildren();
  if(!rows.length){const e=document.createElement('div');e.className='empty';e.textContent=current.status==='pending'?'Send your first message below to complete the request.':'No messages yet.';box.append(e);return}
@@ -125,9 +198,23 @@ async function translateIncomingMessage(id,text,targetLang){
 }
 
 async function loadConversations(){const {data,error}=await db.from('chat_conversations').select('id,customer_id,creator_id,status,updated_at').eq('customer_id',me.id).order('updated_at',{ascending:false});if(error)throw error;conversations=data||[];if(conversations.length){const ids=[...new Set(conversations.map(c=>c.creator_id))];const {data:profiles,error:pe}=await db.from('creator_profiles').select('user_id,display_name,avatar_url').in('user_id',ids);if(pe)throw pe;creatorMap=Object.fromEntries((profiles||[]).map(p=>[p.user_id,p]));const {data:covers}=await db.from('companion_profiles').select('creator_user_id,photo_url,photos').in('creator_user_id',ids);for(const cover of covers||[]){const profile=creatorMap[cover.creator_user_id];if(profile)profile.chatPhotos=[cover.photo_url,...(Array.isArray(cover.photos)?cover.photos:[]),profile.avatar_url].filter(Boolean)}}renderThreads()}
-async function openConversation(id){current=conversations.find(c=>c.id===id);if(!current)return;renderThreads();const p=creatorMap[current.creator_id]||{};$('chatTitle').textContent=p.display_name||'Creator';$('chatSubtitle').textContent='Private conversation';$('requestStatus').hidden=false;$('requestStatus').textContent=statusText(current.status);const {data:rows,error}=await db.from('chat_messages').select('id,sender_id,body,created_at').eq('conversation_id',id).order('created_at',{ascending:true});if(error)throw error;currentRows=rows||[];renderMessages(currentRows);const canSend=current.status==='accepted'||(current.status==='pending'&&!(rows||[]).length);$('composer').hidden=!canSend;$('messageBody').disabled=!canSend;$('sendButton').disabled=!canSend;$('messageBody').placeholder=current.status==='pending'?'Your one-time initial message…':'Write your message…';if(current.status==='pending'&&(rows||[]).length){$('composer').hidden=true}}
+async function openConversation(id){
+ const selected=conversations.find(c=>c.id===id);if(!selected)return;
+ const changed=current?.id!==id;current=selected;renderThreads();$('messagesPage').dataset.view='chat';
+ const p=creatorMap[selected.creator_id]||{};
+ $('chatTitle').textContent=p.display_name||'Creator';$('chatSubtitle').textContent='Private conversation';
+ $('chatHeaderAvatar').replaceChildren(chatAvatar(p));$('chatHeaderAvatar').hidden=false;
+ $('requestStatus').hidden=false;$('requestStatus').dataset.status=selected.status;$('requestStatus').textContent=statusText(selected.status);
+ $('composer').hidden=true;$('messageBody').disabled=true;$('sendButton').disabled=true;$('pageStatus').textContent='';
+ if(changed){currentRows=[];$('messages').replaceChildren();const loading=document.createElement('div');loading.className='empty';loading.textContent='Loading conversation…';$('messages').append(loading)}
+ const {data:rows,error}=await db.from('chat_messages').select('id,sender_id,body,created_at').eq('conversation_id',id).order('created_at',{ascending:true});
+ if(current?.id!==id)return;
+ if(error){$('messages').replaceChildren();const failed=document.createElement('div');failed.className='empty';failed.textContent='Could not load messages. Select the conversation again to retry.';$('messages').append(failed);throw error}
+ currentRows=rows||[];renderMessages(currentRows);const canSend=current.status==='accepted'||(current.status==='pending'&&!(rows||[]).length);$('composer').hidden=!canSend;$('messageBody').disabled=!canSend;$('sendButton').disabled=!canSend;$('messageBody').placeholder=current.status==='pending'?'Your one-time initial message…':'Write your message…';
+ if(matchMedia('(max-width:740px)').matches&&changed)$('chatTitle').focus({preventScroll:true});
+}
 $('composer').addEventListener('submit',async e=>{e.preventDefault();if(!current){$('pageStatus').textContent='Choose a conversation first. To start one, open a creator profile and tap Message.';return;}const body=$('messageBody').value.trim();if(!body)return;if(containsContactInfo(body)){$('pageStatus').textContent='For safety, sharing phone numbers, email addresses, messaging-app IDs, usernames, or external contact links is not allowed.';return;}const b=$('sendButton');b.disabled=true;try{const {error}=await db.from('chat_messages').insert({conversation_id:current.id,sender_id:me.id,body});if(error)throw error;$('messageBody').value='';currentRows.push({id:'local-'+Date.now(),sender_id:me.id,body,created_at:new Date().toISOString()});renderMessages(currentRows);$('pageStatus').textContent=current.status==='pending'?'Your message request has been sent.':'Message sent.';db.from('chat_conversations').update({updated_at:new Date().toISOString()}).eq('id',current.id).then(()=>loadConversations()).catch(console.warn)}catch(err){$('pageStatus').textContent=err.message||'Could not send message.'}finally{b.disabled=false}});
-async function run(){const {data,error}=await db.auth.getUser();if(error||!data?.user){location.replace('/login.html?next='+encodeURIComponent(location.pathname+location.search));return}me=data.user;await loadConversations();realtimeChannel=db.channel('customer-chat-live-'+me.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'chat_messages'},payload=>{const m=payload.new;if(!current||m.sender_id===me.id||m.conversation_id!==current.id||currentRows.some(x=>x.id===m.id))return;currentRows.push(m);currentRows.sort((x,y)=>new Date(x.created_at)-new Date(y.created_at));renderMessages(currentRows)}).on('postgres_changes',{event:'UPDATE',schema:'public',table:'chat_conversations',filter:'customer_id=eq.'+me.id},()=>loadConversations().catch(console.warn)).subscribe((status,error)=>{console.info('Chat realtime status:',status);if(error)console.warn('Chat realtime error:',error)});window.setInterval(refreshActiveMessages,1800);window.addEventListener('focus',refreshActiveMessages);const wanted=new URLSearchParams(location.search).get('conversation');if(wanted&&conversations.some(c=>c.id===wanted))await openConversation(wanted);else if(conversations.length)await openConversation(conversations[0].id);else renderThreads();db.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT')location.replace('/login.html')})}
+async function run(){const {data,error}=await db.auth.getUser();if(error||!data?.user){location.replace('/login.html?next='+encodeURIComponent(location.pathname+location.search));return}me=data.user;await loadConversations();realtimeChannel=db.channel('customer-chat-live-'+me.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'chat_messages'},payload=>{const m=payload.new;if(!current||m.sender_id===me.id||m.conversation_id!==current.id||currentRows.some(x=>x.id===m.id))return;currentRows.push(m);currentRows.sort((x,y)=>new Date(x.created_at)-new Date(y.created_at));renderMessages(currentRows)}).on('postgres_changes',{event:'UPDATE',schema:'public',table:'chat_conversations',filter:'customer_id=eq.'+me.id},()=>loadConversations().catch(console.warn)).subscribe((status,error)=>{console.info('Chat realtime status:',status);if(error)console.warn('Chat realtime error:',error)});window.setInterval(refreshActiveMessages,1800);window.addEventListener('focus',refreshActiveMessages);const wanted=new URLSearchParams(location.search).get('conversation');if(wanted&&conversations.some(c=>c.id===wanted))await openConversation(wanted);else if(conversations.length&&!matchMedia('(max-width:740px)').matches)await openConversation(conversations[0].id);else renderThreads();db.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT')location.replace('/login.html')})}
 run().catch(e=>{$('pageStatus').textContent='Could not load messages: '+(e.message||String(e));$('threadList').textContent='Please refresh and try again.'});
 })();
 </script><script src="./media-protection.js?v=2" defer></script>
