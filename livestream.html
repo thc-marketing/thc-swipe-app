@@ -28,6 +28,11 @@ window.__thcMembershipGate=(()=>{
 #room #giftToggle{position:static;inset:auto;flex:0 0 44px;width:44px;height:44px;min-width:44px;min-height:44px;padding:0;font-size:20px;line-height:1.05}
 #room #giftPanel{position:static;inset:auto;width:100%;max-height:min(28vh,160px);overflow-y:auto;flex:0 1 auto}
 #room .gift-panel-head button{min-width:32px;min-height:32px;width:32px;height:32px;padding:0;flex-shrink:0}
+#room.stream-ended .live-overlay,#room.stream-ended .live-controls{display:none!important}
+#room.stream-ended #roomLiveBadge{color:var(--muted);letter-spacing:.12em}
+#livestreamEndedPanel{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:22px;background:radial-gradient(ellipse at 50% 40%,#302033,#100d14 65%);color:var(--text)}
+#livestreamEndedPanel h3{margin:0;font-size:clamp(20px,5vw,26px);line-height:1.25;letter-spacing:-.035em;overflow-wrap:anywhere}
+#livestreamEndedPanel button{min-height:44px;max-width:100%;white-space:normal;line-height:1.35}
 </style>
 </head>
 <body><main class="wrap">
@@ -36,26 +41,121 @@ window.__thcMembershipGate=(()=>{
 
 <section id="status" class="muted card">Checking your account…</section>
 <section id="upcomingList"><h2>Upcoming livestreams</h2><div id="upcomingSessions" class="muted">Loading upcoming livestreams…</div></section><section id="liveList"><h2>Live now</h2><div id="sessions"></div></section>
-<section id="room" class="card hidden"><div class="room-header"><div><span class="live-pill">● LIVE</span><h2 id="roomTitle">Live room</h2><p id="roomDescription" class="muted"></p></div><div class="live-controls"><button id="report" type="button">Report</button><button id="leave" type="button">Leave</button><button id="end" class="danger hidden" type="button">End stream</button></div></div><div class="live-stage"><div id="videoGrid"></div><div class="live-overlay"><div><div class="live-top"><span class="live-tag">● LIVE</span><span class="viewer-count">👁 <span id="viewerCount">0</span> watching</span></div><div class="live-heading" id="overlayTitle">Live now<small id="overlayDescription"></small></div></div><div class="live-bottom"><div id="giftAnimation" class="gift-animation" aria-live="polite"></div><div id="chat" class="live-chat" aria-live="polite"></div><div id="giftPanel" class="gift-panel hidden"><div class="gift-panel-head"><strong>Send a gift</strong><span id="demoCoins">5,000 coins</span><button id="giftClose" type="button" aria-label="Close gifts">×</button></div><div class="gift-options"><button type="button" data-gift="heart">💖<small>Heart · 10</small></button><button type="button" data-gift="rose">🌹<small>Rose · 50</small></button><button type="button" data-gift="champagne">🥂<small>Champagne · 150</small></button><button type="button" data-gift="crown">👑<small>Crown · 1,000</small></button></div><p class="demo-note">TEST MODE · Demo coins only.</p></div><form id="chatForm" class="live-chatrow"><input id="chatInput" class="field" maxlength="500" placeholder="Add a comment…" required><button class="primary" type="submit">Send</button><button id="giftToggle" class="gift-toggle hidden" type="button" aria-label="Open gifts" aria-controls="giftPanel" aria-expanded="false">🎁<span>Gift</span></button></form></div></div></div></section>
+<section id="room" class="card hidden"><div class="room-header"><div><span id="roomLiveBadge" class="live-pill">● LIVE</span><h2 id="roomTitle">Live room</h2><p id="roomDescription" class="muted"></p></div><div class="live-controls"><button id="report" type="button">Report</button><button id="leave" type="button">Leave</button><button id="end" class="danger hidden" type="button">End stream</button></div></div><div class="live-stage"><div id="videoGrid"></div><div id="livestreamEndedPanel" class="hidden"><h3 role="status" aria-live="polite">Livestream has ended</h3><button id="backToLivestreams" class="primary" type="button">Back to livestreams</button></div><div class="live-overlay"><div><div class="live-top"><span class="live-tag">● LIVE</span><span class="viewer-count">👁 <span id="viewerCount">0</span> watching</span></div><div class="live-heading" id="overlayTitle">Live now<small id="overlayDescription"></small></div></div><div class="live-bottom"><div id="giftAnimation" class="gift-animation" aria-live="polite"></div><div id="chat" class="live-chat" aria-live="polite"></div><div id="giftPanel" class="gift-panel hidden"><div class="gift-panel-head"><strong>Send a gift</strong><span id="demoCoins">5,000 coins</span><button id="giftClose" type="button" aria-label="Close gifts">×</button></div><div class="gift-options"><button type="button" data-gift="heart">💖<small>Heart · 10</small></button><button type="button" data-gift="rose">🌹<small>Rose · 50</small></button><button type="button" data-gift="champagne">🥂<small>Champagne · 150</small></button><button type="button" data-gift="crown">👑<small>Crown · 1,000</small></button></div><p class="demo-note">TEST MODE · Demo coins only.</p></div><form id="chatForm" class="live-chatrow"><input id="chatInput" class="field" maxlength="500" placeholder="Add a comment…" required><button class="primary" type="submit">Send</button><button id="giftToggle" class="gift-toggle hidden" type="button" aria-label="Open gifts" aria-controls="giftPanel" aria-expanded="false">🎁<span>Gift</span></button></form></div></div></div></section>
 </main>
 <script>
 (async()=>{
 if(!(await window.__thcMembershipGate))return;
 const URL='https://dvvyqpdaoprzrarotuin.supabase.co',KEY='sb_publishable_Gr1caEBRuLlT-ieg8Ssh1A_DOurj_24';
 const db=window.supabase.createClient(URL,KEY),$=id=>document.getElementById(id);
-let user=null,room=null,current=null,chatTimer=null;
+let user=null,room=null,current=null,chatTimer=null,streamEnded=false,joiningLive=false,statusCheckRoom=null;
 const say=t=>$('status').textContent=t;
 async function api(action,extra={}){const {data:{session}}=await db.auth.getSession();if(!session?.access_token)throw new Error('Please sign in again.');const res=await fetch(URL+'/functions/v1/thc-live-control',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+session.access_token,'apikey':KEY},body:JSON.stringify({action,...extra})});const out=await res.json();if(!res.ok)throw new Error(out.error||'Livestream request failed.');return out}
 async function loadSessions(){const {data,error}=await db.from('live_sessions').select('id,title,description,started_at,creator_id').eq('status','live').order('started_at',{ascending:false});if(error){$('sessions').textContent=error.message;return}const root=$('sessions');root.replaceChildren();if(!data?.length){root.innerHTML='<div class="card muted">No one is live right now. Check back soon.</div>';return}const ids=[...new Set(data.map(s=>s.creator_id).filter(Boolean))];let names=new Map();if(ids.length){const {data:profiles}=await db.from('creator_profiles').select('user_id,display_name').in('user_id',ids);names=new Map((profiles||[]).map(p=>[p.user_id,p.display_name]))}for(const s of data){const card=document.createElement('div');card.className='card session';const info=document.createElement('div');const title=document.createElement('h3');title.textContent=s.title;const desc=document.createElement('p');desc.className='muted';desc.textContent=(names.get(s.creator_id)||'THC Creator')+' · '+(s.description||'Live now');info.append(title,desc);const b=document.createElement('button');b.className='primary';b.textContent='Watch live';b.onclick=()=>join(s.id);card.append(info,b);root.append(card)}}
 async function loadUpcoming(){const root=$('upcomingSessions');try{const result=await api('list_upcoming');root.replaceChildren();if(!result.sessions?.length){root.textContent='No upcoming livestreams scheduled yet.';return}for(const item of result.sessions){const card=document.createElement('article');card.className='card session';const title=document.createElement('h3');title.textContent=item.title;const meta=document.createElement('p');meta.className='muted';meta.textContent=(item.creator_name||'THC Creator')+' · '+new Date(item.scheduled_for).toLocaleString();const desc=document.createElement('p');desc.textContent=item.description||'Scheduled livestream';card.append(title,meta,desc);root.append(card)}}catch(e){root.textContent='Could not load upcoming livestreams: '+e.message}}
 function attachTrack(track,participant){if(!track)return;const grid=$('videoGrid');const sid=track.sid||track.mediaStreamTrack?.id||participant.identity;if(track.kind==='audio'){if([...grid.querySelectorAll('audio')].some(el=>el.dataset.trackSid===sid))return;const audio=track.attach();audio.autoplay=true;audio.playsInline=true;audio.muted=false;audio.volume=1;audio.dataset.participant=participant.identity;audio.dataset.trackSid=sid;audio.setAttribute('data-creator-audio','true');audio.style.position='absolute';audio.style.width='1px';audio.style.height='1px';audio.style.opacity='0.01';audio.style.pointerEvents='none';grid.append(audio);audio.play().catch(()=>{let prompt=document.getElementById('audioEnablePrompt');if(!prompt){prompt=document.createElement('button');prompt.id='audioEnablePrompt';prompt.type='button';prompt.className='primary';prompt.textContent='Tap to enable livestream sound';prompt.style.cssText='position:absolute;z-index:30;left:50%;top:50%;transform:translate(-50%,-50%);padding:12px 16px';prompt.onclick=()=>{grid.querySelectorAll('audio[data-creator-audio=true]').forEach(a=>{a.muted=false;a.volume=1;a.play().catch(()=>{})});prompt.remove()};grid.append(prompt)}});return}if(track.kind!=='video')return;if([...grid.querySelectorAll('video')].some(v=>v.dataset.trackSid===sid))return;track.detach().forEach(el=>el.remove());const el=track.attach();el.autoplay=true;el.playsInline=true;el.muted=false;el.dataset.participant=participant.identity;el.dataset.trackSid=sid;grid.querySelectorAll('video').forEach(v=>v.remove());grid.append(el)}
-async function enter(data){current=data.session;room=new LivekitClient.Room({adaptiveStream:true,dynacast:true});room.on(LivekitClient.RoomEvent.TrackSubscribed,(track,p)=>attachTrack(track,p));room.on(LivekitClient.RoomEvent.TrackUnsubscribed,(track)=>track.detach().forEach(el=>el.remove()));room.on(LivekitClient.RoomEvent.Disconnected,()=>{$('videoGrid').replaceChildren()});await room.connect(data.serverUrl,data.token);room.on(LivekitClient.RoomEvent.DataReceived,(payload,participant)=>showGift(payload,participant));room.on(LivekitClient.RoomEvent.ParticipantConnected,updateViewerCount);room.on(LivekitClient.RoomEvent.ParticipantDisconnected,updateViewerCount);updateViewerCount();$('roomTitle').textContent=current.title;$('roomDescription').textContent=current.description||'';$('overlayTitle').childNodes[0].textContent=current.title||'Live now';$('overlayDescription').textContent=current.description||'';$('room').classList.remove('hidden');$('liveList').classList.add('hidden');$('end').classList.toggle('hidden',data.role!=='creator');setGiftPanelOpen(false);$('giftToggle').classList.toggle('hidden',data.role==='creator');if(data.role==='creator'){await room.localParticipant.setCameraEnabled(true);await room.localParticipant.setMicrophoneEnabled(true)}for(const p of room.remoteParticipants.values())for(const pub of p.trackPublications.values())if(pub.track)attachTrack(pub.track,p);await loadChat();if(chatTimer)clearInterval(chatTimer);chatTimer=setInterval(loadChat,3000);if(viewerCountTimer)clearInterval(viewerCountTimer);viewerCountTimer=setInterval(updateViewerCount,2000)}
-const demoGiftItems={heart:{emoji:'💖',name:'Heart',coins:10},rose:{emoji:'🌹',name:'Rose',coins:50},champagne:{emoji:'🥂',name:'Champagne',coins:150},crown:{emoji:'👑',name:'Diamond Crown',coins:1000}};let demoCoinBalance=5000;function showGift(payload,participant){try{const bytes=payload instanceof Uint8Array?payload:new Uint8Array(payload);const item=JSON.parse(new TextDecoder().decode(bytes));if(item.type!=='thc-demo-gift'||!demoGiftItems[item.gift])return;const gift=demoGiftItems[item.gift],pop=document.createElement('div');pop.className='gift-pop';const emoji=document.createElement('span');emoji.className='emoji';emoji.textContent=gift.emoji;const title=document.createElement('strong');title.textContent=(item.sender||'A viewer')+' sent '+gift.name;const note=document.createElement('small');note.textContent='TEST GIFT · '+gift.coins.toLocaleString()+' demo coins';pop.append(emoji,title,note);$('giftAnimation').replaceChildren(pop);setTimeout(()=>{if(pop.isConnected)pop.remove()},3000);const line=document.createElement('div');line.className='msg';line.textContent='🎁 '+(item.sender||'A viewer')+' sent '+gift.name+' (demo)';$('chat').append(line);$('chat').scrollTop=$('chat').scrollHeight}catch(e){console.warn('Could not display demo gift',e)}}async function sendDemoGift(key){const gift=demoGiftItems[key];if(!gift||!room||!current)return;if(demoCoinBalance<gift.coins){say('Not enough demo coins.');return}demoCoinBalance-=gift.coins;$('demoCoins').textContent='Demo coins: '+demoCoinBalance.toLocaleString();try{const payload=new TextEncoder().encode(JSON.stringify({type:'thc-demo-gift',gift:key,sender:'A viewer',sentAt:Date.now()}));await room.localParticipant.publishData(payload,{reliable:true});showGift(payload,user);say('Demo gift sent. No real money was charged.')}catch(e){demoCoinBalance+=gift.coins;$('demoCoins').textContent='Demo coins: '+demoCoinBalance.toLocaleString();say('Could not send demo gift: '+e.message)}}document.querySelectorAll('[data-gift]').forEach(button=>button.addEventListener('click',()=>{sendDemoGift(button.dataset.gift);setGiftPanelOpen(false)}));function setGiftPanelOpen(open){$('giftPanel').classList.toggle('hidden',!open);$('giftToggle').setAttribute('aria-expanded',String(open));$('giftToggle').setAttribute('aria-label',open?'Close gifts':'Open gifts')} $('giftToggle').addEventListener('click',()=>setGiftPanelOpen($('giftPanel').classList.contains('hidden')));$('giftClose').addEventListener('click',()=>setGiftPanelOpen(false));async function join(id){try{say('Connecting to livestream…');const data=await api('join',{sessionId:id});await enter(data);say('You joined the livestream.')}catch(e){say(e.message)}}
-let viewerCountTimer=null;function updateViewerCount(){if(!room||!current)return;const hostId=current.creator_id;const remote=[...room.remoteParticipants.values()].filter(p=>p.identity!==hostId).length;const localIsViewer=user?.id!==hostId;$('viewerCount').textContent=String(remote+(localIsViewer?1:0))}async function loadChat(){if(!current)return;const {data,error}=await db.from('live_chat_messages').select('id,user_id,message,created_at').eq('live_session_id',current.id).order('created_at',{ascending:true}).limit(100);if(error)return;const ids=[...new Set((data||[]).map(m=>m.user_id).filter(Boolean))];const names=new Map();if(ids.length){const [{data:customers},{data:creators}]=await Promise.all([db.from('customer_profiles').select('user_id,username').in('user_id',ids),db.from('creator_profiles').select('user_id,display_name').in('user_id',ids)]);for(const p of customers||[])if(p.username)names.set(p.user_id,'@'+p.username);for(const p of creators||[])if(p.display_name)names.set(p.user_id,p.display_name)}const box=$('chat');box.replaceChildren();for(const m of data||[]){const line=document.createElement('div');line.className='msg';const who=document.createElement('b');who.textContent=m.user_id===user.id?'You':(names.get(m.user_id)||'Member');const message=document.createElement('span');message.textContent=' '+m.message;line.append(who,message);box.append(line)}box.scrollTop=box.scrollHeight}
+
+function stopViewerTimers(){
+ if(chatTimer)clearInterval(chatTimer);chatTimer=null;
+ if(viewerCountTimer)clearInterval(viewerCountTimer);viewerCountTimer=null;
+}
+function setEndedScreen(ended){
+ streamEnded=ended;
+ $('room').classList.toggle('stream-ended',ended);
+ $('roomLiveBadge').textContent=ended?'ENDED':'● LIVE';
+ $('livestreamEndedPanel').classList.toggle('hidden',!ended);
+}
+function showLivestreamEnded(activeRoom,sessionId){
+ if(room!==activeRoom||current?.id!==sessionId||streamEnded)return;
+ // Clear room identity before disconnecting to ignore our own Disconnected event.
+ stopViewerTimers();room=null;current=null;
+ setGiftPanelOpen(false);
+ $('videoGrid').replaceChildren();$('chat').replaceChildren();$('giftAnimation').replaceChildren();
+ $('chatInput').value='';$('viewerCount').textContent='0';
+ $('room').classList.remove('hidden');$('liveList').classList.add('hidden');
+ setEndedScreen(true);say('Livestream has ended.');
+ $('backToLivestreams').focus({preventScroll:true});
+ try{Promise.resolve(activeRoom.disconnect()).catch(()=>{})}catch(_){}
+}
+async function checkLiveSessionStatus(){
+ const activeRoom=room,sessionId=current?.id;
+ if(!activeRoom||!sessionId||streamEnded||statusCheckRoom===activeRoom)return;
+ statusCheckRoom=activeRoom;
+ try{
+  // The existing RLS policy exposes live sessions to members, not ended sessions.
+  const {data,error}=await db.from('live_sessions').select('id,status').eq('id',sessionId).maybeSingle();
+  if(error||room!==activeRoom||current?.id!==sessionId)return;
+  if(data&&data.status!=='live'){showLivestreamEnded(activeRoom,sessionId);return}
+  if(!data){
+   // Missing row is only an end signal if this viewer still has membership/staff access.
+   const access=await db.rpc('has_membership_access');
+   if(!access.error&&access.data===true&&room===activeRoom&&current?.id===sessionId)showLivestreamEnded(activeRoom,sessionId);
+  }
+ }catch(error){console.warn('Livestream status check failed:',error?.message||error)}
+ finally{if(statusCheckRoom===activeRoom)statusCheckRoom=null}
+}
+async function enter(data){
+ current=data.session;
+ const activeRoom=new LivekitClient.Room({adaptiveStream:true,dynacast:true}),sessionId=current.id;
+ room=activeRoom;
+ setEndedScreen(false);setGiftPanelOpen(false);
+ $('videoGrid').replaceChildren();$('chat').replaceChildren();$('giftAnimation').replaceChildren();$('chatInput').value='';
+ $('roomTitle').textContent=current.title;$('roomDescription').textContent=current.description||'';
+ $('overlayTitle').childNodes[0].textContent=current.title||'Live now';$('overlayDescription').textContent=current.description||'';
+ activeRoom.on(LivekitClient.RoomEvent.TrackSubscribed,(track,p)=>{if(room===activeRoom)attachTrack(track,p)});
+ activeRoom.on(LivekitClient.RoomEvent.TrackUnsubscribed,track=>track.detach().forEach(el=>el.remove()));
+ activeRoom.on(LivekitClient.RoomEvent.Disconnected,reason=>{
+  if(room!==activeRoom||current?.id!==sessionId)return;
+  const deletedReason=LivekitClient.DisconnectReason?.ROOM_DELETED;
+  if(deletedReason!==undefined&&reason===deletedReason){showLivestreamEnded(activeRoom,sessionId);return}
+  // An ordinary connection failure is not proof that a broadcast ended.
+  $('videoGrid').replaceChildren();
+  say('Livestream connection interrupted. Checking status…');
+  void checkLiveSessionStatus();
+ });
+ await activeRoom.connect(data.serverUrl,data.token);
+ if(room!==activeRoom||current?.id!==sessionId)return false;
+ activeRoom.on(LivekitClient.RoomEvent.DataReceived,(payload,participant)=>{if(room===activeRoom)showGift(payload,participant)});
+ activeRoom.on(LivekitClient.RoomEvent.ParticipantConnected,updateViewerCount);
+ activeRoom.on(LivekitClient.RoomEvent.ParticipantDisconnected,p=>{if(room!==activeRoom)return;updateViewerCount();if(p.identity===current?.creator_id)void checkLiveSessionStatus()});
+ updateViewerCount();
+ $('room').classList.remove('hidden');$('liveList').classList.add('hidden');
+ $('end').classList.toggle('hidden',data.role!=='creator');
+ $('giftToggle').classList.toggle('hidden',data.role==='creator');
+ if(data.role==='creator'){await activeRoom.localParticipant.setCameraEnabled(true);await activeRoom.localParticipant.setMicrophoneEnabled(true)}
+ if(room!==activeRoom||current?.id!==sessionId)return false;
+ for(const p of activeRoom.remoteParticipants.values())for(const pub of p.trackPublications.values())if(pub.track)attachTrack(pub.track,p);
+ stopViewerTimers();
+ chatTimer=setInterval(()=>{void checkLiveSessionStatus();void loadChat()},3000);
+ viewerCountTimer=setInterval(updateViewerCount,2000);
+ void checkLiveSessionStatus();
+ await loadChat();
+ return room===activeRoom&&current?.id===sessionId&&!streamEnded;
+}
+const demoGiftItems={heart:{emoji:'💖',name:'Heart',coins:10},rose:{emoji:'🌹',name:'Rose',coins:50},champagne:{emoji:'🥂',name:'Champagne',coins:150},crown:{emoji:'👑',name:'Diamond Crown',coins:1000}};let demoCoinBalance=5000;function showGift(payload,participant){try{const bytes=payload instanceof Uint8Array?payload:new Uint8Array(payload);const item=JSON.parse(new TextDecoder().decode(bytes));if(item.type!=='thc-demo-gift'||!demoGiftItems[item.gift])return;const gift=demoGiftItems[item.gift],pop=document.createElement('div');pop.className='gift-pop';const emoji=document.createElement('span');emoji.className='emoji';emoji.textContent=gift.emoji;const title=document.createElement('strong');title.textContent=(item.sender||'A viewer')+' sent '+gift.name;const note=document.createElement('small');note.textContent='TEST GIFT · '+gift.coins.toLocaleString()+' demo coins';pop.append(emoji,title,note);$('giftAnimation').replaceChildren(pop);setTimeout(()=>{if(pop.isConnected)pop.remove()},3000);const line=document.createElement('div');line.className='msg';line.textContent='🎁 '+(item.sender||'A viewer')+' sent '+gift.name+' (demo)';$('chat').append(line);$('chat').scrollTop=$('chat').scrollHeight}catch(e){console.warn('Could not display demo gift',e)}}async function sendDemoGift(key){const gift=demoGiftItems[key];if(!gift||!room||!current)return;if(demoCoinBalance<gift.coins){say('Not enough demo coins.');return}demoCoinBalance-=gift.coins;$('demoCoins').textContent='Demo coins: '+demoCoinBalance.toLocaleString();try{const payload=new TextEncoder().encode(JSON.stringify({type:'thc-demo-gift',gift:key,sender:'A viewer',sentAt:Date.now()}));await room.localParticipant.publishData(payload,{reliable:true});showGift(payload,user);say('Demo gift sent. No real money was charged.')}catch(e){demoCoinBalance+=gift.coins;$('demoCoins').textContent='Demo coins: '+demoCoinBalance.toLocaleString();say('Could not send demo gift: '+e.message)}}document.querySelectorAll('[data-gift]').forEach(button=>button.addEventListener('click',()=>{sendDemoGift(button.dataset.gift);setGiftPanelOpen(false)}));function setGiftPanelOpen(open){$('giftPanel').classList.toggle('hidden',!open);$('giftToggle').setAttribute('aria-expanded',String(open));$('giftToggle').setAttribute('aria-label',open?'Close gifts':'Open gifts')} $('giftToggle').addEventListener('click',()=>setGiftPanelOpen($('giftPanel').classList.contains('hidden')));$('giftClose').addEventListener('click',()=>setGiftPanelOpen(false));async function join(id){
+ if(joiningLive||room)return;
+ joiningLive=true;streamEnded=false;
+ try{
+  say('Connecting to livestream…');const data=await api('join',{sessionId:id});
+  if(await enter(data))say('You joined the livestream.');
+ }catch(e){
+  if(!streamEnded){if(room)await leave().catch(()=>{});say(e.message)}
+ }finally{joiningLive=false}
+}
+let viewerCountTimer=null;function updateViewerCount(){if(!room||!current)return;const hostId=current.creator_id;const remote=[...room.remoteParticipants.values()].filter(p=>p.identity!==hostId).length;const localIsViewer=user?.id!==hostId;$('viewerCount').textContent=String(remote+(localIsViewer?1:0))}async function loadChat(){if(!current)return;const activeRoom=room,sessionId=current.id;const {data,error}=await db.from('live_chat_messages').select('id,user_id,message,created_at').eq('live_session_id',sessionId).order('created_at',{ascending:true}).limit(100);if(error||room!==activeRoom||current?.id!==sessionId)return;const ids=[...new Set((data||[]).map(m=>m.user_id).filter(Boolean))];const names=new Map();if(ids.length){const [{data:customers},{data:creators}]=await Promise.all([db.from('customer_profiles').select('user_id,username').in('user_id',ids),db.from('creator_profiles').select('user_id,display_name').in('user_id',ids)]);for(const p of customers||[])if(p.username)names.set(p.user_id,'@'+p.username);for(const p of creators||[])if(p.display_name)names.set(p.user_id,p.display_name)}if(room!==activeRoom||current?.id!==sessionId)return;const box=$('chat');box.replaceChildren();for(const m of data||[]){const line=document.createElement('div');line.className='msg';const who=document.createElement('b');who.textContent=m.user_id===user.id?'You':(names.get(m.user_id)||'Member');const message=document.createElement('span');message.textContent=' '+m.message;line.append(who,message);box.append(line)}box.scrollTop=box.scrollHeight}
 $('chatForm').onsubmit=async e=>{e.preventDefault();if(!current)return;const value=$('chatInput').value.trim();if(!value)return;const {error}=await db.from('live_chat_messages').insert({live_session_id:current.id,user_id:user.id,message:value});if(error){say(error.message);return}$('chatInput').value='';await loadChat()};
-window.addEventListener('thc-session-replaced',()=>{if(room){try{room.disconnect()}catch(_){}}});
-async function leave(){if(chatTimer)clearInterval(chatTimer);chatTimer=null;if(viewerCountTimer)clearInterval(viewerCountTimer);viewerCountTimer=null;if(room){await room.disconnect();room=null}current=null;$('room').classList.add('hidden');$('liveList').classList.remove('hidden');await loadSessions()}
+window.addEventListener('thc-session-replaced',()=>{const activeRoom=room;room=null;current=null;stopViewerTimers();if(activeRoom){try{Promise.resolve(activeRoom.disconnect()).catch(()=>{})}catch(_){}}});
+async function leave(){
+ const activeRoom=room;room=null;current=null;stopViewerTimers();
+ $('room').classList.add('hidden');$('liveList').classList.remove('hidden');
+ setEndedScreen(false);setGiftPanelOpen(false);
+ $('videoGrid').replaceChildren();$('chat').replaceChildren();$('giftAnimation').replaceChildren();$('chatInput').value='';
+ say('Choose a livestream to watch.');
+ if(activeRoom){try{await activeRoom.disconnect()}catch(_){}}
+ await loadSessions();
+}
 $('leave').onclick=leave;
+$('backToLivestreams').onclick=leave;
 $('end').onclick=async()=>{if(!current)return;try{await api('end',{sessionId:current.id});await leave();say('Livestream ended.')}catch(e){say(e.message)}};
 $('report').onclick=async()=>{if(!current)return;const reason=prompt('What is the issue with this livestream?');if(!reason)return;const {error}=await db.from('live_room_reports').insert({live_session_id:current.id,reporter_id:user.id,reason:reason.slice(0,500)});say(error?error.message:'Report submitted. Thank you.')};
 
